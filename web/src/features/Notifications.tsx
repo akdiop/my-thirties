@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BellRing, Send } from 'lucide-react';
 import { cloud } from '../lib/cloud';
+import { subscribeDevice, syncPush, type PushState } from '../lib/push';
 
 /** Réglages des rappels envoyés par le serveur (fonction push-reminders), même app fermée. */
 export type NotifPrefs = {
@@ -9,6 +10,7 @@ export type NotifPrefs = {
   plan: { on: boolean; time: string }; birthdays: { on: boolean; time: string };
   prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string };
   carnet: { on: boolean; time: string }; wird: { on: boolean }; gratitude: { on: boolean; time: string }; habitsWeek: { on: boolean; time: string };
+  nudge: { on: boolean; time: string }; plannerWeek: { on: boolean; time: string };
 };
 export const DEFAULT_PREFS: NotifPrefs = {
   morning: { on: true, time: '08:00' }, evening: { on: true, time: '21:00' }, habits: { on: true, time: '19:00' },
@@ -16,31 +18,30 @@ export const DEFAULT_PREFS: NotifPrefs = {
   plan: { on: true, time: '19:30' }, birthdays: { on: true, time: '09:00' },
   prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' },
   carnet: { on: true, time: '20:00' }, wird: { on: true }, gratitude: { on: true, time: '21:30' }, habitsWeek: { on: true, time: '18:30' },
+  nudge: { on: true, time: '13:00' }, plannerWeek: { on: true, time: '18:00' },
 };
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-const pushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined';
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-const keyBytes = (b64: string) => { const s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
 const merge = (v: unknown): NotifPrefs => {
   const p = (v && typeof v === 'object' ? v : {}) as Partial<NotifPrefs>;
   return { morning: { ...DEFAULT_PREFS.morning, ...p.morning }, evening: { ...DEFAULT_PREFS.evening, ...p.evening }, habits: { ...DEFAULT_PREFS.habits, ...p.habits },
     agenda: { ...DEFAULT_PREFS.agenda, ...p.agenda }, weekly: { ...DEFAULT_PREFS.weekly, ...p.weekly }, supplements: { ...DEFAULT_PREFS.supplements, ...p.supplements },
     plan: { ...DEFAULT_PREFS.plan, ...p.plan }, birthdays: { ...DEFAULT_PREFS.birthdays, ...p.birthdays },
-    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek } };
+    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
+    nudge: { ...DEFAULT_PREFS.nudge, ...p.nudge }, plannerWeek: { ...DEFAULT_PREFS.plannerWeek, ...p.plannerWeek } };
 };
 
 export function NotificationSettings() {
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
-  const [device, setDevice] = useState<'unknown' | 'on' | 'off' | 'unsupported'>('unknown');
+  const [device, setDevice] = useState<PushState>('unknown');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     if (!cloud) return;
     void cloud.from('notification_prefs').select('prefs').maybeSingle().then(({ data }) => { if (data) setPrefs(merge(data.prefs)); });
-    if (!pushSupported()) { setDevice('unsupported'); return; }
-    void navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => setDevice(s && Notification.permission === 'granted' ? 'on' : 'off'));
+    void syncPush().then(setDevice);
   }, []);
 
   const save = async (next: NotifPrefs) => {
@@ -56,14 +57,7 @@ export function NotificationSettings() {
     setBusy(true); setMsg('');
     try {
       if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications refusées : autorise-les dans les réglages du téléphone.');
-      const reg = await navigator.serviceWorker.ready;
-      const { data, error } = await cloud.functions.invoke('push-reminders', { body: { action: 'key' } });
-      if (error || typeof data?.publicKey !== 'string') throw new Error('Service de notifications indisponible pour l’instant.');
-      const sub = await reg.pushManager.getSubscription() ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(data.publicKey) });
-      const json = sub.toJSON();
-      const { data: u } = await cloud.auth.getUser();
-      const { error: e2 } = await cloud.from('push_subscriptions').upsert({ endpoint: json.endpoint, user_id: u.user?.id, subscription: json, device: navigator.userAgent.slice(0, 160) });
-      if (e2) throw new Error('Appareil non enregistré.');
+      await subscribeDevice();
       await save(prefs);
       setDevice('on'); setMsg('Notifications activées sur cet appareil.');
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Activation impossible.'); }
@@ -106,9 +100,11 @@ export function NotificationSettings() {
         {[0, 5, 10, 15].map((m) => <option key={m} value={m}>{m ? m + ' min avant' : 'À l’heure'}</option>)}</select>)}
     {row('Jeûnes recommandés', 'La veille au soir : lundi, jeudi, jours blancs, ‘Arafat, Achoura.', prefs.fasting.on, (on) => void save({ ...prefs, fasting: { ...prefs.fasting, on } }),
       time(prefs.fasting.time, (v) => void save({ ...prefs, fasting: { ...prefs.fasting, time: v } })))}
-    {row('Mon Daily Reset', 'Le matin, si ton intention n’est pas encore posée.', prefs.morning.on, (on) => void save({ ...prefs, morning: { ...prefs.morning, on } }),
+    {row('Ma journée', 'Chaque matin : ta priorité, tes rendez-vous, tes tâches et tes habitudes du jour.', prefs.morning.on, (on) => void save({ ...prefs, morning: { ...prefs.morning, on } }),
       time(prefs.morning.time, (v) => void save({ ...prefs, morning: { ...prefs.morning, time: v } })))}
-    {row('Débriefing du soir', 'Si tu ne l’as pas encore fait.', prefs.evening.on, (on) => void save({ ...prefs, evening: { ...prefs.evening, on } }),
+    {row('Un petit pas', 'À midi, une seule action concrète à faire maintenant.', prefs.nudge.on, (on) => void save({ ...prefs, nudge: { ...prefs.nudge, on } }),
+      time(prefs.nudge.time, (v) => void save({ ...prefs, nudge: { ...prefs.nudge, time: v } })))}
+    {row('Clôturer ma journée', 'Chaque soir : ce qui est fait, ce qui reste, ton débriefing.', prefs.evening.on, (on) => void save({ ...prefs, evening: { ...prefs.evening, on } }),
       time(prefs.evening.time, (v) => void save({ ...prefs, evening: { ...prefs.evening, time: v } })))}
     {row('Mes habitudes', 'Rappel des habitudes du jour pas encore cochées.', prefs.habits.on, (on) => void save({ ...prefs, habits: { ...prefs.habits, on } }),
       time(prefs.habits.time, (v) => void save({ ...prefs, habits: { ...prefs.habits, time: v } })))}
@@ -121,6 +117,8 @@ export function NotificationSettings() {
     {row('Bilan de la semaine', 'Ton résumé de la semaine est prêt.', prefs.weekly.on, (on) => void save({ ...prefs, weekly: { ...prefs.weekly, on } }),
       <div className="inline-pick"><select value={prefs.weekly.day} onChange={(e) => void save({ ...prefs, weekly: { ...prefs.weekly, day: Number(e.target.value) } })}>
         {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select>{time(prefs.weekly.time, (v) => void save({ ...prefs, weekly: { ...prefs.weekly, time: v } }))}</div>)}
+    {row('Mon planner de la semaine', 'Le dimanche : poser ton focus et tes 3 priorités pour les 7 jours.', prefs.plannerWeek.on, (on) => void save({ ...prefs, plannerWeek: { ...prefs.plannerWeek, on } }),
+      time(prefs.plannerWeek.time, (v) => void save({ ...prefs, plannerWeek: { ...prefs.plannerWeek, time: v } })))}
     {row('Préparer ma semaine', 'Le dimanche soir, l’assistant t’aide à planifier la semaine (ajouts à valider).', prefs.plan.on, (on) => void save({ ...prefs, plan: { ...prefs.plan, on } }),
       time(prefs.plan.time, (v) => void save({ ...prefs, plan: { ...prefs.plan, time: v } })))}
     {row('Anniversaires de mes proches', 'Une semaine avant, 3 jours avant et le jour J.', prefs.birthdays.on, (on) => void save({ ...prefs, birthdays: { ...prefs.birthdays, on } }),

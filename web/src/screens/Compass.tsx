@@ -39,28 +39,13 @@ export function Compass({ entries, profileEntry, onCreate, onUpdate, onRemove, o
 }
 
 /* ---------- 1. Vision ---------- */
-const LIFE_PATH_DEFAULT = [
-  'MON CHEMIN · 30/3 : Expression et sensibilité, avec des dons intérieurs.',
-  '',
-  'Mon thème de vie : l’expression affective. Je suis là pour exprimer ce que je ressens, une fois le doute de moi dépassé, et pour utiliser mes dons pour encourager, transmettre et inspirer les autres. Mon chemin est clair et cohérent.',
-  '',
-  'Mes dons : une sensibilité très vive, une force intérieure, de l’expressivité et une intuition développée. Quand je suis en contact avec mes émotions, je sens ce dont les autres et le monde ont besoin, et je sais le dire. Je parle avec le cœur autant qu’avec la tête : c’est ce qui touche les gens.',
-  '',
-  'Mes pièges :',
-  '• Le perfectionnisme : je me décourage ou je suis déçue facilement.',
-  '• Une grande sensibilité à la souffrance des autres.',
-  '• Exprimer les choses en négatif : me plaindre, critiquer. Même quand c’est justifié, ça ne fait pas avancer.',
-  '• Me blinder pour ne pas ressentir : paraître froide alors que tout bouillonne à l’intérieur, ou faire un drame d’un rien pour provoquer des réactions.',
-  '• Le doute de moi, mon principal frein : des hauts (« je peux tout faire ») et des bas (« c’est trop pour moi, je ne suis pas prête »). Ne jamais me sentir assez prête ni assez bonne, même quand je le suis.',
-  '',
-  'Ce qui m’aide :',
-  '• Le besoin de m’exprimer doit sortir : le diriger vers quelque chose de constructif, chercher la solution plutôt que le problème.',
-  '• Commencer par un petit public (une personne, des proches), puis oser plus grand. La prise de parole en public (cours d’art oratoire) est un bon entraînement.',
-  '• Toutes les formes comptent : la parole, l’écriture, le théâtre, l’art, la musique. Et aider les autres à s’exprimer aussi.',
-  '• Voir le doute comme un obstacle à franchir sur le chemin, pas comme une preuve que je ne suis pas capable.',
-  '',
-  'Au début, je peux me sentir incapable de parler en public ou complexée. Mais une fois lancée, les mots viennent naturellement, et j’y trouve une vraie satisfaction : je sais que c’est ma voie.',
-].join('\n');
+const VISION_MORE = [
+  { k: 'priorities', label: 'Mes priorités du moment', hint: 'Deux ou trois, pas plus.' },
+  { k: 'projects', label: 'Mes projets', hint: 'Ceux que je fais vraiment avancer en ce moment.' },
+  { k: 'pleasures', label: 'Ce qui me fait plaisir', hint: 'Les petites et grandes choses qui me ressourcent.' },
+  { k: 'relations', label: 'Les relations qui comptent', hint: 'Les personnes que je veux nourrir.' },
+  { k: 'goodDay', label: 'Une journée satisfaisante pour moi', hint: 'Ce qu’elle contient, à quoi je la reconnais.' },
+] as const;
 
 function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onEditProfile: () => void }) {
   const entry = entries.find((e) => e.kind === VISION_KIND);
@@ -71,12 +56,13 @@ function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { 
   const [year5, setYear5] = useState(init('year5'));
   const [who, setWho] = useState(init('who'));
   const [notList, setNotList] = useState(init('notList'));
-  const [lifePath, setLifePath] = useState(init('lifePath') || LIFE_PATH_DEFAULT);
+  const [lifePath, setLifePath] = useState(init('lifePath'));
   const [lifeNotes, setLifeNotes] = useState(init('lifeNotes'));
   const [people, setPeople] = useState<Person[]>(Array.isArray(entry?.data.people) ? entry!.data.people as Person[] : []);
+  const [more, setMore] = useState<Record<string, string>>(() => Object.fromEntries(VISION_MORE.map(({ k }) => [k, init(k)])));
   const [touched, setTouched] = useState(false);
   const t = <A,>(f: (v: A) => void) => (v: A) => { f(v); setTouched(true); };
-  const draft = useMemo(() => touched ? { words, year1, year5, who, notList, lifePath, lifeNotes, people } : null, [touched, words, year1, year5, who, notList, lifePath, lifeNotes, people]);
+  const draft = useMemo(() => touched ? { ...more, words, year1, year5, who, notList, lifePath, lifeNotes, people } : null, [touched, more, words, year1, year5, who, notList, lifePath, lifeNotes, people]);
   const state = useAutosave(entry, draft, () => onCreate({ module: 'equilibre', kind: VISION_KIND, title: 'Ma vision', entry_date: null, data: draft! }), onUpdate);
   const goals = entries.filter((e) => e.kind === GOAL_KIND && goalProgress(e) < 1);
 
@@ -88,7 +74,7 @@ function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { 
       <button className="link-btn" onClick={onEditProfile}>Modifier mes valeurs</button>
     </section>
     <section className="ritual-card life-path">
-      <p className="ritual-label">Mon chemin de vie · 30/3</p>
+      <p className="ritual-label">Mon chemin de vie</p>
       <p className="muted small">Résumé de ce que dit Life Purpose App, modifiable :</p>
       <textarea rows={14} value={lifePath} maxLength={6000} onChange={(e) => t(setLifePath)(e.target.value)} />
       <LifePathCalc people={people} onChange={(p) => t(setPeople)(p)} />
@@ -101,6 +87,7 @@ function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { 
     <Field label="Dans 5 ans, je suis…" hint="Où tu vis, ce que tu fais, qui t’entoure, ce dont tu es fière." value={year5} onChange={t(setYear5)} rows={4} />
     <Field label="La femme que je deviens" hint="Ses habitudes, sa façon de parler, de prendre soin d’elle." value={who} onChange={t(setWho)} rows={3} />
     <Field label="Ce que je ne veux plus" hint="Ce que tu laisses derrière toi." value={notList} onChange={t(setNotList)} rows={2} />
+    {VISION_MORE.map(({ k, label, hint }) => <Field key={k} label={label} hint={hint} value={more[k] ?? ''} onChange={t((v: string) => setMore((m) => ({ ...m, [k]: v })))} rows={2} />)}
     {goals.length > 0 && <section className="ritual-card"><p className="ritual-label">Mes objectifs en cours</p>
       {goals.map((g) => <div key={g.id} className="goal-mini"><span>{g.title}</span><Bar value={goalProgress(g)} tone="caramel" /></div>)}
     </section>}

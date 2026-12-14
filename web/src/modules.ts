@@ -27,6 +27,7 @@ const repeat: Field = { id: 'frequency', label: 'Répétition', type: 'chips', o
 const minutes = (label = 'Durée'): Field => ({ id: 'duration', label, type: 'stepper', min: 5, max: 300, step: 5, unit: 'min', presets: [15, 30, 45, 60, 90] });
 const first = (d: Record<string, string>, k: string, fallback: string) => (d[k] || fallback);
 
+export const TASK_STATUSES = ['À commencer', 'En cours', 'Presque fini', 'Terminé'];
 export const EXPENSE_CATEGORIES = ['Logement', 'Alimentation', 'Transport', 'Santé', 'Shopping', 'Loisirs', 'Voyages', 'Abonnements', 'Famille', 'Beauté', 'Sport', 'Autres'];
 export const INCOME_CATEGORIES = ['Salaire', 'Freelance', 'Prime', 'Cadeau', 'Remboursement', 'Autres'];
 export const COUNTRY_SUGGESTIONS = ['Sénégal', 'France', 'Maroc', 'Mauritanie', 'Cap-Vert', 'Gambie', 'Côte d’Ivoire', 'Ghana', 'Rwanda', 'Kenya', 'Tanzanie', 'Afrique du Sud', 'Portugal', 'Espagne', 'Italie', 'Grèce', 'Danemark', 'Pays-Bas', 'Suisse', 'Royaume-Uni', 'Turquie', 'Émirats arabes unis', 'Japon', 'Indonésie', 'Canada', 'États-Unis', 'Brésil'];
@@ -39,7 +40,14 @@ export const modules: Module[] = [
     kinds: [
       { id: 'task', label: 'Tâche', fields: [date, time, { id: 'priority', label: 'Priorité', type: 'chips', options: ['Haute', 'Normale', 'Basse'] }, repeat,
         { id: 'context', label: 'Domaine', type: 'chips', options: ['Travail', 'Maison', 'Famille', 'Administratif', 'Santé', 'Courses', 'Personnel'] },
-        { id: 'subtasksText', label: 'Sous-tâches (une par ligne)', type: 'textarea', optional: true }, note] },
+        { id: 'subtasksText', label: 'Sous-tâches (une par ligne)', type: 'textarea', optional: true },
+        { id: 'status', label: 'Où j’en suis', type: 'chips', options: TASK_STATUSES, optional: true },
+        { id: 'progress', label: 'Avancement', type: 'stepper', min: 0, max: 100, step: 10, unit: '%', presets: [25, 50, 80, 90], optional: true },
+        { id: 'nextAction', label: 'Ma prochaine action', type: 'text', optional: true, placeholder: 'Le tout premier geste, concret' },
+        { id: 'doneWhen', label: 'Ce sera terminé quand…', type: 'textarea', optional: true },
+        { id: 'lastStep', label: 'Ce qu’il reste pour clôturer', type: 'text', optional: true },
+        { id: 'estimate', label: 'Durée estimée', type: 'stepper', min: 0, max: 600, step: 5, unit: 'min', presets: [15, 30, 60, 120], optional: true },
+        { id: 'actualMinutes', label: 'Durée réelle', type: 'stepper', min: 0, max: 600, step: 5, unit: 'min', presets: [15, 30, 60, 120], optional: true }, note] },
       { id: 'event', label: 'Événement', fields: [date, { id: 'endDate', label: 'Date de fin (si plusieurs jours)', type: 'date', optional: true }, { ...time, label: 'Heure de début', optional: false },
         { id: 'endTime', label: 'Heure de fin', type: 'time', optional: true },
         { id: 'location', label: 'Lieu', type: 'chips', options: ['Bureau', 'Maison', 'En ligne', 'Extérieur'], other: true }, repeat,
@@ -99,9 +107,17 @@ export const modules: Module[] = [
     kinds: [
       { id: 'emotion', label: 'Journal émotionnel', title: (d) => first(d, 'emotion', 'Émotion'), fields: [date,
         { id: 'emotion', label: 'Émotion', type: 'chips', options: ['Joie', 'Calme', 'Gratitude', 'Anxiété', 'Colère', 'Tristesse', 'Frustration', 'Peur', 'Fierté', 'Fatigue'], other: true },
-        { id: 'intensity', label: 'Intensité', type: 'scale', low: 'légère', high: 'très forte' },
-        { id: 'trigger', label: 'Déclencheur', type: 'chips', options: ['Travail', 'Famille', 'Couple', 'Amis', 'Argent', 'Santé', 'Fatigue', 'Réseaux sociaux'], other: true },
-        { id: 'reflection', label: 'Ce qui m’a aidée', type: 'multi', options: ['Respirer', 'Marcher', 'En parler', 'Écrire', 'Prier', 'Dormir', 'Musique', 'Sport'] }, note] },
+        { id: 'intensity', label: 'Intensité', type: 'scale', low: 'légère', high: 'très forte', optional: true },
+        { id: 'happened', label: 'Que s’est-il passé ?', type: 'textarea', optional: true },
+        { id: 'need', label: 'De quoi ai-je besoin maintenant ?', type: 'chips', options: ['Repos', 'Calme', 'Être écoutée', 'Bouger', 'Espace', 'Réconfort', 'Clarté', 'Prier'], other: true, optional: true },
+        { id: 'trigger', label: 'Déclencheur', type: 'chips', options: ['Travail', 'Famille', 'Couple', 'Amis', 'Argent', 'Santé', 'Fatigue', 'Réseaux sociaux'], other: true, optional: true },
+        { id: 'facts', label: 'Pour aller plus loin · Les faits observables', type: 'textarea', optional: true },
+        { id: 'interpretation', label: 'Mon interprétation', type: 'textarea', optional: true },
+        { id: 'body', label: 'Sensations physiques', type: 'multi', options: ['Gorge serrée', 'Cœur rapide', 'Ventre noué', 'Chaleur', 'Tension', 'Fatigue', 'Larmes'], optional: true },
+        { id: 'reaction', label: 'Ma réaction spontanée', type: 'textarea', optional: true },
+        { id: 'response', label: 'La réponse que j’ai choisie', type: 'textarea', optional: true },
+        { id: 'reflection', label: 'Ce qui m’a aidée', type: 'multi', options: ['Respirer', 'Marcher', 'En parler', 'Écrire', 'Prier', 'Dormir', 'Musique', 'Sport'], optional: true },
+        { id: 'nextTime', label: 'Ce que je pourrais essayer la prochaine fois', type: 'textarea', optional: true }, note] },
       { id: 'gratitude', label: 'Gratitude', title: () => 'Gratitude', fields: [date, { id: 'positive', label: 'Trois choses positives (une par ligne)', type: 'textarea' },
         { id: 'domain', label: 'Elles concernent', type: 'multi', options: ['Famille', 'Amis', 'Travail', 'Santé', 'Nature', 'Foi', 'Moi'] }] },
       { id: 'review', label: 'Bilan', title: (d) => `Bilan de la ${first(d, 'period', 'semaine')}`, fields: [date, { id: 'period', label: 'Période', type: 'chips', options: ['semaine', 'mois'] },
