@@ -27,6 +27,7 @@ const repeat: Field = { id: 'frequency', label: 'Répétition', type: 'chips', o
 const minutes = (label = 'Durée'): Field => ({ id: 'duration', label, type: 'stepper', min: 5, max: 300, step: 5, unit: 'min', presets: [15, 30, 45, 60, 90] });
 const first = (d: Record<string, string>, k: string, fallback: string) => (d[k] || fallback);
 
+export const TASK_STATUSES = ['À commencer', 'En cours', 'Presque fini', 'Terminé'];
 export const EXPENSE_CATEGORIES = ['Logement', 'Alimentation', 'Transport', 'Santé', 'Shopping', 'Loisirs', 'Voyages', 'Abonnements', 'Famille', 'Beauté', 'Sport', 'Autres'];
 export const INCOME_CATEGORIES = ['Salaire', 'Freelance', 'Prime', 'Cadeau', 'Remboursement', 'Autres'];
 export const COUNTRY_SUGGESTIONS = ['Sénégal', 'France', 'Maroc', 'Mauritanie', 'Cap-Vert', 'Gambie', 'Côte d’Ivoire', 'Ghana', 'Rwanda', 'Kenya', 'Tanzanie', 'Afrique du Sud', 'Portugal', 'Espagne', 'Italie', 'Grèce', 'Danemark', 'Pays-Bas', 'Suisse', 'Royaume-Uni', 'Turquie', 'Émirats arabes unis', 'Japon', 'Indonésie', 'Canada', 'États-Unis', 'Brésil'];
@@ -39,7 +40,12 @@ export const modules: Module[] = [
     kinds: [
       { id: 'task', label: 'Tâche', fields: [date, time, { id: 'priority', label: 'Priorité', type: 'chips', options: ['Haute', 'Normale', 'Basse'] }, repeat,
         { id: 'context', label: 'Domaine', type: 'chips', options: ['Travail', 'Maison', 'Famille', 'Administratif', 'Santé', 'Courses', 'Personnel'] },
-        { id: 'subtasksText', label: 'Sous-tâches (une par ligne)', type: 'textarea', optional: true }, note] },
+        { id: 'subtasksText', label: 'Sous-tâches (une par ligne)', type: 'textarea', optional: true },
+        { id: 'status', label: 'Où j’en suis', type: 'chips', options: TASK_STATUSES, optional: true },
+        { id: 'progress', label: 'Avancement', type: 'stepper', min: 0, max: 100, step: 10, unit: '%', presets: [25, 50, 80, 90], optional: true },
+        { id: 'nextAction', label: 'Ma prochaine action', type: 'text', optional: true, placeholder: 'Le tout premier geste, concret' },
+        { id: 'doneWhen', label: 'Ce sera terminé quand…', type: 'textarea', optional: true },
+        { id: 'lastStep', label: 'Ce qu’il reste pour clôturer', type: 'text', optional: true }, note] },
       { id: 'event', label: 'Événement', fields: [date, { id: 'endDate', label: 'Date de fin (si plusieurs jours)', type: 'date', optional: true }, { ...time, label: 'Heure de début', optional: false },
         { id: 'endTime', label: 'Heure de fin', type: 'time', optional: true },
         { id: 'location', label: 'Lieu', type: 'chips', options: ['Bureau', 'Maison', 'En ligne', 'Extérieur'], other: true }, repeat,

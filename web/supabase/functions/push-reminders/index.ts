@@ -11,11 +11,12 @@ import { suppStatus } from './supplements.ts';
 import { isEve, writingWindow, type CarnetSettings } from './carnet.ts';
 import { wirdPace, wirdSlots } from './wird.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
+import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -122,10 +123,6 @@ Deno.serve(async (request) => {
     const list = (rows ?? []) as Row[];
     const today = list.find((e) => e.kind === 'daily' && e.entry_date === now.date);
 
-    if (p.morning?.on !== false && due(now.minutes, mins(p.morning?.time ?? '08:00')) && !(today?.data.intention || today?.data.mood))
-      queue.push({ key: 'morning:' + now.date, title: 'Mon Daily Reset', body: '3 minutes pour poser ton intention du jour.', url: '/?ecran=myday&moment=matin' });
-    if (p.evening?.on !== false && due(now.minutes, mins(p.evening?.time ?? '21:00')) && !(today?.data.win || today?.data.tomorrow))
-      queue.push({ key: 'evening:' + now.date, title: 'Mon débriefing du soir', body: 'Ta victoire du jour, ce que tu déposes, ton intention pour demain.', url: '/?ecran=myday&moment=soir' });
     // Habitudes attendues aujourd'hui (quotidiennes prévues, « tous les n jours » arrivées à échéance ; hors pause et archives).
     const hctx: HabitCtx = { cycleStarts: list.filter((e) => e.kind === 'cycle' && e.entry_date).map((e) => e.entry_date!), daily: Object.fromEntries(list.filter((e) => e.kind === 'daily' && e.entry_date).map((e) => [e.entry_date!, e.data])) };
     const habitLeft = (e: Row) => e.kind === 'habit' && dueOn(e.data, now.date, hctx) && !doneWith(e.data, now.date, hctx);
@@ -133,6 +130,25 @@ Deno.serve(async (request) => {
     const ps0 = list.filter((e) => e.kind === 'prayer_settings').sort((a, b) => String(b.data.updated ?? '').localeCompare(String(a.data.updated ?? '')))[0];
     let todayPrayers: { name: string; time: string }[] = [];
     try { if (ps0) todayPrayers = prayerMinutes(ps0.data, now.date, now.zone); } catch { /* horaires indisponibles : l'heure choisie sert de repli */ }
+    // Ma journée (matin), Un petit pas (midi), Clôturer ma journée (soir) : tous les jours, pour que l'app devienne un réflexe.
+    const habitsToday = list.filter((e) => e.kind === 'habit' && dueOn(e.data, now.date, hctx));
+    const num = (v: unknown) => Number(v);
+    const brief: BriefDay = {
+      tasks: list.filter((e) => e.kind === 'task' && e.module === 'quotidien' && (occursOn(e, now.date, now.weekday) || (!recurring(e) && !doneOn(e, now.date) && (e.entry_date ?? String(e.data.date ?? '')) < now.date && Boolean(e.entry_date ?? e.data.date))))
+        .map((e) => ({ title: e.title, priority: String(e.data.priority ?? ''), time: typeof e.data.time === 'string' ? e.data.time : undefined, done: doneOn(e, now.date),
+          late: !recurring(e) && (e.entry_date ?? String(e.data.date ?? '')) < now.date, almost: e.data.status === 'Presque fini' || (num(e.data.progress) >= 80 && num(e.data.progress) < 100) })),
+      events: list.filter((e) => (e.kind === 'event' || e.kind === 'appointment') && occursOn(e, now.date, now.weekday) && typeof e.data.time === 'string')
+        .map((e) => ({ title: e.title, time: String(e.data.time) })).sort((a, b) => a.time.localeCompare(b.time)),
+      habitsLeft: habitsToday.filter((e) => !doneWith(e.data, now.date, hctx)).map((e) => e.title), habitsTotal: habitsToday.length,
+    };
+    if (p.morning?.on !== false && due(now.minutes, mins(p.morning?.time ?? '08:00')))
+      queue.push({ key: 'morning:' + now.date, ...morningBrief(brief, Boolean(today?.data.intention)), url: '/?ecran=myday&moment=matin' });
+    if (p.nudge?.on !== false && due(now.minutes, mins(p.nudge?.time ?? '13:00')))
+      queue.push({ key: 'nudge:' + now.date, ...nudgeBrief(brief), url: '/' });
+    if (p.evening?.on !== false && due(now.minutes, mins(p.evening?.time ?? '21:00')))
+      queue.push({ key: 'evening:' + now.date, ...eveningBrief(brief, Boolean(today?.data.win || today?.data.tomorrow)), url: '/?ecran=myday&moment=soir' });
+    if (p.plannerWeek?.on !== false && now.weekday === 0 && due(now.minutes, mins(p.plannerWeek?.time ?? '18:00')))
+      queue.push({ key: 'plannerweek:' + now.date, title: 'Mon planner de la semaine', body: 'Ton focus et tes 3 priorités pour les 7 jours qui viennent.', url: '/?ecran=planner&vue=semaine' });
     // Rappel propre à chaque habitude (par semaine : le jour choisi ; par mois : le jour choisi ou les 3 derniers jours, tant que l'objectif n'est pas atteint).
     for (const e of list.filter((x) => x.kind === 'habit' && (x.data.remind as { on?: boolean } | undefined)?.on && remindOn(x.data, now.date, hctx))) {
       const t = remindMinute(e.data, todayPrayers);

@@ -12,8 +12,8 @@ import { ProtectionSheet } from '../features/ProtectionSheet';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, cardOrder, onCardOrder, word = '' }: {
-  tasksCard?: ReactNode; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, cardOrder, onCardOrder, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -70,6 +70,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     </header>
     {protection && <ProtectionSheet onClose={() => setProtection(false)} />}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
+    {capCard}
 
     {ritual?.('pills')}
     {ritual?.('top')}
