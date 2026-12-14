@@ -8,12 +8,12 @@ import { MONTH_NAMES, MONTH_PAUSES, MONTH_QUOTES, PLANNER_DOMAINS, PLANNER_KIND,
 import { Bar, Check22, Segmented } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenCompass: () => void; initialView?: View };
+type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenCompass: () => void; onOpenNewYear?: () => void; initialView?: View };
 type View = 'annee' | 'mois' | 'semaine' | 'bilans';
 type Doc = { data: Record<string, unknown>; set: (patch: Record<string, unknown>) => void };
 
 /** Une période du planner : lit son entrée et l'enregistre (création au premier ajout). */
-function useDoc(entries: Entry[], scope: PlannerScope, key: string, onCreate: Props['onCreate'], onUpdate: Save): Doc {
+export function useDoc(entries: Entry[], scope: PlannerScope, key: string, onCreate: Props['onCreate'], onUpdate: Save): Doc {
   const entry = plannerEntry(entries, key);
   const data = entry?.data ?? {};
   const set = (patch: Record<string, unknown>) => {
@@ -24,7 +24,7 @@ function useDoc(entries: Entry[], scope: PlannerScope, key: string, onCreate: Pr
 }
 
 /** Texte enregistré quand on quitte le champ (pas à chaque lettre). */
-function Line({ label, value, onSave, rows = 1, placeholder }: { label: string; value: string; onSave: (v: string) => void; rows?: number; placeholder?: string }) {
+export function Line({ label, value, onSave, rows = 1, placeholder }: { label: string; value: string; onSave: (v: string) => void; rows?: number; placeholder?: string }) {
   const [v, setV] = useState(value);
   const [last, setLast] = useState(value);
   if (value !== last) { setLast(value); setV(value); }
@@ -43,7 +43,7 @@ function Stepper({ label, onPrev, onNext, prevOff, nextOff }: { label: string; o
 }
 
 /** Mon planner 2027 : vision de l'année, mois, semaine et bilans trimestriels. */
-export function Planner({ entries, onCreate, onUpdate, onOpenCompass, initialView }: Props) {
+export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewYear, initialView }: Props) {
   const today = todayIso();
   const [view, setView] = useState<View>(initialView ?? 'mois');
   const [month, setMonth] = useState(startMonth(today));
@@ -52,7 +52,7 @@ export function Planner({ entries, onCreate, onUpdate, onOpenCompass, initialVie
   return <div className="screen planner">
     <header className="planner-head"><p className="ritual-label">Mon planner</p><h1>{PLANNER_YEAR}</h1><p className="muted">Poser mes intentions, organiser sans m’épuiser, ajuster sans culpabiliser.</p></header>
     <Segmented label="Vue du planner" value={view} onChange={setView} options={[{ value: 'annee', label: 'Année' }, { value: 'mois', label: 'Mois' }, { value: 'semaine', label: 'Semaine' }, { value: 'bilans', label: 'Bilans' }]} />
-    {view === 'annee' && <Year entries={entries} onCreate={onCreate} onUpdate={onUpdate} onOpenCompass={onOpenCompass} />}
+    {view === 'annee' && <>{onOpenNewYear && <button className="link-btn" onClick={onOpenNewYear}>Fermer 2026, ouvrir 2027 : mon rituel de fin d’année ›</button>}<Year entries={entries} onCreate={onCreate} onUpdate={onUpdate} onOpenCompass={onOpenCompass} /></>}
     {view === 'mois' && <Month key={month} month={month} setMonth={setMonth} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {view === 'semaine' && <Week key={monday} monday={monday} setMonday={setMonday} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {view === 'bilans' && <Quarter key={quarter} quarter={quarter} setQuarter={setQuarter} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}

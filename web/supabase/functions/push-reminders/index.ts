@@ -12,11 +12,12 @@ import { isEve, writingWindow, type CarnetSettings } from './carnet.ts';
 import { wirdPace, wirdSlots } from './wird.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
 import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
+import { newYearPush } from './newyear.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -149,6 +150,8 @@ Deno.serve(async (request) => {
       queue.push({ key: 'evening:' + now.date, ...eveningBrief(brief, Boolean(today?.data.win || today?.data.tomorrow)), url: '/?ecran=myday&moment=soir' });
     if (p.plannerWeek?.on !== false && now.weekday === 0 && due(now.minutes, mins(p.plannerWeek?.time ?? '18:00')))
       queue.push({ key: 'plannerweek:' + now.date, title: 'Mon planner de la semaine', body: 'Ton focus et tes 3 priorités pour les 7 jours qui viennent.', url: '/?ecran=planner&vue=semaine' });
+    const ny = newYearPush(now.date);
+    if (ny && p.newYear?.on !== false && due(now.minutes, mins(p.newYear?.time ?? '18:30'))) queue.push({ key: 'newyear:' + now.date, ...ny });
     // Rappel propre à chaque habitude (par semaine : le jour choisi ; par mois : le jour choisi ou les 3 derniers jours, tant que l'objectif n'est pas atteint).
     for (const e of list.filter((x) => x.kind === 'habit' && (x.data.remind as { on?: boolean } | undefined)?.on && remindOn(x.data, now.date, hctx))) {
       const t = remindMinute(e.data, todayPrayers);

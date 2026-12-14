@@ -1,3 +1,4 @@
+import { newYearOpen, weekQuestionOf } from '../lib/newYear';
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarRange, Play, Share2, Timer } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
@@ -11,10 +12,10 @@ import { StartHelper } from './StartHelper';
 import { Check22 } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenPlanner: () => void; onOpenFocus: () => void; onOpenNotifications: () => void };
+type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenPlanner: () => void; onOpenNewYear: (view: 'rituel' | 'semaine') => void; onOpenFocus: () => void; onOpenNotifications: () => void };
 
 /** Accueil · « Mon cap du jour » : intention, mode choisi, une priorité, un pas pour commencer, une tâche à clôturer. */
-export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenFocus, onOpenNotifications }: Props) {
+export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenNewYear, onOpenFocus, onOpenNotifications }: Props) {
   const today = todayIso();
   const [push, setPush] = useState<PushState>('unknown');
   const [helping, setHelping] = useState<Entry | null>(null);
@@ -55,6 +56,9 @@ export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenFocus
     {mode === 'Concentration' && <button className="button ghost small" onClick={onOpenFocus}><Timer size={14} /> Lancer un bloc de concentration</button>}
     {mode === 'Équilibre' && <p className="small cap-rest">Pense à une vraie pause aujourd’hui : marcher, respirer, ou ne rien faire.</p>}
     <Experiment entries={entries} today={today} onCreate={onCreate} onUpdate={onUpdate} />
+    {newYearOpen(today) && <div className="cap-row newyear-cap"><span className="cap-k">Préparer 2027</span>
+      {weekQuestionOf(today) ? <><strong>{weekQuestionOf(today)!.text}</strong><button className="button ghost small" onClick={() => onOpenNewYear('semaine')}>Répondre</button></>
+        : <><strong>Fermer 2026, ouvrir 2027</strong><button className="button ghost small" onClick={() => onOpenNewYear('rituel')}>Mon rituel doux</button></>}</div>}
     <button className="link-btn" onClick={onOpenPlanner}><CalendarRange size={14} /> Mon planner 2027 ›</button>
     {helping && <StartHelper task={helping} onClose={() => setHelping(null)} onStarted={() => { if (!helping.data.status || helping.data.status === 'À commencer') void onUpdate(helping, { ...helping.data, status: 'En cours' }); }} />}
   </section>;

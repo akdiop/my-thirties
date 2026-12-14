@@ -5,6 +5,7 @@ export type SpaceScreen = { id: string; label: string; sub: string };
 export const SPACE_SCREENS: Partial<Record<ModuleId, SpaceScreen[]>> = {
   quotidien: [
     { id: 'planner', label: 'Mon planner 2027', sub: 'Année, mois, semaine, bilans' },
+    { id: 'nouvelan', label: 'Fermer 2026, ouvrir 2027', sub: 'Un rituel doux de fin d’année' },
     { id: 'idees', label: 'Mon parking à idées', sub: 'Noter une idée sans la commencer' },
     { id: 'focus', label: 'Focus', sub: 'Une session, un résultat, une pause' },
     { id: 'habits', label: 'Habitudes', sub: 'Suivi quotidien' },
@@ -24,6 +25,7 @@ export const SPACE_SCREENS: Partial<Record<ModuleId, SpaceScreen[]>> = {
     { id: 'carnet', label: 'Mon carnet', sub: 'Souhaits, signes, chemin' },
     { id: 'mediter', label: 'Méditer', sub: 'Respirations, guidées, minuteur' },
     { id: 'bienetre', label: 'Bien-être', sub: 'Humeur, cycle, prière' },
+    { id: 'skincare', label: 'Ma skincare', sub: 'Mes produits et mes routines' },
     { id: 'astro', label: 'Mon thème astral', sub: 'Planètes, maisons, aspects' },
   ],
   sante: [
@@ -39,7 +41,7 @@ export const SPACE_SCREENS: Partial<Record<ModuleId, SpaceScreen[]>> = {
     { id: 'culture', label: 'Ma culture', sub: 'Lectures, séries et films' },
     { id: 'lectures', label: 'Mes lectures', sub: 'Livres et citations' },
   ],
-  listes: [{ id: 'envies', label: 'Mes envies', sub: 'Ce que je veux m’offrir' }],
+  listes: [{ id: 'achats', label: 'À racheter', sub: 'Mes achats indispensables du mois' }, { id: 'envies', label: 'Mes envies', sub: 'Ce que je veux m’offrir' }],
 };
 
 /** Cartes facultatives de l'accueil : masquées par défaut, à réactiver dans « Organiser mon accueil ». */
@@ -50,4 +52,5 @@ export const HOME_EXTRAS = [
   { id: 'bilan', title: 'Défi et budget' },
   { id: 'micro', title: 'Micro-rituels' },
   { id: 'raccourcis', title: 'Mes raccourcis' },
+  { id: 'achats', title: 'À racheter' },
 ] as const;

@@ -13,8 +13,8 @@ import { HOME_EXTRAS } from '../lib/spaceScreens';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
-  tasksCard?: ReactNode; capCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, achatsCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; achatsCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -35,7 +35,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     : 'Un créneau libre ce soir ? C’est le bon moment pour préparer ton batch cooking.';
 
   const evening = new Date().getHours() >= 18;
-  const allCards = evening ? ['journee', 'rappels', 'taches', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'rappels', 'bilan', 'micro', 'raccourcis'];
+  const allCards = evening ? ['journee', 'rappels', 'taches', 'achats', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'achats', 'rappels', 'bilan', 'micro', 'raccourcis'];
   const defaultOrder = allCards.filter((c) => c === 'journee' || c === 'taches' || extras.includes(c));
   const order = [...(cardOrder ?? []).filter((c) => defaultOrder.includes(c)), ...defaultOrder.filter((c) => !(cardOrder ?? []).includes(c))];
   const toggleExtra = (id: string) => onExtras?.(extras.includes(id) ? extras.filter((x) => x !== id) : [...extras, id]);
@@ -44,6 +44,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
   const cards: Record<string, { title: string; node: ReactNode }> = {
     journee: { title: 'Ma journée', node: todayCard },
     taches: { title: 'Mes tâches', node: tasksCard },
+    achats: { title: 'À racheter', node: achatsCard },
     rappels: { title: 'Je n’oublie pas', node: ritual?.('learning') },
     bilan: { title: 'Défi et budget', node: <><div className="two-cards">
       <button className="soft-card stat-card" onClick={() => onGo('challenges')}>
