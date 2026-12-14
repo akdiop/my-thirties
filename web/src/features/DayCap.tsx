@@ -4,6 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { isDoneOn, priorities, todayIso } from '../lib/day';
 import { affirmationOf, DAILY_KIND } from '../lib/rituals';
 import { syncPush, type PushState } from '../lib/push';
+import { personalizationOn } from '../lib/booster';
 import { almostDone, CAP_HINTS, CAP_KIND, CAP_MODES, capMode, EXPERIMENT_CHECKS, EXPERIMENT_DAYS, EXPERIMENT_KIND, EXPERIMENT_REVIEW, experimentDay, experimentOver, type ExperimentDay } from '../lib/startHelper';
 import { taskBuckets } from './TaskQuick';
 import { StartHelper } from './StartHelper';
@@ -44,6 +45,7 @@ export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenFocus
     <div className="cap-share"><button className="button ghost small" onClick={() => void share()}><Share2 size={14} /> Partager mon intention</button>{shared && <small className="muted">{shared}</small>}</div>
     <div className="chip-row" role="group" aria-label="Mon mode du jour">{CAP_MODES.map((m) => <button key={m} className={'chip' + (mode === m ? ' on' : '')} aria-pressed={mode === m} onClick={() => setMode(m)}>{m}</button>)}</div>
     <p className="muted small">{CAP_HINTS[mode]}</p>
+    {personalizationOn(entries) && ['Épuisée', 'Fatiguée'].includes(String(daily?.data.mood ?? '')) && <p className="small cap-rest">Tu peux réduire tes engagements facultatifs aujourd’hui et reprendre quand tu auras l’énergie.</p>}
     {priority && <div className="cap-row"><span className="cap-k">Ma priorité</span><strong>{priority.title}</strong></div>}
     {toStart && <div className="cap-row"><span className="cap-k">Pour commencer</span><strong>{toStart.title}</strong>
       <button className="button ghost small" onClick={() => setHelping(toStart)}><Play size={14} /> Je n’arrive pas à commencer</button></div>}

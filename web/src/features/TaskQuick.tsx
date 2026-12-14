@@ -66,6 +66,7 @@ export function TaskQuick({ entries, onCreate, onUpdate, onOpenList }: { entries
         {e.data.priority === 'Haute' && !done && <span className="tq-pill prio">Priorité</span>}
         {typeof e.data.context === 'string' && e.data.context && <span className="tq-pill">{e.data.context}</span>}
         {almostDone(e) && !done && <span className="tq-pill">{typeof e.data.lastStep === 'string' && e.data.lastStep ? 'Reste : ' + e.data.lastStep : 'Presque fini'}</span>}
+        {Number(e.data.estimate) > 0 && Number(e.data.actualMinutes) > 0 && <span className="tq-pill">{String(e.data.estimate)} min prévues · {String(e.data.actualMinutes)} réelles</span>}
         {!done && <button className="tq-start" aria-label={'Je n’arrive pas à commencer : ' + e.title} onClick={() => setHelping(e)}><Play size={14} /></button>}
       </div>; })}</div>
       : <p className="muted small">{filter === 'avenir' ? 'Rien de prévu pour les jours qui viennent.' : filter === 'presque' ? 'Aucune tâche presque finie pour l’instant.' : 'Rien à faire pour l’instant.'}</p>}

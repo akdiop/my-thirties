@@ -9,11 +9,12 @@ import { readProfile } from '../lib/profile';
 import { ProfileAvatar } from '../features/PersonalProfile';
 import { Bar } from '../ui/kit';
 import { ProtectionSheet } from '../features/ProtectionSheet';
+import { HOME_EXTRAS } from '../lib/spaceScreens';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, cardOrder, onCardOrder, word = '' }: {
-  tasksCard?: ReactNode; capCard?: ReactNode; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -34,8 +35,10 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     : 'Un créneau libre ce soir ? C’est le bon moment pour préparer ton batch cooking.';
 
   const evening = new Date().getHours() >= 18;
-  const defaultOrder = evening ? ['journee', 'rappels', 'taches', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'rappels', 'bilan', 'micro', 'raccourcis'];
+  const allCards = evening ? ['journee', 'rappels', 'taches', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'rappels', 'bilan', 'micro', 'raccourcis'];
+  const defaultOrder = allCards.filter((c) => c === 'journee' || c === 'taches' || extras.includes(c));
   const order = [...(cardOrder ?? []).filter((c) => defaultOrder.includes(c)), ...defaultOrder.filter((c) => !(cardOrder ?? []).includes(c))];
+  const toggleExtra = (id: string) => onExtras?.(extras.includes(id) ? extras.filter((x) => x !== id) : [...extras, id]);
   const [arranging, setArranging] = useState(false);
   const move = (i: number, d: number) => { const o = [...order]; [o[i], o[i + d]] = [o[i + d]!, o[i]!]; onCardOrder?.(o); };
   const cards: Record<string, { title: string; node: ReactNode }> = {
@@ -72,8 +75,8 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}
 
-    {ritual?.('pills')}
-    {ritual?.('top')}
+    {extras.includes('pills') && ritual?.('pills')}
+    {extras.includes('top') && ritual?.('top')}
 
     <div className="calm-pills"><button className="calm-pill" onClick={() => onGo('calme')}><Waves size={20} /> J’ai besoin de me calmer</button>
       <button className="calm-pill soft" onClick={() => onGo('ressenti')}><HeartHandshake size={20} /> Je me sens mal</button></div>
@@ -85,7 +88,10 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
       <span className="sc-label">{cards[id]!.title}</span>
       <button className="icon-btn" aria-label={'Monter ' + cards[id]!.title} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={16} /></button>
       <button className="icon-btn" aria-label={'Descendre ' + cards[id]!.title} disabled={i === order.length - 1} onClick={() => move(i, 1)}><ChevronDown size={16} /></button></div>)}
-      <p className="muted small">Tu peux aussi replier une carte en touchant son titre : l’app s’en souvient.</p></div>}
+      <p className="ritual-label">Cartes en plus</p>
+      {HOME_EXTRAS.map((x) => { const on = extras.includes(x.id);
+        return <div key={x.id} className={'sc-row' + (on ? '' : ' off')}><button className={'switch' + (on ? ' on' : '')} role="switch" aria-checked={on} aria-label={'Afficher ' + x.title} onClick={() => toggleExtra(x.id)}><span /></button><span className="sc-label">{x.title}</span></div>; })}
+      <p className="muted small">Les autres écrans sont rangés dans leur espace. Tu peux aussi replier une carte en touchant son titre.</p></div>}
   </div>;
 }
 

@@ -1,3 +1,4 @@
+import { EveningRoutine } from '../features/EveningRoutine';
 import { Glyph } from '../ui/Glyph';
 import { Dictate, appendText } from '../ui/Dictate';
 import { useEffect, useMemo, useState } from 'react';
@@ -51,6 +52,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
   const [tomorrow, setTomorrow] = useState(String(init('tomorrow') ?? ''));
   const [answer, setAnswer] = useState(String(init('answer') ?? ''));
   const [accord, setAccord] = useState(String(init('accord') ?? ''));
+  const [routine, setRoutine] = useState<Record<string, boolean>>(() => (init('routine') && typeof init('routine') === 'object' ? init('routine') as Record<string, boolean> : {}));
   const [accordNote, setAccordNote] = useState(String(init('accordNote') ?? ''));
   const accordSemaine = accordDeLaSemaine(date);
   const [coach, setCoach] = useState<Coach | null>(() => { const c = init('coach') as Coach | undefined; return c && Array.isArray(c.pistes) ? c : null; });
@@ -58,8 +60,8 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
   const [touched, setTouched] = useState(false);
   const t = <A,>(f: (v: A) => void) => (v: A) => { f(v); setTouched(true); };
 
-  const draft = useMemo(() => touched ? { date, mood, intention, priorities: prios, gratitudes: grats, selfcare, win, different, letgo, tomorrow, ...(answer ? { question, answer } : {}), ...(accord ? { accord, accordNo: accordSemaine.n, accordNote } : {}), ...(coach ? { coach } : {}) } : null,
-    [touched, date, mood, intention, prios, grats, selfcare, win, different, letgo, tomorrow, answer, question, accord, accordNote, accordSemaine.n, coach]);
+  const draft = useMemo(() => touched ? { date, mood, intention, priorities: prios, gratitudes: grats, selfcare, win, different, letgo, tomorrow, ...(answer ? { question, answer } : {}), ...(accord ? { accord, accordNo: accordSemaine.n, accordNote } : {}), ...(Object.keys(routine).length ? { routine } : {}), ...(coach ? { coach } : {}) } : null,
+    [touched, date, mood, intention, prios, grats, selfcare, win, different, letgo, tomorrow, answer, question, accord, accordNote, accordSemaine.n, coach, routine]);
   const state = useAutosave(entry, draft,
     () => onCreate({ module: 'equilibre', kind: DAILY_KIND, title: 'Mon jour · ' + date, entry_date: date, data: draft! }), onUpdate);
 
@@ -89,6 +91,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
 
       <div className="affirm-inline"><Glyph name="sparkles" tint="or" /> <em>{affirmationOf(date)}</em></div>
     </> : <>
+      <EveningRoutine date={date} entries={entries} checks={routine} onCheck={t(setRoutine)} onCreate={onCreate} onUpdate={onUpdate} />
       <section><p className="ritual-label">Ma victoire du jour (même petite)</p>
         <textarea className="soft-input" rows={3} value={win} placeholder="Même un petit pas compte…" onChange={(e) => t(setWin)(e.target.value)} /><Dictate onText={(x) => t(setWin)(appendText(win, x))} /></section>
       <section><p className="ritual-label">Ce que je ferais autrement</p>

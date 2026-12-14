@@ -13,6 +13,7 @@ import { bilanDay } from '../lib/day';
 import { DaySwitch, dayName } from '../features/DaySwitch';
 import { badgesOf, nextBadge } from '../lib/growth';
 import { JOURNEYS, JOURNEY_KIND, journeyWeek } from '../lib/journeys';
+import { CAP_KIND } from '../lib/startHelper';
 import { ouvrirCoran } from '../ui/CoranLien';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
@@ -31,6 +32,8 @@ export function Habits({ entries, onCreate, onUpdate, onRemove, onEdit, focusNow
   const current = all.filter((e) => !isArchived(e)), archived = all.filter(isArchived);
   // Habitudes saisonnières hors de leur saison : en sommeil, elles reviennent seules.
   const sleeping = current.filter((e) => habitSeason(e) && restReason(e, today, ctx) === 'saison'), mine = current.filter((e) => !sleeping.includes(e));
+  const cap = entries.find((e) => e.kind === CAP_KIND), hideStreaks = cap?.data.hideStreaks === true;
+  const toggleStreaks = () => cap ? onUpdate(cap, { ...cap.data, hideStreaks: !hideStreaks }) : onCreate({ module: 'quotidien', kind: CAP_KIND, title: 'Réglages du cap', entry_date: null, data: { hideStreaks: true } });
   const [only, setOnly] = useState<HabitMoment | ''>('');
   const [justDone, setJustDone] = useState<{ id: string; day: string } | null>(null);
   useEffect(() => { if (!justDone) return; const t = window.setTimeout(() => setJustDone(null), 12000); return () => window.clearTimeout(t); }, [justDone]);
@@ -84,12 +87,13 @@ export function Habits({ entries, onCreate, onUpdate, onRemove, onEdit, focusNow
         <button type="button" key={m.id || 'all'} className={'gchip' + (only === m.id ? ' on' : '')} aria-pressed={only === m.id} onClick={() => setOnly(m.id)}>{m.label}</button>)}</div>}
       {groups.map(({ name, items }) => <section key={name} className="habit-section">
         <h2 className="habit-group">{name}</h2>
-        <div className="habit-list">{items.map((e) => <HabitCard key={e.id} e={e} mine={mine} day={day} today={today} ctx={ctx} prayers={prayers} onUpdate={onUpdate} onRemove={onRemove} onOpenEdit={() => setEditing(e)} onChecked={() => setJustDone({ id: e.id, day })} />)}</div>
+        <div className="habit-list">{items.map((e) => <HabitCard key={e.id} e={e} mine={mine} day={day} today={today} ctx={ctx} prayers={prayers} onUpdate={onUpdate} onRemove={onRemove} onOpenEdit={() => setEditing(e)} onChecked={() => setJustDone({ id: e.id, day })} hideStreaks={hideStreaks} />)}</div>
       </section>)}
       <div className="button-group">
         <button className="button secondary" onClick={() => setView('library')}><Plus size={16} /> Bibliothèque</button>
         <button className="button ghost" onClick={() => setView('create')}><Pencil size={16} /> Créer la mienne</button>
       </div>
+      <button className="link-btn small" onClick={() => void toggleStreaks()}>{hideStreaks ? 'Afficher les séries et badges' : 'Masquer les séries et badges'}</button>
       {sleeping.length > 0 && <Sleeping items={sleeping} />}
       {archived.length > 0 && <Archived items={archived} onUpdate={onUpdate} onRemove={onRemove} />}
       {justDone && <AfterCheck done={all.find((x) => x.id === justDone.id)} next={mine.filter((x) => x.data.after === justDone.id && !habitDone(x)[justDone.day])}
@@ -122,7 +126,7 @@ const CORAN_HABITS: Record<string, { label: string; at?: [number, number] }> = {
 const shortDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 /** Une habitude : coche (ou compteur, ou étapes), semaine à toucher, note du jour, réglages, calendrier, enchaînement. */
-function HabitCard({ e, mine, day, today, ctx, prayers, onUpdate, onRemove, onOpenEdit, onChecked }: { e: Entry; mine: Entry[]; day: string; today: string; ctx: HabitCtx; prayers: Prayers; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; onOpenEdit: () => void; onChecked: () => void }) {
+function HabitCard({ e, mine, day, today, ctx, prayers, onUpdate, onRemove, onOpenEdit, onChecked, hideStreaks }: { e: Entry; mine: Entry[]; day: string; today: string; ctx: HabitCtx; prayers: Prayers; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; onOpenEdit: () => void; onChecked: () => void; hideStreaks: boolean }) {
   const [panel, setPanel] = useState<'' | 'settings' | 'chain' | 'cal' | 'note'>('');
   const [shared, setShared] = useState('');
   const open = (p: typeof panel) => setPanel(panel === p ? '' : p);
@@ -149,7 +153,7 @@ function HabitCard({ e, mine, day, today, ctx, prayers, onUpdate, onRemove, onOp
     <div className="habit-body">
       {anchor && <span className="habit-after"><Link2 size={12} /> Après « {anchor.title} »</span>}
       <strong>{e.title}</strong>
-      <small>{reason === 'pause' && pause ? 'En pause jusqu’au ' + shortDate(pause.to) : reason === 'saison' && season ? 'En sommeil, revient ' + seasonLabel(season) : reason === 'cycle' ? 'Jour de repos, ta série reste intacte' : <>{ruleLabel(r)}{moment ? ' · ' + MOMENTS.find((m) => m.id === moment)!.label : ''}{prayer ? ' · après ' + prayer + (prayerTime ? ' (' + prayerTime + ')' : '') : ''}{r.type === 'daily' && habitDaysLabel(e) ? ' · ' + habitDaysLabel(e) : ''}{r.type === 'daily' && resting ? ' · pas prévue ' + dayName(day) : ''}{r.type === 'every' && !on ? (wait > 1 ? ' · dans ' + wait + ' jours' : wait ? ' · demain' : ' · à faire') : ''}{remind.on ? (prayer ? ' · rappel ' + Number(remind.after ?? 10) + ' min après' : ' · rappel ' + String(remind.time ?? '')) : ''}{r.type === 'week' || r.type === 'month' ? ' · ' + periodCount(e, today) + '/' + r.n + (r.type === 'week' ? ' cette semaine' : ' ce mois-ci') : ''}{streak > 1 ? <> · <Flame size={12} /> {streak} {streakUnit(r)}</> : null}</>}</small>
+      <small>{reason === 'pause' && pause ? 'En pause jusqu’au ' + shortDate(pause.to) : reason === 'saison' && season ? 'En sommeil, revient ' + seasonLabel(season) : reason === 'cycle' ? (hideStreaks ? 'Jour de repos' : 'Jour de repos, ta série reste intacte') : <>{ruleLabel(r)}{moment ? ' · ' + MOMENTS.find((m) => m.id === moment)!.label : ''}{prayer ? ' · après ' + prayer + (prayerTime ? ' (' + prayerTime + ')' : '') : ''}{r.type === 'daily' && habitDaysLabel(e) ? ' · ' + habitDaysLabel(e) : ''}{r.type === 'daily' && resting ? ' · pas prévue ' + dayName(day) : ''}{r.type === 'every' && !on ? (wait > 1 ? ' · dans ' + wait + ' jours' : wait ? ' · demain' : ' · à faire') : ''}{remind.on ? (prayer ? ' · rappel ' + Number(remind.after ?? 10) + ' min après' : ' · rappel ' + String(remind.time ?? '')) : ''}{r.type === 'week' || r.type === 'month' ? ' · ' + periodCount(e, today) + '/' + r.n + (r.type === 'week' ? ' cette semaine' : ' ce mois-ci') : ''}{streak > 1 && !hideStreaks ? <> · <Flame size={12} /> {streak} {streakUnit(r)}</> : null}</>}</small>
       {goal && <div className="habit-count">
         <button type="button" aria-label="Un de moins" disabled={!count} onClick={() => save(countData(e, day, count - 1))}><Minus size={16} /></button>
         <span><b>{count.toLocaleString('fr-FR')}</b>/{goal.target.toLocaleString('fr-FR')}{goal.unit ? ' ' + goal.unit : ''}{goal.source ? <small className="muted"> · {goal.source === 'pas' ? 'Santé' : 'mon eau'}</small> : null}</span>
@@ -163,9 +167,9 @@ function HabitCard({ e, mine, day, today, ctx, prayers, onUpdate, onRemove, onOp
         className={(done[d] ? 'on' : '') + (d === today ? ' today' : '') + (d > today ? ' future' : '') + (isResting(e, d, ctx) ? ' paused' : '')} onClick={() => save(toggleData(e, d, !done[d]))}>{LETTERS[i]}</button>)}</div>
       {on && note && panel !== 'note' && <p className="habit-note">{note}</p>}
       <div className="habit-meta">
-        {badges.map((b) => <span key={b} className="badge"><Trophy size={12} /> {b} jours</span>)}
-        {next && <small className="muted">{next - total} fois avant le badge {next}</small>}
-        {steps.length > 0 && streak >= 7 && <span className="badge"><Trophy size={12} /> Routine complète {streak} jours · panda récompensé</span>}
+        {!hideStreaks && badges.map((b) => <span key={b} className="badge"><Trophy size={12} /> {b} jours</span>)}
+        {next && !hideStreaks && <small className="muted">{next - total} fois avant le badge {next}</small>}
+        {steps.length > 0 && streak >= 7 && !hideStreaks && <span className="badge"><Trophy size={12} /> Routine complète {streak} jours · panda récompensé</span>}
         {on && <button className="link-btn small" onClick={() => open('note')}>{note ? 'Modifier la note' : 'Ajouter une note'}</button>}
         {CORAN_HABITS[String(e.data.templateId)] && <button className="link-btn small" onClick={() => ouvrirCoran(CORAN_HABITS[String(e.data.templateId)]!.at)}>{CORAN_HABITS[String(e.data.templateId)]!.label}</button>}
         <button className="link-btn small" onClick={() => open('settings')}>Réglages</button>

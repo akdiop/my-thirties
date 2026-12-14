@@ -31,6 +31,7 @@ import { ListCard } from './features/ListCard';
 import { togglePrayer } from './lib/wellbeing';
 import { HOME_CFG_KIND, HomeRituals } from './screens/HomeRituals';
 import { DayCap } from './features/DayCap';
+import { SpaceLinks } from './features/SpaceLinks';
 import { LockGate } from './features/LockGate';
 import { removeLock } from './lib/journalLock';
 import { applyOutbox, flushOutbox, pendingCount } from './lib/outbox';
@@ -85,6 +86,10 @@ const ChallengesBoard = lazy(() => import('./features/ChallengesBoard').then((m)
 const Compass = lazy(() => import('./screens/Compass').then((m) => ({ default: m.Compass })));
 const Focus = lazy(() => import('./screens/Focus').then((m) => ({ default: m.Focus })));
 const Planner = lazy(() => import('./screens/Planner').then((m) => ({ default: m.Planner })));
+const Ideas = lazy(() => import('./screens/Ideas').then((m) => ({ default: m.Ideas })));
+const Fonctionnement = lazy(() => import('./screens/Fonctionnement').then((m) => ({ default: m.Fonctionnement })));
+const Recentrage = lazy(() => import('./screens/Recentrage').then((m) => ({ default: m.Recentrage })));
+const Communication = lazy(() => import('./screens/Communication').then((m) => ({ default: m.Communication })));
 const Sleep = lazy(() => import('./screens/Sleep').then((m) => ({ default: m.Sleep })));
 const Meditate = lazy(() => import('./screens/Meditate').then((m) => ({ default: m.Meditate })));
 const Supplements = lazy(() => import('./screens/Supplements').then((m) => ({ default: m.Supplements })));
@@ -106,7 +111,7 @@ const NotificationSettings = lazy(() => import('./features/Notifications').then(
 const JournalSettings = lazy(() => import('./features/JournalSettings').then((m) => ({ default: m.JournalSettings })));
 const IphoneCalendar = lazy(() => import('./features/IphoneCalendar').then((m) => ({ default: m.IphoneCalendar })));
 
-type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | ModuleId;
+type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | 'idees' | 'fonctionnement' | 'recentrage' | 'communication' | ModuleId;
 type DataValue = string | Record<string, string> | { id: string; text: string; checked: boolean }[];
 const today = () => new Date().toLocaleDateString('en-CA');
 const value = (obj: Record<string, unknown>, key: string) => typeof obj[key] === 'string' ? obj[key] as string : '';
@@ -483,7 +488,7 @@ export default function App() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), target = q.get('ecran');
     if (!target) return;
-    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner'].includes(target)) {
+    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner', 'idees', 'fonctionnement', 'recentrage', 'communication'].includes(target)) {
       if (target === 'planner') setPlannerView(q.get('vue') === 'semaine' ? 'semaine' : 'mois');
       if (target === 'myday') setDayTarget((t) => ({ part: q.get('moment') === 'soir' ? 'soir' : 'matin', n: t.n + 1 }));
       if (target === 'assistant') setAssistantIdea(q.get('idee') ?? '');
@@ -510,6 +515,9 @@ export default function App() {
   // Ordre des cartes de l'accueil, gardé avec les réglages de l'accueil.
   const homeCfg = ritualEntries.find((e) => e.kind === HOME_CFG_KIND);
   const homeCards = Array.isArray(homeCfg?.data.cards) ? (homeCfg!.data.cards as string[]) : undefined;
+  const homeExtras = Array.isArray(homeCfg?.data.extras) ? (homeCfg!.data.extras as string[]) : [];
+  const saveHomeExtras = (extras: string[]) => homeCfg ? updateData(homeCfg, { ...homeCfg.data, extras })
+    : createFromTool({ module: 'quotidien', kind: HOME_CFG_KIND, title: 'Réglages de l’accueil', entry_date: null, data: { extras } });
   const saveHomeCards = (cards: string[]) => homeCfg ? updateData(homeCfg, { ...homeCfg.data, cards })
     : createFromTool({ module: 'quotidien', kind: HOME_CFG_KIND, title: 'Réglages de l’accueil', entry_date: null, data: { cards } });
   const [search, setSearch] = useState('');
@@ -729,14 +737,18 @@ export default function App() {
       {undoEntry && <div className="undo-toast" role="status"><span>« {undoEntry.title.slice(0, 40)} » supprimé</span><button onClick={undoRemove}>Annuler</button></div>}
       {error && <div role="alert" className="error-banner"><span>{error}</span><button onClick={() => setError('')} aria-label="Fermer l'erreur"><X size={17} /></button></div>}
       {loading && <div className="sync-status" role="status">Synchronisation…</div>}
-      {screen === 'home' && <HomeScreen capCard={<DayCap entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenPlanner={() => go('planner')} onOpenFocus={() => go('focus')} onOpenNotifications={() => go('parametres')} />} word={wordOfMonth(ritualEntries, today())} tasksCard={<TaskQuick entries={entries} onCreate={createFromTool} onUpdate={updateData} onOpenList={() => go('agenda')} />} todayCard={<TodayCard entries={entries} habits={activeHabits(ritualEntries)} onUpdate={updateData} onTogglePrayer={(name, on, day) => void togglePrayer(entries, name, on, createFromTool, removeQuiet, day)} onOpenHabits={() => go('habits')} onOpenAgenda={() => go('agenda')} />} ritual={(slot) => <HomeRituals slot={slot} entries={ritualEntries} onGo={(t) => go(t)} onLearn={(t) => { if (t === 'wird' || t === 'apres' || t === 'arabe') { setSpiritTab(t); go('spiritualite'); return; } if (t === 'gratitude') { go('gratitude'); return; } if (t === 'carnet' || t === 'carnet-signe') { setCarnetSign(t === 'carnet-signe' ? (n) => n + 1 : 0); go('carnet'); return; } if (t === 'passions') setPassionTab('parcours'); if (t === 'cours' || t === 'dhulhijja') setSpiritTab(t); go(t === 'cours' || t === 'dhulhijja' ? 'spiritualite' : t as Screen); }} onOpenDay={(part) => openDay(undefined, part)} onCreate={createFromTool} onUpdate={updateData} />} entries={entries} profileEntry={profileEntry} onGo={(s) => go(s as Screen)} cardOrder={homeCards} onCardOrder={(o) => void saveHomeCards(o)} />}
+      {screen === 'home' && <HomeScreen capCard={<DayCap entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenPlanner={() => go('planner')} onOpenFocus={() => go('focus')} onOpenNotifications={() => go('parametres')} />} word={wordOfMonth(ritualEntries, today())} tasksCard={<TaskQuick entries={entries} onCreate={createFromTool} onUpdate={updateData} onOpenList={() => go('agenda')} />} todayCard={<TodayCard entries={entries} habits={activeHabits(ritualEntries)} onUpdate={updateData} onTogglePrayer={(name, on, day) => void togglePrayer(entries, name, on, createFromTool, removeQuiet, day)} onOpenHabits={() => go('habits')} onOpenAgenda={() => go('agenda')} />} ritual={(slot) => <HomeRituals slot={slot} entries={ritualEntries} onGo={(t) => go(t)} onLearn={(t) => { if (t === 'wird' || t === 'apres' || t === 'arabe') { setSpiritTab(t); go('spiritualite'); return; } if (t === 'gratitude') { go('gratitude'); return; } if (t === 'carnet' || t === 'carnet-signe') { setCarnetSign(t === 'carnet-signe' ? (n) => n + 1 : 0); go('carnet'); return; } if (t === 'passions') setPassionTab('parcours'); if (t === 'cours' || t === 'dhulhijja') setSpiritTab(t); go(t === 'cours' || t === 'dhulhijja' ? 'spiritualite' : t as Screen); }} onOpenDay={(part) => openDay(undefined, part)} onCreate={createFromTool} onUpdate={updateData} />} entries={entries} profileEntry={profileEntry} onGo={(s) => go(s as Screen)} cardOrder={homeCards} onCardOrder={(o) => void saveHomeCards(o)} extras={homeExtras} onExtras={(x) => void saveHomeExtras(x)} />}
       {screen === 'myday' && <LockGate><MyDay key={dayTarget.n} entries={ritualEntries} initialDate={dayTarget.date} initialPart={dayTarget.part} onCreate={createFromTool} onUpdate={updateData} /></LockGate>}
       {screen === 'habits' && <Habits entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} focusNow={habitsNow} />}
       {screen === 'notes' && <LockGate><Notes entries={ritualEntries} onCreate={createFromTool} onEdit={editFull} onRemove={drop} onOpenDay={openDay} /></LockGate>}
       {screen === 'bilan' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Review entries={ritualEntries} birthDate={readProfile(profileEntry).birthDate} /></LockGate>}
       {screen === 'boussole' && <><ScreenHeader title="" onBack={() => go('home')} /><Compass entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEditProfile={() => go('settings')} onOpenCarnet={() => go('carnet')} /></>}
       {screen === 'planner' && <><ScreenHeader title="" onBack={() => go('home')} /><Planner key={plannerView} initialView={plannerView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenCompass={() => go('boussole')} /></>}
-      {screen === 'focus' && <><ScreenHeader title="" onBack={() => go('home')} /><Focus entries={ritualEntries} onCreate={createFromTool} /></>}
+      {screen === 'focus' && <><ScreenHeader title="" onBack={() => go('home')} /><Focus entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'idees' && <><ScreenHeader title="" onBack={() => go('quotidien')} /><Ideas entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'fonctionnement' && <LockGate><ScreenHeader title="" onBack={() => go('equilibre')} /><Fonctionnement entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></LockGate>}
+      {screen === 'recentrage' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Recentrage entries={ritualEntries} onCreate={createFromTool} onGo={(t) => go(t as Screen)} /></>}
+      {screen === 'communication' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Communication entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
       {screen === 'sommeil' && <><ScreenHeader title="" onBack={() => go('home')} /><Sleep entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={remove} /></>}
       {screen === 'complements' && <><ScreenHeader title="" onBack={() => go('home')} /><Supplements entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
       {screen === 'proches' && <><ScreenHeader title="" onBack={() => go('home')} /><Relatives entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></>}
@@ -768,6 +780,7 @@ export default function App() {
       {currentModule && <div className="screen">
         <ScreenHeader title={currentModule.name} onBack={() => go('spaces')}
           right={<button className="icon-btn" aria-label="Ajouter" onClick={() => setEditor({ module: currentModule })}><Plus size={24} /></button>} />
+        <SpaceLinks module={currentModule.id} onGo={(id) => go(id as Screen)} />
         {currentModule.id === 'quotidien' && <Agenda entries={entries} onAdd={() => addIn('quotidien', 'task', { date: today() })} onOpen={openEntry} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} embedded />}
         {currentModule.id === 'sante' && <HealthTop entries={allModuleEntries} onAdd={(kind) => addIn('sante', kind, { date: today() })} />}
         {currentModule.id === 'sport' && <SportHub entries={allModuleEntries} challengeEntries={entries.filter((e) => e.module === 'challenges')} onCreate={createFromTool} onGoChallenges={() => go('challenges')} />}

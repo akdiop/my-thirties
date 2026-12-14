@@ -3,14 +3,14 @@ import { addIso } from '../../supabase/functions/push-reminders/habits';
 
 /** « Je n'arrive pas à commencer » : une raison, une seule action de 5 minutes, sans obligation de continuer. */
 export const START_REASONS: { id: string; label: string; action: (task: string) => string }[] = [
-  { id: 'debut', label: 'Je ne sais pas par où commencer', action: (t) => `Ouvre ce qu’il faut pour « ${t} » et écris la toute première étape, sans la faire.` },
-  { id: 'gros', label: 'C’est trop gros', action: () => 'Choisis la plus petite partie possible et fais seulement celle-là pendant 5 minutes.' },
-  { id: 'parfait', label: 'J’ai peur que ce ne soit pas bien', action: () => 'Fais un brouillon volontairement imparfait pendant 5 minutes. Tu corrigeras plus tard.' },
-  { id: 'energie', label: 'Je n’ai pas d’énergie', action: () => 'Bois un verre d’eau, mets-toi debout, puis fais seulement la partie la plus facile.' },
-  { id: 'ennui', label: 'Ça m’ennuie rien que d’y penser', action: () => 'Lance une musique que tu aimes et fais-en 5 minutes, chrono en main.' },
-  { id: 'distraite', label: 'Je suis trop distraite', action: () => 'Pose ton téléphone hors de portée, ferme les autres onglets et commence 5 minutes.' },
-  { id: 'info', label: 'Il me manque une information', action: () => 'Note la question précise et envoie-la à la bonne personne maintenant.' },
-  { id: 'sens', label: 'Je ne sais plus pourquoi c’est important', action: () => 'Écris en une phrase ce que ça va t’apporter une fois fini, puis fais 5 minutes.' },
+  { id: 'gros', label: 'La tâche paraît trop importante', action: () => 'Choisis la plus petite partie possible et fais seulement celle-là pendant 5 minutes.' },
+  { id: 'debut', label: 'Je ne sais pas par où commencer', action: (t) => `Ouvre ce qu’il faut pour « ${t} » et identifie la toute première étape, sans la faire.` },
+  { id: 'interet', label: 'Elle ne m’intéresse pas', action: () => 'Lance une musique que tu aimes et fais-en 5 minutes, chrono en main. Tu t’arrêtes ensuite si tu veux.' },
+  { id: 'fatigue', label: 'Je suis fatiguée', action: () => 'Bois un verre d’eau, puis fais seulement la partie la plus facile, ou décale la tâche sans culpabiliser.' },
+  { id: 'info', label: 'Je manque d’informations', action: () => 'Note la question précise et envoie-la à la bonne personne maintenant.' },
+  { id: 'depassee', label: 'Je me sens dépassée', action: () => 'Écris en une ligne ce qui doit être vrai à la fin, puis fais uniquement le premier geste.' },
+  { id: 'peur', label: 'Je crains de mal faire', action: () => 'Fais un brouillon volontairement imparfait pendant 5 minutes. Tu corrigeras plus tard.' },
+  { id: 'absorbee', label: 'Je suis absorbée par autre chose', action: () => 'Note où tu en es dans ce qui t’absorbe pour pouvoir y revenir, puis passe 5 minutes sur cette tâche.' },
 ];
 
 export const START_MINUTES = 5;
