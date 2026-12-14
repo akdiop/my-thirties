@@ -2328,3 +2328,17 @@ body,.app{background:linear-gradient(160deg,#EFECE6 0%,#E4E0D8 55%,#DCD7CD 100%)
 .fonction-row.off>span{color:#9A958B}
 .routine-agenda{margin:0 0 4px 32px}
 .idea-row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid rgba(58,56,51,.06)}
+.newyear-project{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid rgba(126,114,84,.12)}
+.newyear-project:last-of-type{border-bottom:0}
+.newyear-today{border:1px solid rgba(95,122,89,.45)}
+.restock-section{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.restock-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8)}
+.restock-row>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.restock-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.restock-check{width:32px;height:32px;flex:none;border-radius:50%;border:1.5px solid #B9AE92;background:transparent;color:#B9AE92;display:grid;place-items:center;cursor:pointer}
+.restock-check:active{background:#5F7A59;border-color:#5F7A59;color:#fff}
+.restock-expense{margin-top:12px;padding:12px;border-radius:16px;background:rgba(95,122,89,.1);display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.restock-mini{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.skin-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8)}
+.skin-soon{color:#7E7254;font-weight:600}
+.skin-card .goal-head>div{display:flex;flex-direction:column;min-width:0}

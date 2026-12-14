@@ -10,7 +10,7 @@ export type NotifPrefs = {
   plan: { on: boolean; time: string }; birthdays: { on: boolean; time: string };
   prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string };
   carnet: { on: boolean; time: string }; wird: { on: boolean }; gratitude: { on: boolean; time: string }; habitsWeek: { on: boolean; time: string };
-  nudge: { on: boolean; time: string }; plannerWeek: { on: boolean; time: string };
+  nudge: { on: boolean; time: string }; plannerWeek: { on: boolean; time: string }; newYear: { on: boolean; time: string };
 };
 export const DEFAULT_PREFS: NotifPrefs = {
   morning: { on: true, time: '08:00' }, evening: { on: true, time: '21:00' }, habits: { on: true, time: '19:00' },
@@ -18,7 +18,7 @@ export const DEFAULT_PREFS: NotifPrefs = {
   plan: { on: true, time: '19:30' }, birthdays: { on: true, time: '09:00' },
   prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' },
   carnet: { on: true, time: '20:00' }, wird: { on: true }, gratitude: { on: true, time: '21:30' }, habitsWeek: { on: true, time: '18:30' },
-  nudge: { on: true, time: '13:00' }, plannerWeek: { on: true, time: '18:00' },
+  nudge: { on: true, time: '13:00' }, plannerWeek: { on: true, time: '18:00' }, newYear: { on: true, time: '18:30' },
 };
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -29,7 +29,7 @@ const merge = (v: unknown): NotifPrefs => {
     agenda: { ...DEFAULT_PREFS.agenda, ...p.agenda }, weekly: { ...DEFAULT_PREFS.weekly, ...p.weekly }, supplements: { ...DEFAULT_PREFS.supplements, ...p.supplements },
     plan: { ...DEFAULT_PREFS.plan, ...p.plan }, birthdays: { ...DEFAULT_PREFS.birthdays, ...p.birthdays },
     prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
-    nudge: { ...DEFAULT_PREFS.nudge, ...p.nudge }, plannerWeek: { ...DEFAULT_PREFS.plannerWeek, ...p.plannerWeek } };
+    nudge: { ...DEFAULT_PREFS.nudge, ...p.nudge }, plannerWeek: { ...DEFAULT_PREFS.plannerWeek, ...p.plannerWeek }, newYear: { ...DEFAULT_PREFS.newYear, ...p.newYear } };
 };
 
 export function NotificationSettings() {
@@ -119,6 +119,8 @@ export function NotificationSettings() {
         {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select>{time(prefs.weekly.time, (v) => void save({ ...prefs, weekly: { ...prefs.weekly, time: v } }))}</div>)}
     {row('Mon planner de la semaine', 'Le dimanche : poser ton focus et tes 3 priorités pour les 7 jours.', prefs.plannerWeek.on, (on) => void save({ ...prefs, plannerWeek: { ...prefs.plannerWeek, on } }),
       time(prefs.plannerWeek.time, (v) => void save({ ...prefs, plannerWeek: { ...prefs.plannerWeek, time: v } })))}
+    {row('Préparer 2027', 'Le 21 décembre, une invitation au rituel de fin d’année ; du 25 au 31, une question par soir.', prefs.newYear.on, (on) => void save({ ...prefs, newYear: { ...prefs.newYear, on } }),
+      time(prefs.newYear.time, (v) => void save({ ...prefs, newYear: { ...prefs.newYear, time: v } })))}
     {row('Préparer ma semaine', 'Le dimanche soir, l’assistant t’aide à planifier la semaine (ajouts à valider).', prefs.plan.on, (on) => void save({ ...prefs, plan: { ...prefs.plan, on } }),
       time(prefs.plan.time, (v) => void save({ ...prefs, plan: { ...prefs.plan, time: v } })))}
     {row('Anniversaires de mes proches', 'Une semaine avant, 3 jours avant et le jour J.', prefs.birthdays.on, (on) => void save({ ...prefs, birthdays: { ...prefs.birthdays, on } }),
