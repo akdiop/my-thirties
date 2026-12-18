@@ -23,8 +23,8 @@ export type GlyphName = keyof typeof GLYPHS;
 
 /** Teintes de la palette : fond doux + trait. */
 export const TINTS = {
-  caramel: ['#EBE8E0', '#9A8F75'], sauge: ['#DDE5D7', '#5F7A59'], rose: ['#ECEAE5', '#9C9482'], chocolat: ['#E4E0D8', '#7E7254'],
-  or: ['#E6E3DB', '#8C8168'], ardoise: ['#e6e3dc', '#6b6862'], lilas: ['#EADFEA', '#86688A'], terre: ['#EDEAE2', '#998A66'],
+  caramel: ['#F2E9DF', '#A07F62'], sauge: ['#E1EBDA', '#5F7A59'], rose: ['#F5E4E4', '#A9707A'], chocolat: ['#E6EDE0', '#5E7553'],
+  or: ['#F6EDD6', '#9C7D3A'], ardoise: ['#ECE9E4', '#6B6862'], lilas: ['#ECE7F4', '#7D6CA3'], terre: ['#F3EADF', '#9D7E5A'],
 } as const;
 export type Tint = keyof typeof TINTS;
 

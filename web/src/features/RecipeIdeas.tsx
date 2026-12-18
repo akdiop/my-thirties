@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { dishOf } from '../lib/editorialPhotos';
-import { ColorTile, dishIcon } from '../ui/ColorTile';
+import { ChevronDown, Search } from 'lucide-react';
+import { dishIcon } from '../ui/ColorTile';
+import { Glyph, type Tint } from '../ui/Glyph';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { HiddenNote, HideButton, useHidden } from '../lib/hidden';
 import { PERSONALIZED_RECIPES } from '../recipes/recipeIndex';
@@ -22,6 +23,8 @@ const categories: { id: CuratedCategory; label: string }[] = [
   { id: 'automne', label: 'Recettes d’automne' },
 ];
 const PAGE_SIZE = 12;
+const TIMES = [{ value: 'toutes', label: 'Tout' }, { value: '15', label: '15 min' }, { value: '30', label: '30 min' }, { value: '60', label: '1 h' }];
+const ROW_TINTS: Tint[] = ['sauge', 'rose', 'or', 'lilas'];
 
 const SLOTS = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Collation'];
 const defaultSlot = (c: CuratedCategory) => c === 'petit-dejeuner' || c === 'smoothie' ? 'Petit-déjeuner' : c === 'diner' ? 'Dîner' : ['dejeuner', 'quiches', 'poulet', 'automne'].includes(c) ? 'Déjeuner' : 'Collation';
@@ -71,60 +74,48 @@ export function RecipeIdeas({ entries, onCreate }: { entries: Entry[]; onCreate:
     } catch { setMessage('Impossible d’ajouter cette recette.'); }
     finally { setBusy(''); }
   };
-  return <section className="tool-card">
-    <h3>Ma bibliothèque de {PERSONALIZED_RECIPES.length} recettes</h3>
-    <p className="muted">Repas, boissons, quiches et mini-quiches, cuisses de poulet, recettes d’automne : chaque recette avec ses quantités et ses étapes.</p>
-    <div className="recipe-filters">
-      <label>Catégorie
-        <select value={category} onChange={(e) => { setCategory(e.target.value as CuratedCategory); setPage(1); }}>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.label} ({PERSONALIZED_RECIPES.filter((r) => r.category === c.id).length})</option>)}
-        </select>
-      </label>
-      <label>Inspiration culinaire
-        <select value={style} onChange={(e) => { setStyle(e.target.value as CulinaryStyle); setPage(1); }}>
-          {CULINARY_STYLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-        </select>
-      </label>
-      <label>Temps disponible
-        <select value={maxMinutes} onChange={(e) => { setMaxMinutes(e.target.value); setPage(1); }}>
-          <option value="toutes">Toutes les durées</option>
-          <option value="15">15 minutes maximum</option>
-          <option value="30">30 minutes maximum</option>
-          <option value="60">1 heure maximum</option>
-        </select>
-      </label>
-      <label>Rechercher
-        <input type="search" value={search} placeholder="Ex. poulet, mangue…" onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-      </label>
+  const [openId, setOpenId] = useState('');
+  return <section className="cuisine-library">
+    <label className="cuisine-search"><Search size={18} /><input type="search" value={search} aria-label="Rechercher une recette" placeholder={'Rechercher parmi ' + PERSONALIZED_RECIPES.length + ' recettes'} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label>
+    <div className="cuisine-chips" role="tablist" aria-label="Catégorie">{categories.map((c) => <button key={c.id} role="tab" aria-selected={category === c.id} className={'cuisine-cat' + (category === c.id ? ' on' : '')}
+      onClick={() => { setCategory(c.id); setPlanSlot(defaultSlot(c.id)); setPage(1); setOpenId(''); }}><Glyph name={dishIcon('', c.id)} tint={category === c.id ? 'sauge' : 'ardoise'} size={18} /><span>{c.label}</span></button>)}</div>
+    <div className="cuisine-filters">
+      {TIMES.map((t) => <button key={t.value} className={'chip' + (maxMinutes === t.value ? ' on' : '')} aria-pressed={maxMinutes === t.value} onClick={() => { setMaxMinutes(t.value); setPage(1); }}>{t.label}</button>)}
+      <select aria-label="Inspiration culinaire" value={style} onChange={(e) => { setStyle(e.target.value as CulinaryStyle); setPage(1); }}>
+        {CULINARY_STYLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </select>
     </div>
-    <p className="muted">{filtered.length} recette(s) dans cette sélection</p>
-    <div className="lesson-grid">{visible.map((recipe) => {
-      const isAdded = existing.has(recipe.id);
-      const dish = dishOf(recipe.title);
-      return <article className="lesson-card recipe-photo-card" key={recipe.id}>
-        <ColorTile seed={dish ?? recipe.category} icon={dishIcon(recipe.title, recipe.category)} label={recipe.title} />
-        <h3>{recipe.title}</h3>
-        <p>{recipe.prepMin + recipe.cookMin} min environ · {recipe.servings} portions · {culinaryStyleLabel(recipeStyle(recipe))}</p>
-        <details><summary>Ingrédients et préparation</summary>
-          <p className="recipe-steps">{recipe.ingredients.split(';').join('\n')}</p>
-          <p className="recipe-steps">{recipe.steps.map((step, i) => String(i + 1) + '. ' + step).join('\n')}</p>
-        </details>
-        <div className="button-group">
-          <button className="button secondary" disabled={Boolean(busy)} onClick={() => setPlanning(planning === recipe.id ? '' : recipe.id)}>Planifier</button>
-          <button className="button ghost" disabled={Boolean(busy) || isAdded} onClick={() => void create(recipe)}>
-            {isAdded ? 'Dans mes recettes' : busy === recipe.id ? 'Ajout…' : 'Ajouter à mes recettes'}
-          </button>
-          <HideButton id={'recipe:' + recipe.id} label={recipe.title} />
-        </div>
-        {planning === recipe.id && <div className="plan-inline">
-          <label>Jour<input type="date" value={planDay} onChange={(e) => setPlanDay(e.target.value)} /></label>
-          <label>Moment<select value={planSlot} onChange={(e) => setPlanSlot(e.target.value)}>{SLOTS.map((x) => <option key={x}>{x}</option>)}</select></label>
-          <button className="button primary" disabled={Boolean(busy) || !planDay} onClick={() => void plan(recipe)}>Ajouter au planning</button>
+    <p className="muted small">{filtered.length} recette{filtered.length > 1 ? 's' : ''}</p>
+    <div className="cuisine-list">{visible.map((recipe, i) => {
+      const isAdded = existing.has(recipe.id), isOpen = openId === recipe.id;
+      return <article className={'cuisine-row' + (isOpen ? ' open' : '')} key={recipe.id}>
+        <button className="cuisine-row-head" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? '' : recipe.id)}>
+          <Glyph name={dishIcon(recipe.title, recipe.category)} tint={ROW_TINTS[i % ROW_TINTS.length]} size={20} badge={46} />
+          <span className="cuisine-row-text"><strong>{recipe.title}</strong><small>{recipe.prepMin + recipe.cookMin} min · {recipe.servings} portion{recipe.servings > 1 ? 's' : ''} · {culinaryStyleLabel(recipeStyle(recipe))}</small></span>
+          <ChevronDown size={18} className="chev" />
+        </button>
+        {isOpen && <div className="cuisine-row-body">
+          <p className="ritual-label">Ingrédients</p>
+          <ul className="cuisine-ingredients">{recipe.ingredients.split(';').map((x) => x.trim()).filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="ritual-label">Préparation</p>
+          <ol className="cuisine-steps">{recipe.steps.map((step, k) => <li key={k}>{step}</li>)}</ol>
+          <div className="button-group">
+            <button className="button dark" disabled={Boolean(busy)} onClick={() => setPlanning(planning === recipe.id ? '' : recipe.id)}>Planifier</button>
+            <button className="button ghost" disabled={Boolean(busy) || isAdded} onClick={() => void create(recipe)}>
+              {isAdded ? 'Dans mes recettes' : busy === recipe.id ? 'Ajout…' : 'Ajouter à mes recettes'}
+            </button>
+            <HideButton id={'recipe:' + recipe.id} label={recipe.title} />
+          </div>
+          {planning === recipe.id && <div className="plan-inline">
+            <label>Jour<input type="date" value={planDay} onChange={(e) => setPlanDay(e.target.value)} /></label>
+            <label>Moment<select value={planSlot} onChange={(e) => setPlanSlot(e.target.value)}>{SLOTS.map((x) => <option key={x}>{x}</option>)}</select></label>
+            <button className="button dark" disabled={Boolean(busy) || !planDay} onClick={() => void plan(recipe)}>Ajouter au planning</button>
+          </div>}
         </div>}
       </article>;
     })}</div>
     <HiddenNote prefix="recipe:" />
-    {visible.length < filtered.length && <button className="button secondary" onClick={() => setPage((p) => p + 1)}>Afficher 12 recettes de plus</button>}
+    {visible.length < filtered.length && <button className="button ghost" onClick={() => setPage((p) => p + 1)}>Voir plus de recettes</button>}
     {message && <p role="status">{message}</p>}
   </section>;
 }

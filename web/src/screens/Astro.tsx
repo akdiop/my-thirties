@@ -93,7 +93,7 @@ function Wheel({ chart }: { chart: Chart }) {
   // Étiquettes écartées d'au moins 9° pour rester lisibles quand plusieurs planètes se suivent ; un trait les relie à leur position.
   const labels = planets.map(lonOf);
   for (let pass = 0; pass < 30; pass++) for (let i = 1; i < labels.length; i++) { const gap = labels[i]! - labels[i - 1]!; if (gap < 9) { const push = (9 - gap) / 2; labels[i - 1]! -= push; labels[i]! += push; } }
-  const tone = { fluide: '#5F7A59', tendu: '#B08A6E', ajustement: '#C2B48C', fusion: '#7E7254' } as const;
+  const tone = { fluide: '#5F7A59', tendu: '#C58F94', ajustement: '#C2B48C', fusion: '#5E7553' } as const;
   return <svg className="astro-wheel" viewBox="0 0 320 320" role="img" aria-label="Roue de mon thème astral">
     <circle cx={C} cy={C} r={152} className="w-outer" /><circle cx={C} cy={C} r={124} className="w-ring" /><circle cx={C} cy={C} r={64} className="w-inner" />
     {SIGNS.map((s, i) => { const a = pt(i * 30, 124), b = pt(i * 30, 152), m = pt(i * 30 + 15, 138);

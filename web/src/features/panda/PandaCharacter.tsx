@@ -58,16 +58,16 @@ export function PandaCharacter({ mood = 'idle', outfit = 'aucune', level = 1, si
           : <path d="M90 105 q5 6 10 0 q5 6 10 0" stroke={EYE} strokeWidth="3" fill="none" strokeLinecap="round" />}
         {/* tenues de tête */}
         {outfit === 'noeud' && <g transform="translate(148 30)"><path d="M0 0 l-14 -9 v18Z M0 0 l14 -9 v18Z" fill="#D2CAB6" stroke={LINE} strokeWidth="2.5" /><circle r="4" fill="#ADA288" /></g>}
-        {outfit === 'bandana' && <path d="M32 60 Q100 36 168 60 L166 70 Q100 48 34 70Z" fill="#B08A6E" stroke={LINE} strokeWidth="2.5" />}
-        {outfit === 'chapeau' && <g><ellipse cx="100" cy="36" rx="74" ry="12" fill={SAND} stroke={LINE} strokeWidth="3" /><path d="M62 36 Q64 6 100 6 Q136 6 138 36Z" fill={SAND} stroke={LINE} strokeWidth="3" /><path d="M63 28 H137" stroke="#B08A6E" strokeWidth="5" /></g>}
+        {outfit === 'bandana' && <path d="M32 60 Q100 36 168 60 L166 70 Q100 48 34 70Z" fill="#C58F94" stroke={LINE} strokeWidth="2.5" />}
+        {outfit === 'chapeau' && <g><ellipse cx="100" cy="36" rx="74" ry="12" fill={SAND} stroke={LINE} strokeWidth="3" /><path d="M62 36 Q64 6 100 6 Q136 6 138 36Z" fill={SAND} stroke={LINE} strokeWidth="3" /><path d="M63 28 H137" stroke="#C58F94" strokeWidth="5" /></g>}
         {outfit === 'couronne' && <g>{[48, 70, 92, 112, 132, 154].map((x, i) => <circle key={x} cx={x} cy={i % 2 ? 32 : 36} r="7" fill={['#DDD4BF', '#D1C8B2', '#CCD6C7'][i % 3]} stroke={LINE} strokeWidth="2" />)}</g>}
         {outfit === 'lunettes' && <g fill="none" stroke={EYE} strokeWidth="3"><circle cx="70" cy="82" r="15" /><circle cx="130" cy="82" r="15" /><path d="M85 82 h30" /></g>}
-        {party && <g><path d="M100 -6 L82 32 H118Z" fill="#B08A6E" stroke={LINE} strokeWidth="3" /><circle cx="100" cy="-6" r="5" fill={SAND} /></g>}
+        {party && <g><path d="M100 -6 L82 32 H118Z" fill="#C58F94" stroke={LINE} strokeWidth="3" /><circle cx="100" cy="-6" r="5" fill={SAND} /></g>}
       </g>
       {wave && <g className="wave-arm"><path d="M146 138 Q176 124 190 98 Q190 84 178 84 Q168 108 140 124Z" fill={FUR} stroke={LINE} strokeWidth="3" strokeLinejoin="round" /></g>}
       {/* foulard sauge noué en feuilles (signature du panda) ; l'écharpe le remplace en hiver */}
       {outfit === 'echarpe'
-        ? <g><path d="M56 124 Q100 142 144 124 L146 136 Q100 154 54 136Z" fill="#B5A27A" stroke={LINE} strokeWidth="3" /><path d="M120 136 l6 30 l12 -4 l-8 -28Z" fill="#B5A27A" stroke={LINE} strokeWidth="3" /></g>
+        ? <g><path d="M56 124 Q100 142 144 124 L146 136 Q100 154 54 136Z" fill="#C9A867" stroke={LINE} strokeWidth="3" /><path d="M120 136 l6 30 l12 -4 l-8 -28Z" fill="#C9A867" stroke={LINE} strokeWidth="3" /></g>
         : <g><path d="M60 124 Q100 138 140 124 L138 132 Q100 146 62 132Z" fill={SCARF} stroke={LINE} strokeWidth="2.5" />
           <path d="M100 134 q-16 -2 -20 10 q12 6 20 -10Z" fill={SCARF} stroke={LINE} strokeWidth="2.5" /><path d="M100 134 q16 -2 20 10 q-12 6 -20 -10Z" fill={SCARF} stroke={LINE} strokeWidth="2.5" />
           <path d="M100 134 q-6 10 0 18 q6 -8 0 -18Z" fill={SCARF} stroke={LINE} strokeWidth="2.5" /></g>}
@@ -90,13 +90,13 @@ export function ItemArt({ id, books = 0 }: { id: ItemId; books?: number }) {
     case 'panier': return <g><path d="M300 236 q0 30 50 30 q50 0 50 -30Z" fill="#A69878" stroke={INK} strokeWidth="3" transform="translate(-40 0)" /></g>;
     case 'yoga': return <rect x="120" y="268" width="160" height="12" rx="6" fill="#A9B8A2" stroke={INK} strokeWidth="3" />;
     case 'etagere': return <g><rect x="292" y="60" width="90" height="10" rx="3" fill={CARAMEL} stroke={INK} strokeWidth="3" /><rect x="292" y="110" width="90" height="10" rx="3" fill={CARAMEL} stroke={INK} strokeWidth="3" />
-      {Array.from({ length: Math.min(12, Math.max(2, books)) }, (_, i) => <rect key={i} x={296 + (i % 6) * 14} y={(i < 6 ? 30 : 80)} width="11" height="30" rx="2" fill={['#B08A6E', '#A9B8A2', '#D1C8B2', '#7E7254'][i % 4]} stroke={INK} strokeWidth="2" />)}</g>;
+      {Array.from({ length: Math.min(12, Math.max(2, books)) }, (_, i) => <rect key={i} x={296 + (i % 6) * 14} y={(i < 6 ? 30 : 80)} width="11" height="30" rx="2" fill={['#C58F94', '#A9B8A2', '#D1C8B2', '#5E7553'][i % 4]} stroke={INK} strokeWidth="2" />)}</g>;
     case 'lampe': return <g><path d="M30 120 h40 l-8 -28 h-24Z" fill="#E7E1D3" stroke={INK} strokeWidth="3" /><path d="M50 120 v60" stroke={INK} strokeWidth="4" /><circle className="glow" cx="50" cy="110" r="34" fill="#EAE1CD" opacity=".35" /></g>;
     case 'theiere': return <g><rect x="330" y="200" width="56" height="8" rx="3" fill={CARAMEL} stroke={INK} strokeWidth="3" /><path d="M342 200 q0 -22 16 -22 q16 0 16 22Z" fill={CREAM} stroke={INK} strokeWidth="3" /><path d="M374 190 q10 -2 10 8" stroke={INK} strokeWidth="3" fill="none" /></g>;
-    case 'valise': return <g><rect x="330" y="222" width="52" height="36" rx="6" fill="#B08A6E" stroke={INK} strokeWidth="3" /><path d="M346 222 v-8 h20 v8" stroke={INK} strokeWidth="3" fill="none" /><circle cx="344" cy="240" r="5" fill="#E7E1D3" /><rect x="354" y="236" width="20" height="8" rx="2" fill="#A9B8A2" /></g>;
+    case 'valise': return <g><rect x="330" y="222" width="52" height="36" rx="6" fill="#C58F94" stroke={INK} strokeWidth="3" /><path d="M346 222 v-8 h20 v8" stroke={INK} strokeWidth="3" fill="none" /><circle cx="344" cy="240" r="5" fill="#E7E1D3" /><rect x="354" y="236" width="20" height="8" rx="2" fill="#A9B8A2" /></g>;
     case 'carnet_unused' as never: return <g><rect x="324" y="228" width="34" height="26" rx="3" fill="#D2CAB6" stroke={INK} strokeWidth="3" /><path d="M341 236 q3 -3 6 0 q-3 5 -6 7 q-3 -2 -6 -7 q3 -3 6 0Z" fill={CREAM} /></g>;
     case 'guirlande': return <g><path d="M20 30 Q200 80 380 30" stroke={INK} strokeWidth="2" fill="none" />{[50, 100, 150, 200, 250, 300, 350].map((x, i) => <circle key={x} className="twinkle" style={{ animationDelay: i * 0.3 + 's' }} cx={x} cy={30 + Math.sin((x - 20) / 360 * Math.PI) * 25} r="5" fill="#E3D7BC" stroke={INK} strokeWidth="1.5" />)}</g>;
-    case 'tableau': return <g><rect x="160" y="40" width="80" height="56" rx="4" fill="#EBE8E1" stroke={INK} strokeWidth="3" /><path d="M172 84 l18 -20 l14 12 l10 -8 l14 16Z" fill="#A9B8A2" /><circle cx="222" cy="58" r="6" fill={SAND} /></g>;
+    case 'tableau': return <g><rect x="160" y="40" width="80" height="56" rx="4" fill="#F2EEE7" stroke={INK} strokeWidth="3" /><path d="M172 84 l18 -20 l14 12 l10 -8 l14 16Z" fill="#A9B8A2" /><circle cx="222" cy="58" r="6" fill={SAND} /></g>;
     case 'bonsai': return <g><path d="M346 160 h40 l-4 16 h-32Z" fill={CARAMEL} stroke={INK} strokeWidth="3" /><path d="M366 160 q-4 -14 6 -24" stroke={INK} strokeWidth="4" fill="none" /><ellipse cx="364" cy="132" rx="22" ry="12" fill="#82907C" stroke={INK} strokeWidth="2" /></g>;
     default: return null;
   }

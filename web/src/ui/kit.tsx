@@ -7,9 +7,9 @@ import type { ModuleId } from '../lib/cloud';
 
 export type Tone = 'sable' | 'sauge' | 'creme';
 export const TILE: Record<Tone, { bg: string; fg: string }> = {
-  sable: { bg: '#E4E0D8', fg: '#7E7254' },
+  sable: { bg: '#EFEAE2', fg: '#5E7553' },
   sauge: { bg: '#DDE5D7', fg: '#55704F' },
-  creme: { bg: '#ECE8E0', fg: '#7E7254' },
+  creme: { bg: '#F3EFE8', fg: '#5E7553' },
 };
 
 /** Icône et teinte de chaque espace, comme sur la maquette « Mes espaces ». */

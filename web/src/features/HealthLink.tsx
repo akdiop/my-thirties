@@ -69,7 +69,7 @@ export function HealthLink() {
 
 const ROW: Stage[] = ['eveil', 'paradoxal', 'leger', 'endormie', 'profond'];
 const Y: Partial<Record<Stage, number>> = { eveil: 8, paradoxal: 22, leger: 36, endormie: 36, profond: 56 };
-const COLOR: Partial<Record<Stage, string>> = { eveil: '#C3BAA5', paradoxal: '#B5A27A', leger: '#A9B8A2', endormie: '#A9B8A2', profond: '#5F7A59' };
+const COLOR: Partial<Record<Stage, string>> = { eveil: '#C3BAA5', paradoxal: '#C9A867', leger: '#A9B8A2', endormie: '#A9B8A2', profond: '#5F7A59' };
 
 /** Nuit venue de Santé : durées et, si Sleep Cycle ou la montre les fournissent, les phases. */
 export function HealthReport({ n }: { n: HealthNight }) {

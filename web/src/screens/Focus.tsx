@@ -100,9 +100,9 @@ export function Focus({ entries, onCreate, onUpdate }: { entries: Entry[]; onCre
 
 function Plant({ progress }: { progress: number }) {
   const s = 0.25 + progress * 0.75;
-  const leaf = '#A9B8A2', leaf2 = '#B08A6E', stem = '#5F7A59';
+  const leaf = '#A9B8A2', leaf2 = '#C58F94', stem = '#5F7A59';
   return <svg className="plant" viewBox="0 0 200 200" aria-hidden="true">
-    <ellipse cx="100" cy="182" rx="62" ry="10" fill="#E4E0D8" />
+    <ellipse cx="100" cy="182" rx="62" ry="10" fill="#EFEAE2" />
     <path d="M70 150 h60 l-8 32 h-44 z" fill="#A4977A" />
     <g transform={`translate(100 150) scale(${s})`}>
       <path d="M0 0 C0 -40 2 -70 0 -110" stroke={stem} strokeWidth="5" fill="none" strokeLinecap="round" />

@@ -166,7 +166,7 @@ function MoodCalendar({ entries }: { entries: Entry[] }) {
     </div>
     <div className="cal-grid">{LETTERS.map((l, i) => <span key={'h' + i} className="cal-h">{l}</span>)}
       {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
-      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#F4F2EF' }} title={moods[i] || ''}>
+      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#FAF8F4' }} title={moods[i] || ''}>
         <small>{i + 1}</small><MoodIcon mood={moods[i]} size={16} /></span>)}</div>
     <div className="cal-legend">{totals.map((t) => <span key={t.value}><i style={{ background: MOOD_COLOR[t.value] }} />{t.value} · {t.n}</span>)}</div>
     <MonthGratitude entries={entries} days={days} />
