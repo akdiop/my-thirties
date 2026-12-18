@@ -13,8 +13,8 @@ import { HOME_EXTRAS } from '../lib/spaceScreens';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, nowCard, achatsCard, moodCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
-  tasksCard?: ReactNode; capCard?: ReactNode; nowCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, nowCard, boardCard, pulseCard, achatsCard, moodCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; nowCard?: ReactNode; boardCard?: ReactNode; pulseCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -35,8 +35,8 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     : 'Un créneau libre ce soir ? C’est le bon moment pour préparer ton batch cooking.';
 
   const evening = new Date().getHours() >= 18;
-  const allCards = evening ? ['journee', 'rappels', 'taches', 'achats', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'achats', 'rappels', 'bilan', 'micro', 'raccourcis'];
-  const defaultOrder = allCards.filter((c) => c === 'journee' || c === 'taches' || extras.includes(c));
+  const allCards = evening ? ['journee', 'rappels', 'taches', 'avancement', 'semaine', 'achats', 'bilan', 'micro', 'raccourcis'] : ['journee', 'taches', 'avancement', 'semaine', 'achats', 'rappels', 'bilan', 'micro', 'raccourcis'];
+  const defaultOrder = allCards.filter((c) => ['journee', 'taches', 'avancement', 'semaine'].includes(c) || extras.includes(c));
   const order = [...(cardOrder ?? []).filter((c) => defaultOrder.includes(c)), ...defaultOrder.filter((c) => !(cardOrder ?? []).includes(c))];
   const toggleExtra = (id: string) => onExtras?.(extras.includes(id) ? extras.filter((x) => x !== id) : [...extras, id]);
   const [arranging, setArranging] = useState(false);
@@ -44,6 +44,8 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
   const cards: Record<string, { title: string; node: ReactNode }> = {
     journee: { title: 'Ma journée', node: todayCard },
     taches: { title: 'Mes tâches', node: tasksCard },
+    avancement: { title: 'Où j’en suis', node: boardCard },
+    semaine: { title: 'Ma semaine', node: pulseCard },
     achats: { title: 'À racheter', node: achatsCard },
     rappels: { title: 'Je n’oublie pas', node: ritual?.('learning') },
     bilan: { title: 'Défi et budget', node: <><div className="two-cards">
@@ -66,6 +68,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
   };
 
   return <div className="screen home">
+    <HomeDecor />
     <header className="home-head">
       <button className="avatar-btn" onClick={() => onGo('settings')} aria-label="Mon profil"><ProfileAvatar profile={profile} size={48} /></button>
       <div className="home-hello"><h1>Bonjour{profile.firstName ? ', ' + profile.firstName : ''}</h1><p>{longDate()}</p>{word && <p className="home-word">« {word} »</p>}</div>
@@ -110,3 +113,12 @@ function Fold({ id, title, children }: { id: string; title: string; children: Re
   </section>;
 }
 
+
+/** Décor de l'accueil : une branche de feuilles et un soleil terracotta, en traits simples. */
+function HomeDecor() {
+  return <div className="home-decor" aria-hidden="true">
+    <svg className="home-leaf" width="120" height="120" viewBox="0 0 150 150"><path d="M6 146 C46 104 80 62 124 8" stroke="#7E8B6C" strokeWidth="2" fill="none" />
+      <g fill="#A6B296"><ellipse cx="38" cy="108" rx="22" ry="8" transform="rotate(-50 38 108)" /><ellipse cx="62" cy="80" rx="22" ry="8" transform="rotate(-18 62 80)" /><ellipse cx="78" cy="58" rx="20" ry="7" transform="rotate(-72 78 58)" /><ellipse cx="100" cy="36" rx="18" ry="7" transform="rotate(-28 100 36)" /></g></svg>
+    <span className="home-sun" />
+  </div>;
+}

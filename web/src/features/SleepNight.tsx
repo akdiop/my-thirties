@@ -110,7 +110,7 @@ export function SleepNight({ wake, window: win, onDone, onCancel }: { wake: stri
 }
 
 const Y: Record<Phase, number> = { eveil: 8, leger: 34, profond: 60 };
-const COLOR: Record<Phase, string> = { eveil: '#C3BAA5', leger: '#A9B8A2', profond: '#5F7A59' };
+const COLOR: Record<Phase, string> = { eveil: '#C7B8A1', leger: '#AEB8A2', profond: '#6C7A59' };
 
 /** Rapport du matin : courbe des phases, qualité, durées et réveils. */
 export function SleepReport({ a }: { a: NightAnalysis }) {

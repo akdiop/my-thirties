@@ -76,7 +76,7 @@ function WirdCard({ entry, onUpdate, onRemove }: { entry: Entry; onUpdate: Save;
     {typeof d.french === 'string' && d.french && <p className="muted small">{d.french}{d.ref ? <> (<AvecCoran texte={String(d.ref)} />)</> : null}</p>}
     <button className="dhikr-btn wird-btn" onClick={() => add(1)} aria-label={'Compter, ' + count + ' sur ' + p.goal}>
       <strong>{count}</strong><small>sur {p.goal}</small>
-      <span className="dhikr-ring" style={{ background: `conic-gradient(#5F7A59 ${Math.min(1, count / p.goal) * 360}deg, #DDE5D7 0)` }} /></button>
+      <span className="dhikr-ring" style={{ background: `conic-gradient(#6C7A59 ${Math.min(1, count / p.goal) * 360}deg, #DFE5D7 0)` }} /></button>
     <div className="wird-quick">{[10, 33, 100].map((n) => <button key={n} className="chip" onClick={() => add(n)}>+{n}</button>)}
       <button className="chip" aria-label="Retirer 1" onClick={() => add(-1)} disabled={!count}><Minus size={14} /></button></div>
     <p className={'wird-pace' + (p.finished ? ' done' : p.behind > 0 ? ' late' : '')}>{p.finished ? 'Objectif atteint aujourd’hui, alhamdulillah'
