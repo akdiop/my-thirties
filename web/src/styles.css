@@ -2601,3 +2601,15 @@ body::before{background:#F3EFE6}
 .phase-tips strong{font-size:.8rem;color:#3F4839}
 .phase-tips small{font-size:.8rem;color:#6F6B63;line-height:1.4}
 .phase-block{margin-top:12px;padding-top:12px;border-top:1px solid #EDE7DB}
+
+/* Exercices illustrés */
+.exercise-img{display:block;width:100%;height:auto;aspect-ratio:578/316;object-fit:cover;border-radius:14px;margin:0 0 10px;background:#F4F3F0}
+.day-moves{display:flex;gap:10px;overflow-x:auto;margin:10px -2px 12px;padding:2px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.day-moves::-webkit-scrollbar{display:none}
+.day-move{flex:0 0 172px;scroll-snap-align:start;background:#FAF8F2;border:1px solid #E3DDD0;border-radius:16px;padding:8px}
+.day-move[open]{flex-basis:250px}
+.day-move summary{list-style:none;cursor:pointer;display:block}
+.day-move summary::-webkit-details-marker{display:none}
+.day-move .exercise-img{margin-bottom:6px;border-radius:11px}
+.day-move summary span{display:block;font-size:.82rem;font-weight:700;color:#3F4839;line-height:1.25}
+.day-move p{font-size:.78rem;color:#54524a;margin:6px 0 0}

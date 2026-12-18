@@ -8,7 +8,7 @@ import { planFromText } from '../lib/workoutTimer';
 import { pathById } from '../lib/learning';
 import { HeroPhoto } from './HeroPhoto';
 import { HiddenNote, HideButton, useHidden } from '../lib/hidden';
-import { EXERCISES, GROUPS, type ExerciseGroup } from '../lib/exercises';
+import { EXERCISES, GROUPS, exerciseImage, exercisesIn, type ExerciseGroup } from '../lib/exercises';
 
 type Progress = Record<string, { status?: string; notes?: string; checks?: string[] }>;
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -111,8 +111,18 @@ function ExerciseLibrary() {
     <h3 className="board-subtitle">Bibliothèque d’exercices</h3>
     <div className="challenge-switch">{GROUPS.map((g) => <button key={g} className={g === group ? 'active' : ''} onClick={() => setGroup(g)}>{g}</button>)}</div>
     <div className="lesson-grid">{EXERCISES[group].map((ex) => <article className="lesson-card exercise-card" key={ex.name}>
-      <h3>{ex.name}</h3><p>{ex.how}</p><p className="exercise-tip">{ex.tip}</p></article>)}</div>
+      <img className="exercise-img" src={exerciseImage(ex.name)} alt={'Les étapes : ' + ex.name} loading="lazy" /><h3>{ex.name}</h3><p>{ex.how}</p><p className="exercise-tip">{ex.tip}</p></article>)}</div>
   </div>;
+}
+
+/** Les mouvements cités dans le programme du jour, illustrés ; un appui montre comment les faire. */
+function DayMoves({ text }: { text: string }) {
+  const moves = exercisesIn(text);
+  if (!moves.length) return null;
+  return <div className="day-moves">{moves.map((ex) => <details className="day-move" key={ex.name}>
+    <summary><img className="exercise-img" src={exerciseImage(ex.name)} alt="" loading="lazy" /><span>{ex.name}</span></summary>
+    <p>{ex.how}</p><p className="exercise-tip">{ex.tip}</p>
+  </details>)}</div>;
 }
 
 function ActiveChallenge({ entry, sessionDays, onUpdate, onQuit }: { entry: Entry; sessionDays: Set<string>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
@@ -157,6 +167,7 @@ function ActiveChallenge({ entry, sessionDays, onUpdate, onQuit }: { entry: Entr
     <div className="day-session">
       <span className="eyebrow">{shown === current ? 'SÉANCE DU JOUR' : 'JOUR ' + shown}</span>
       <p className="day-topic">{shownPlan ?? 'Jour de repos prévu : récupère, étire-toi doucement si tu en as envie.'}</p>
+      {shownPlan && <DayMoves text={shownPlan} />}
       {t?.checks && <div className="day-checks">{t.checks.map((c) => {
         const on = shownState.ticked.includes(c);
         return <button key={c} className={'day-check' + (on ? ' on' : '')} aria-pressed={on} onClick={() => void toggleCheck(shown, c)}>
