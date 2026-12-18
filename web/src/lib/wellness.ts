@@ -3,15 +3,21 @@ import { WATER_GOAL, waterOf } from './moment';
 import { DAILY_KIND } from './rituals';
 
 /** Checklist bien-être du jour : on coche ce qui a été fait, sans objectif ni série. L'eau se coche seule à 8 verres. */
+export const WELLNESS_GROUPS = [
+  { id: 'nourrir', title: 'Nourrir mon corps', tint: 'sauge' },
+  { id: 'bouger', title: 'Bouger et respirer', tint: 'or' },
+  { id: 'repos', title: 'Me reposer', tint: 'ardoise' },
+] as const;
+
 export const WELLNESS_ITEMS = [
-  { id: 'proteines', label: 'Des protéines à chaque repas' },
-  { id: 'eau', label: 'Assez d’eau' },
-  { id: 'legumes', label: 'Des fruits et des légumes' },
-  { id: 'bouger', label: 'Bouger mon corps' },
-  { id: 'lumiere', label: 'Prendre la lumière du jour' },
-  { id: 'pause', label: 'Un moment rien que pour moi' },
-  { id: 'ecrans', label: 'Lâcher les écrans avant de dormir' },
-  { id: 'coucher', label: 'Me coucher à une heure douce' },
+  { id: 'proteines', group: 'nourrir', icon: 'egg', label: 'Des protéines à chaque repas' },
+  { id: 'eau', group: 'nourrir', icon: 'drop', label: 'Assez d’eau' },
+  { id: 'legumes', group: 'nourrir', icon: 'salad', label: 'Des fruits et des légumes' },
+  { id: 'bouger', group: 'bouger', icon: 'steps', label: 'Bouger mon corps' },
+  { id: 'lumiere', group: 'bouger', icon: 'sun', label: 'Prendre la lumière du jour' },
+  { id: 'pause', group: 'bouger', icon: 'heart', label: 'Un moment rien que pour moi' },
+  { id: 'ecrans', group: 'repos', icon: 'phoneOff', label: 'Lâcher les écrans avant de dormir' },
+  { id: 'coucher', group: 'repos', icon: 'moon', label: 'Me coucher à une heure douce' },
 ] as const;
 export type WellnessId = typeof WELLNESS_ITEMS[number]['id'];
 
@@ -21,6 +27,11 @@ export const dailyOf = (entries: Entry[], day: string) => entries.find((e) => e.
 export function wellnessDone(daily: Entry | undefined): Record<WellnessId, boolean> {
   const marks = (daily?.data.wellness ?? {}) as Record<string, boolean>;
   return Object.fromEntries(WELLNESS_ITEMS.map((i) => [i.id, Boolean(marks[i.id]) || (i.id === 'eau' && waterOf(daily?.data) >= WATER_GOAL)])) as Record<WellnessId, boolean>;
+}
+
+/** Les 7 jours de la semaine (lundi à dimanche) et ce qui a été coché chaque jour. */
+export function wellnessWeek(entries: Entry[], days: string[]) {
+  return days.map((d) => ({ day: d, done: wellnessDone(dailyOf(entries, d)) }));
 }
 
 /** Guide « Prendre soin de moi » : repères reformulés d'après l'affiche choisie par Aïda. */

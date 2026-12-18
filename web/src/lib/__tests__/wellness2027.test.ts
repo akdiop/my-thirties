@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from '../cloud';
 import { chosen2027, habitExists, habitInput, HABIT_THEMES, MAX_HABITS_2027 } from '../habits2027';
-import { WELLNESS_ITEMS, wellnessDone } from '../wellness';
+import { WELLNESS_GROUPS, WELLNESS_ITEMS, wellnessDone, wellnessWeek } from '../wellness';
 
 const entry = (kind: string, title: string, data: Record<string, unknown> = {}, entry_date: string | null = null) => ({ id: title, module: 'quotidien', kind, title, entry_date, data }) as unknown as Entry;
 
@@ -14,6 +14,13 @@ describe('checklist bien-être', () => {
     expect(done.proteines).toBe(false);
     expect(wellnessDone(undefined).eau).toBe(false);
     expect(WELLNESS_ITEMS).toHaveLength(8);
+    expect(WELLNESS_ITEMS.every((i) => WELLNESS_GROUPS.some((g) => g.id === i.group))).toBe(true);
+  });
+  it('retrouve les coches de chaque jour de la semaine', () => {
+    const rows = [entry('daily', 'lundi', { wellness: { bouger: true } }, '2026-12-14'), entry('daily', 'mardi', { water: 9 }, '2026-12-15')];
+    const w = wellnessWeek(rows, ['2026-12-14', '2026-12-15', '2026-12-16']);
+    expect(w.map((d) => d.done.bouger)).toEqual([true, false, false]);
+    expect(w.map((d) => d.done.eau)).toEqual([false, true, false]);
   });
 });
 
