@@ -14,6 +14,8 @@ import { getIntegrationPrefs } from '../lib/integrations';
 import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { yearStats, yearWindow } from '../lib/yearStats';
 import { fmtH, sleepHours } from './Sleep';
+import { sportWeek } from '../lib/sportLog';
+import { challengeDaysOn } from '../lib/challenges';
 
 const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const MOOD_COLOR: Record<string, string> = { 'Épuisée': '#BEBAB1', 'Fatiguée': '#D6D1C5', Neutre: '#E3E1DC', Bien: '#C8D3C2', Rayonnante: '#98AB8F',
@@ -29,12 +31,12 @@ export function moodOn(entries: Entry[], day: string) {
 }
 
 /** Bilan : la semaine résumée automatiquement (humeurs, habitudes, victoires, gratitudes, tâches, dépenses) et le calendrier d'humeur. */
-export function Review({ entries, birthDate = '' }: { entries: Entry[]; birthDate?: string }) {
+export function Review({ entries, birthDate = '', onPlanWeek }: { entries: Entry[]; birthDate?: string; onPlanWeek?: () => void }) {
   const [tab, setTab] = useState<'semaine' | 'humeurs' | 'annee'>('semaine');
   return <div className="screen review">
     <header className="tab-head"><h1><TitleIcon text="Mon bilan" />Mon bilan</h1><p>{tab === 'annee' ? 'Ma trentaine en chiffres' : 'Ta semaine, en un coup d’œil'}</p></header>
     <Segmented label="Bilan" value={tab} onChange={setTab} options={[{ value: 'semaine', label: 'Semaine' }, { value: 'humeurs', label: 'Humeurs' }, { value: 'annee', label: 'Mon année' }]} />
-    {tab === 'semaine' ? <Week entries={entries} /> : tab === 'humeurs' ? <MoodCalendar entries={entries} /> : <YearInNumbers entries={entries} birthDate={birthDate} />}
+    {tab === 'semaine' ? <Week entries={entries} onPlanWeek={onPlanWeek} /> : tab === 'humeurs' ? <MoodCalendar entries={entries} /> : <YearInNumbers entries={entries} birthDate={birthDate} />}
   </div>;
 }
 
@@ -71,7 +73,17 @@ function YearInNumbers({ entries, birthDate }: { entries: Entry[]; birthDate: st
   </section>;
 }
 
-function Week({ entries }: { entries: Entry[] }) {
+/** Une question pour préparer la semaine suivante, différente chaque semaine. */
+const NEXT_WEEK_QUESTIONS = [
+  'Qu’est-ce que je veux garder de cette semaine ?',
+  'Quelle est la seule chose qui rendrait la semaine prochaine réussie ?',
+  'Qu’est-ce que je peux alléger la semaine prochaine ?',
+  'Quel moment rien que pour moi je bloque dès maintenant ?',
+  'Qu’est-ce qui m’a donné de l’énergie, et comment en avoir plus ?',
+  'Quelle petite habitude je veux tenir 7 jours de suite ?',
+];
+
+function Week({ entries, onPlanWeek }: { entries: Entry[]; onPlanWeek?: () => void }) {
   const today = isoOf(new Date());
   const [start, setStart] = useState(weekStartOf(today));
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
@@ -92,7 +104,9 @@ function Week({ entries }: { entries: Entry[] }) {
     const notes = entries.filter((e) => e.kind === NOTE_KIND && inWeek(e.entry_date)).length;
     const nights = entries.filter((e) => e.kind === 'sommeil' && inWeek(e.entry_date)).map(sleepHours).filter((h) => h > 0);
     const sleepAvg = nights.length ? nights.reduce((a, b) => a + b, 0) / nights.length : 0;
-    return { dailies, wins, grats, habits, tasks: tasks.length, doneTasks, spend, notes, moods: days.map((d) => moodOn(entries, d)), sleepAvg, nights: nights.length };
+    const sport = sportWeek(entries, days);
+    const challengeDone = challengeDaysOn(entries, days.filter((d) => d <= today));
+    return { sport, challengeDone, dailies, wins, grats, habits, tasks: tasks.length, doneTasks, spend, notes, moods: days.map((d) => moodOn(entries, d)), sleepAvg, nights: nights.length };
   }, [entries, start]);
 
   const [ai, setAi] = useState(''), [aiBusy, setAiBusy] = useState(false), [aiError, setAiError] = useState('');
@@ -133,11 +147,20 @@ function Week({ entries }: { entries: Entry[] }) {
     </div>
     {s.habits.length > 0 && <section className="ritual-card"><SectionLabel>Mes habitudes</SectionLabel>
       {s.habits.map(({ e, count, target }) => <div key={e.id} className="habit-stat"><span className="inline-glyph"><Glyph name={String(e.data.icon || 'sprout')} tint={(e.data.tint as Tint) || 'sauge'} size={16} /> {e.title}</span><small>{count}/{target}</small><Bar value={Math.min(1, count / target)} /></div>)}</section>}
+    {(s.sport.count > 0 || s.challengeDone > 0) && <section className="ritual-card"><p className="ritual-label"><Glyph name="dumbbell" tint="sauge" /> Mon sport</p>
+      <div className="stat-row">
+        <div><strong>{s.sport.count}</strong><small>{s.sport.count > 1 ? 'séances' : 'séance'}{s.sport.minutes ? ' · ' + s.sport.minutes + ' min' : ''}</small></div>
+        <div><strong>{s.challengeDone}</strong><small>{s.challengeDone > 1 ? 'jours de défi validés' : 'jour de défi validé'}</small></div>
+      </div>
+      {s.sport.sessions.some((x) => x.via) && <p className="muted small">Dont via l’app Santé : {[...new Set(s.sport.sessions.map((x) => x.via).filter(Boolean))].join(', ')}.</p>}</section>}
     <SpiritStats entries={entries} days={7} end={days[6]! > today ? today : days[6]!} compact />
     <section className="ritual-card"><p className="ritual-label"><Glyph name="trophy" tint="or" /> Mes victoires</p>
       {s.wins.length ? <ul className="win-list">{s.wins.map((w, i) => <li key={w.day + i}><small>{short(w.day)}</small> {w.text}</li>)}</ul> : <p className="muted">Note ta victoire du jour dans le débriefing du soir.</p>}</section>
     {s.grats.length > 0 && <section className="ritual-card"><p className="ritual-label"><Glyph name="handHeart" tint="rose" /> {s.grats.length} gratitude(s)</p><p className="muted">{s.grats.slice(0, 8).join(' · ')}</p></section>}
     {s.spend.size > 0 && <section className="ritual-card"><p className="ritual-label"><Glyph name="coins" tint="caramel" /> Dépenses de la semaine</p>{[...s.spend].map(([c, n]) => <strong key={c}>{fmt(n, c)}</strong>)}</section>}
+    <section className="ritual-card next-week"><SectionLabel>Pour la semaine prochaine</SectionLabel>
+      <p className="next-week-q">{NEXT_WEEK_QUESTIONS[Math.floor(Date.parse(start + 'T12:00:00Z') / (7 * 86_400_000)) % NEXT_WEEK_QUESTIONS.length]}</p>
+      {onPlanWeek && <button className="button soft" onClick={onPlanWeek}>Préparer ma semaine dans le planner</button>}</section>
     <section className="ritual-card ai-card">
       <p className="ritual-label"><Sparkles size={16} /> Résumé de l’assistant</p>
       {ai ? <p className="ai-answer">{ai}</p> : <>

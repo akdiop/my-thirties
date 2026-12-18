@@ -9,13 +9,14 @@ import { personalizationOn } from '../lib/booster';
 import { almostDone, CAP_HINTS, CAP_KIND, CAP_MODES, capMode, EXPERIMENT_CHECKS, EXPERIMENT_DAYS, EXPERIMENT_KIND, EXPERIMENT_REVIEW, experimentDay, experimentOver, type ExperimentDay } from '../lib/startHelper';
 import { taskBuckets } from './TaskQuick';
 import { StartHelper } from './StartHelper';
+import { WeekQuality } from './Mindset';
 import { Check22, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenPlanner: () => void; onOpenNewYear: (view: 'rituel' | 'semaine') => void; onOpenFocus: () => void; onOpenNotifications: () => void };
+type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenPlanner: () => void; onOpenNewYear: (view: 'rituel' | 'semaine') => void; onOpenFocus: () => void; onOpenNotifications: () => void; onOpenMindset?: () => void };
 
 /** Accueil · « Mon cap du jour » : intention, mode choisi, une priorité, un pas pour commencer, une tâche à clôturer. */
-export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenNewYear, onOpenFocus, onOpenNotifications }: Props) {
+export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenNewYear, onOpenFocus, onOpenNotifications, onOpenMindset }: Props) {
   const today = todayIso();
   const [push, setPush] = useState<PushState>('unknown');
   const [helping, setHelping] = useState<Entry | null>(null);
@@ -44,6 +45,7 @@ export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenNewYe
     <SectionLabel>{own ? 'Mon intention du jour' : 'Intention du jour'}</SectionLabel>
     <p className="cap-intention">« {intention} »</p>
     <div className="cap-share"><button className="button ghost small" onClick={() => void share()}><Share2 size={14} /> Partager mon intention</button>{shared && <small className="muted">{shared}</small>}</div>
+    <WeekQuality entries={entries} onOpen={onOpenMindset} />
     <div className="chip-row" role="group" aria-label="Mon mode du jour">{CAP_MODES.map((m) => <button key={m} className={'chip' + (mode === m ? ' on' : '')} aria-pressed={mode === m} onClick={() => setMode(m)}>{m}</button>)}</div>
     <p className="muted small">{CAP_HINTS[mode]}</p>
     {personalizationOn(entries) && ['Épuisée', 'Fatiguée'].includes(String(daily?.data.mood ?? '')) && <p className="small cap-rest">Tu peux réduire tes engagements facultatifs aujourd’hui et reprendre quand tu auras l’énergie.</p>}

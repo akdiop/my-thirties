@@ -1,3 +1,4 @@
+import type { Entry } from './cloud';
 import { SUGGESTED_TEMPLATES } from './challengeSuggestions';
 import { circuit } from './exercises';
 
@@ -293,4 +294,21 @@ export function dayState(t: ChallengeTemplate | undefined, p: DayProgress | unde
 export function dayNumber(start: string, today: string) {
   const ms = Date.parse(today + 'T12:00:00') - Date.parse(start + 'T12:00:00');
   return Number.isFinite(ms) && ms >= 0 ? Math.floor(ms / 86_400_000) + 1 : 0;
+}
+
+/** Jours de défi validés parmi des dates données (séances notées comptées, comme dans le défi). */
+export function challengeDaysOn(entries: Entry[], days: string[]) {
+  const sessions = new Set(entries.filter((e) => e.kind === 'session' && e.entry_date).map((e) => e.entry_date!));
+  const wanted = new Set(days);
+  return entries.filter((e) => e.kind === 'challenge').reduce((n, e) => {
+    const t = templateById(e.data.template), start = typeof e.data.start === 'string' ? e.data.start : e.entry_date;
+    if (!start) return n;
+    const progress = (e.data.progress && typeof e.data.progress === 'object' ? e.data.progress : {}) as Record<string, DayProgress>;
+    let done = 0;
+    for (let k = 1; k <= challengeDays(e.data); k++) {
+      const d = challengeDate(start, k);
+      if (wanted.has(d) && dayState(t, progress[String(k)], sessions.has(d)).status === 'done') done++;
+    }
+    return n + done;
+  }, 0);
 }

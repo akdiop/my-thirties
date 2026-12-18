@@ -14,25 +14,28 @@ import { askAssistant, parseSteps } from '../lib/assistant';
 import { Sparkles } from 'lucide-react';
 import { Bar, RowLink, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { Feather } from 'lucide-react';
+import { Glyph, type GlyphName } from '../ui/Glyph';
+import { MindsetCircle } from '../features/Mindset';
 import { AddTomorrow, CoachCard, coachMessage, type Coach } from '../features/EveningCoach';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Tab = 'vision' | 'objectifs' | 'roue' | 'retro' | 'coach';
+export type Tab = 'vision' | 'objectifs' | 'roue' | 'mindset' | 'retro' | 'coach';
 
 /** Ma boussole : ce qui compte, où je vais, comment je me sens dans chaque domaine, et le chemin parcouru. */
-export function Compass({ entries, profileEntry, onCreate, onUpdate, onRemove, onEditProfile, onOpenCarnet }: {
-  entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save;
+export function Compass({ entries, profileEntry, onCreate, onUpdate, onRemove, onEditProfile, onOpenCarnet, initialTab = 'vision' }: {
+  initialTab?: Tab; entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save;
   onRemove: (e: Entry) => Promise<void>; onEditProfile: () => void; onOpenCarnet?: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>('vision');
+  const [tab, setTab] = useState<Tab>(initialTab);
   return <div className="screen compass">
     <header className="tab-head"><h1><TitleIcon text="Ma boussole" />Ma boussole</h1><p>Qui je veux devenir, et le chemin parcouru</p></header>
     <Segmented label="Boussole" value={tab} onChange={setTab} options={[
-      { value: 'vision', label: 'Vision' }, { value: 'objectifs', label: 'Objectifs' }, { value: 'roue', label: 'Roue' }, { value: 'retro', label: 'Rétro' }, { value: 'coach', label: 'Coach' }]} />
+      { value: 'vision', label: 'Vision' }, { value: 'objectifs', label: 'Objectifs' }, { value: 'roue', label: 'Roue' }, { value: 'mindset', label: 'Mindset' }, { value: 'retro', label: 'Rétro' }, { value: 'coach', label: 'Coach' }]} />
     {tab === 'vision' && onOpenCarnet && <RowLink icon={Feather} title="Mon carnet de vœux" sub="Page du mois, souhaits, signes et chemin parcouru" onClick={onOpenCarnet} />}
     {tab === 'vision' && <Vision entries={entries} profileEntry={profileEntry} onCreate={onCreate} onUpdate={onUpdate} onEditProfile={onEditProfile} />}
     {tab === 'objectifs' && <Goals entries={entries} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} />}
     {tab === 'roue' && <Wheel entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
+    {tab === 'mindset' && <MindsetCircle entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {tab === 'retro' && <Retro entries={entries} />}
     {tab === 'coach' && <CompassCoach entries={entries} profileEntry={profileEntry} onCreate={onCreate} onUpdate={onUpdate} />}
   </div>;
@@ -246,9 +249,9 @@ function Wheel({ entries, onCreate, onUpdate }: { entries: Entry[]; onCreate: (i
   return <div className="compass-body">
     <p className="muted">Une fois par mois, note chaque domaine de ta vie de 1 à 10. Pas de bonne réponse : juste ton ressenti du moment.</p>
     <Radar now={scores} before={prev} />
-    <p className="radar-legend"><span className="dot now" /> {monthLabel}{previous && <><span className="dot before" /> mois précédent</>}</p>
+    <p className="radar-legend"><span className="dot now" /> {monthLabel}{previous && <><span className="dash before" /> mois précédent</>}</p>
     {LIFE_DOMAINS.map((d) => { const v = scores[d] ?? 5; const delta = prev[d] !== undefined && scores[d] !== undefined ? (scores[d]! - prev[d]!) : null;
-      return <label key={d} className="wheel-row"><small className="muted">{DOMAIN_QUESTIONS[d]}</small><span>{d}<strong>{scores[d] ?? '–'}{delta ? <small className={delta > 0 ? 'up' : 'down'}> {delta > 0 ? '+' : ''}{delta}</small> : null}</strong></span>
+      return <label key={d} className="wheel-row"><small className="muted">{DOMAIN_QUESTIONS[d]}</small><span><span className="inline-glyph"><Glyph name={DOMAIN_GLYPHS[d]} tint="sauge" size={16} /> {d}</span><strong>{scores[d] ?? '–'}{delta ? <small className={delta > 0 ? 'up' : 'down'}> {delta > 0 ? '+' : ''}{delta}</small> : null}</strong></span>
         <input type="range" min={1} max={10} value={v} onChange={(e) => { setScores({ ...scores, [d]: Number(e.target.value) }); setTouched(true); }} /></label>; })}
     {low.length > 0 && <p className="sleep-insight">Tes domaines les plus bas ce mois-ci : <strong>{low.join(' et ')}</strong>. Choisis-en un seul et crée un petit objectif dans l’onglet Objectifs : précis, mesurable, avec une date.</p>}
     <p className="save-state" aria-live="polite">{saveLabel(state) || 'Tout s’enregistre automatiquement.'}</p>
@@ -259,17 +262,26 @@ function Wheel({ entries, onCreate, onUpdate }: { entries: Entry[]; onCreate: (i
   </div>;
 }
 
+const DOMAIN_GLYPHS: Record<LifeDomain, GlyphName> = { 'Santé': 'leaf', Argent: 'coins', Travail: 'target', Amour: 'heart', 'Famille et amis': 'users', 'Spiritualité': 'moon', 'Épanouissement': 'sprout', Loisirs: 'palette', Contribution: 'handHeart' };
+const WHEEL_TINTS = ['#8DAA7F', '#D9AEB1', '#D6C19C'];
+
+/** Roue de la vie en segments : chaque domaine est une part, plus elle est remplie, mieux je me sens dans ce domaine. */
 function Radar({ now, before }: { now: Partial<Record<LifeDomain, number>>; before: Partial<Record<LifeDomain, number>> }) {
-  const n = LIFE_DOMAINS.length, c = 150, r = 105;
-  const pt = (i: number, v: number) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [c + Math.cos(a) * r * v / 10, c + Math.sin(a) * r * v / 10] as const; };
-  const poly = (s: Partial<Record<LifeDomain, number>>) => LIFE_DOMAINS.map((d, i) => pt(i, s[d] ?? 0).join(',')).join(' ');
-  const hasBefore = Object.keys(before).length > 0;
-  return <svg className="radar" viewBox="-35 -5 370 310" role="img" aria-label="Roue de la vie">
-    {[2, 4, 6, 8, 10].map((v) => <polygon key={v} points={LIFE_DOMAINS.map((_, i) => pt(i, v).join(',')).join(' ')} fill="none" stroke="#DEDAD2" strokeWidth={1} />)}
-    {LIFE_DOMAINS.map((d, i) => { const [x, y] = pt(i, 10); const [lx, ly] = pt(i, 12.6);
-      return <g key={d}><line x1={c} y1={c} x2={x} y2={y} stroke="#ECE5DA" /><text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#6F6B63">{d}</text></g>; })}
-    {hasBefore && <polygon points={poly(before)} fill="rgba(143,159,122,.18)" stroke="#A9B8A2" strokeDasharray="4 3" strokeWidth={1.5} />}
-    <polygon points={poly(now)} fill="rgba(181,96,63,.25)" stroke="#C58F94" strokeWidth={2} />
+  const n = LIFE_DOMAINS.length, c = 150, inner = 18, outer = 112, gap = 1.6;
+  const at = (r: number, deg: number) => { const a = (deg * Math.PI) / 180; return `${(c + Math.cos(a) * r).toFixed(2)} ${(c + Math.sin(a) * r).toFixed(2)}`; };
+  const radius = (v: number) => inner + (outer - inner) * v / 10;
+  const wedge = (i: number, r: number) => { const a0 = -90 + (i * 360) / n + gap / 2, a1 = a0 + 360 / n - gap;
+    return `M ${at(inner, a0)} L ${at(r, a0)} A ${r} ${r} 0 0 1 ${at(r, a1)} L ${at(inner, a1)} A ${inner} ${inner} 0 0 0 ${at(inner, a0)} Z`; };
+  const arc = (i: number, r: number) => { const a0 = -90 + (i * 360) / n + gap / 2, a1 = a0 + 360 / n - gap; return `M ${at(r, a0)} A ${r} ${r} 0 0 1 ${at(r, a1)}`; };
+  return <svg className="radar wheel" viewBox="-35 -5 370 310" role="img" aria-label="Roue de la vie">
+    {LIFE_DOMAINS.map((d, i) => { const mid = -90 + (i + 0.5) * 360 / n, [lx, ly] = at(outer + 22, mid).split(' ').map(Number);
+      return <g key={d}>
+        <path d={wedge(i, outer)} fill="#EEE9DE" />
+        {now[d] !== undefined && <path d={wedge(i, radius(now[d]!))} fill={WHEEL_TINTS[i % WHEEL_TINTS.length]} />}
+        {before[d] !== undefined && <path d={arc(i, radius(before[d]!))} fill="none" stroke="#6F6B63" strokeWidth={1.2} strokeDasharray="3 3" />}
+        <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#5B5850">{d === 'Famille et amis' ? 'Famille' : d}</text>
+      </g>; })}
+    <circle cx={c} cy={c} r={inner - 3} fill="#FAF8F2" />
   </svg>;
 }
 

@@ -32,5 +32,8 @@ export const CYCLE_PHASES: CyclePhase[] = [
 
 export const KEYS_TO_REMEMBER = ['Écoute et bienveillance : ton corps change, il est ton allié.', 'Hydratation : bois de l’eau tout au long du cycle.', 'Équilibre : alimentation variée, sommeil suffisant, moins de stress.', 'Nature : les plantes sont tes alliées, mais écoute toujours ton corps.'];
 
+/** Conseil sport d'une phase (tel que sur le mémo). */
+export const sportTipOf = (p: CyclePhase) => p.tips.find((t) => t.label === 'Sport')?.text ?? '';
+
 /** Phase correspondant au jour du cycle (1 = premier jour des règles). */
 export const phaseOf = (day: number) => CYCLE_PHASES.find((p) => day >= p.from && day <= p.to) ?? CYCLE_PHASES[0]!;
