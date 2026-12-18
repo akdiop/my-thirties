@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from '../cloud';
 import { estimate, nextMonth, restockLists } from '../restock';
-import { routineOf, useBy, useBySoon } from '../skincare';
+import { routineOf, skinDay, usedOn, useBy, useBySoon } from '../skincare';
 
 const e = (kind: string, data: Record<string, unknown>, title = 'Produit fictif') => ({ id: title + JSON.stringify(data), kind, module: 'listes', title, entry_date: null, data }) as unknown as Entry;
 
@@ -31,5 +31,17 @@ describe('skincare', () => {
   it('routine dans l’ordre, SPF à la fin', () => {
     const r = routineOf([e('skincare', { type: 'SPF', moments: ['Matin'] }, 'Écran'), e('skincare', { type: 'Nettoyant', moments: ['Matin', 'Soir'] }, 'Gel'), e('skincare', { type: 'Crème', moments: ['Soir'] }, 'Nuit')], 'Matin');
     expect(r.map((x) => x.title)).toEqual(['Gel', 'Écran']);
+  });
+});
+
+describe('skincare : semaine et suivi', () => {
+  const p = (id: string, moments: string[], done: Record<string, boolean>) => ({ id, user_id: 'u', module: 'equilibre', kind: 'skincare', title: id, entry_date: null, data: { type: 'Crème', moments, done }, created_at: '', updated_at: '' }) as Entry;
+  it('fait, commencé ou rien selon les cases cochées', () => {
+    const list = [p('a', ['Matin'], { '2026-12-14:Matin': true, '2026-12-15:Matin': true }), p('b', ['Matin', 'Soir'], { '2026-12-14:Matin': true, '2026-12-14:Soir': true })];
+    expect(skinDay(list, '2026-12-14')).toBe('fait');
+    expect(skinDay(list, '2026-12-15')).toBe('commencé');
+    expect(skinDay(list, '2026-12-16')).toBe('');
+    expect(skinDay([], '2026-12-14')).toBe('');
+    expect(usedOn(list[1]!, ['2026-12-14', '2026-12-15'])).toEqual([true, false]);
   });
 });

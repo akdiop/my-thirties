@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Droplet, Droplets, Eye, Flower2, Leaf, Moon, Pipette, Plus, Sparkle, Sparkles, Sun, Trash2, type LucideIcon } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
+import { mondayOf, weekDays } from '../lib/planner';
+import { addDays } from '../lib/rituals';
 import { monthOf, RESTOCK_KIND, restockData, restockLists } from '../lib/restock';
-import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinProducts, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
+import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinDay, skinProducts, usedOn, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
 import { Segmented } from '../ui/kit';
 import { SwipeRow } from '../ui/SwipeRow';
 
@@ -24,15 +26,45 @@ export function Skincare({ entries, onCreate, onUpdate, onRemove, onOpenRestock 
   </div>;
 }
 
+const TYPE_ICONS: Record<string, LucideIcon> = { Nettoyant: Droplets, Tonique: Droplet, Sérum: Pipette, 'Contour des yeux': Eye, Crème: Sparkle, Huile: Droplet, SPF: Sun, Masque: Leaf, Exfoliant: Sparkles, Autre: Flower2 };
+const TINTS = ['sauge', 'rose', 'or', 'lilas'] as const;
+const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+export function SkinBadge({ type }: { type: string }) {
+  const Icon = TYPE_ICONS[type] ?? Flower2;
+  return <span className="sport-badge" data-tint={TINTS[Math.max(0, SKIN_TYPES.indexOf(type)) % 4]}><Icon size={14} strokeWidth={1.8} /></span>;
+}
+
 function Routine({ entries, today, moment, setMoment, onUpdate, onAdd }: { entries: Entry[]; today: string; moment: SkinMoment; setMoment: (m: SkinMoment) => void; onUpdate: Save; onAdd: () => void }) {
   const steps = routineOf(entries, moment);
-  const toggle = (e: Entry) => { const done = { ...(e.data.done as Record<string, boolean> ?? {}) }, k = doneKey(today, moment); if (done[k]) delete done[k]; else done[k] = true; void onUpdate(e, { ...e.data, done }); };
-  return <div className="stack-8">
-    <div className="chip-row">{SKIN_MOMENTS.map((m) => <button key={m} className={'chip' + (moment === m ? ' on' : '')} aria-pressed={moment === m} onClick={() => setMoment(m)}>{m}</button>)}</div>
-    {steps.length ? <ul className="goal-steps">{steps.map((e) => { const on = isDoneSkin(e, today, moment); return <li key={e.id}>
-      <button className={on ? 'on' : ''} aria-pressed={on} onClick={() => toggle(e)}><span className="tick">{on ? <Check size={14} strokeWidth={3} /> : null}</span>
-        <span>{e.title}<small className="muted"> · {String(e.data.type ?? '')}</small></span></button></li>; })}</ul>
-      : <p className="muted small">Aucun produit pour le {moment.toLowerCase()}. <button className="link-btn small" onClick={onAdd}>Ajouter mes produits</button></p>}
+  const products = skinProducts(entries);
+  const week = weekDays(mondayOf(today));
+  const fortnight = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
+  const done = steps.filter((e) => isDoneSkin(e, today, moment)).length;
+  const toggle = (e: Entry) => { const d = { ...(e.data.done as Record<string, boolean> ?? {}) }, k = doneKey(today, moment); if (d[k]) delete d[k]; else d[k] = true; void onUpdate(e, { ...e.data, done: d }); };
+  return <div className="skin-log">
+    <section className="soft-card skin-week" aria-label="Ma semaine">
+      {week.map((d, i) => { const state = skinDay(entries, d); return <span key={d} className={'skin-day ' + (state === 'fait' ? 'full' : state === 'commencé' ? 'half' : '') + (d === today ? ' today' : '')}>
+        <i>{state === 'fait' && <Check size={13} strokeWidth={3} />}</i><small>{LETTERS[i]}</small></span>; })}
+    </section>
+    <section className="soft-card skin-routine">
+      <div className="skin-routine-head"><h3 className="sport-title">Routine du {moment.toLowerCase()}{steps.length ? <small> · {done}/{steps.length}</small> : null}</h3>
+        <div className="skin-moments">{SKIN_MOMENTS.map((m) => <button key={m} className={moment === m ? 'on' : ''} aria-pressed={moment === m} onClick={() => setMoment(m)}>{m === 'Matin' ? <Sun size={14} /> : <Moon size={14} />}<span>{m}</span></button>)}</div></div>
+      {steps.length ? <ul className="skin-steps">{steps.map((e) => { const on = isDoneSkin(e, today, moment); return <li key={e.id}>
+        <button className={on ? 'on' : ''} aria-pressed={on} onClick={() => toggle(e)}><SkinBadge type={String(e.data.type ?? '')} />
+          <span className="skin-step-text"><span>{e.title}</span><small>{String(e.data.type ?? '')}</small></span>
+          <span className="skin-tick">{on && <Check size={13} strokeWidth={3} />}</span></button></li>; })}</ul>
+        : <p className="muted small">Aucun produit pour le {moment.toLowerCase()}. <button className="link-btn small" onClick={onAdd}>Ajouter mes produits</button></p>}
+      {steps.length > 0 && done === steps.length && <p className="skin-note"><Leaf size={14} /> Routine du {moment.toLowerCase()} cochée.</p>}
+    </section>
+    {products.length > 0 && <section className="soft-card skin-patterns">
+      <h3 className="sport-title">Mes 14 derniers jours</h3>
+      {products.map((e, i) => <div key={e.id} className="skin-pattern"><span>{e.title}</span>
+        <span className="skin-dots" data-tint={TINTS[i % 4]} aria-label={usedOn(e, fortnight).filter(Boolean).length + ' jours sur 14'}>{usedOn(e, fortnight).map((on, k) => <i key={k} className={on ? 'on' : ''} />)}</span></div>)}
+    </section>}
+    {products.length > 0 && <section className="soft-card skin-shelf">
+      <div className="skin-routine-head"><h3 className="sport-title">Mon étagère</h3><button className="link-btn small" onClick={onAdd}>{products.length} produit{products.length > 1 ? 's' : ''} ›</button></div>
+      <div className="skin-shelf-row">{products.map((e) => <span key={e.id}><SkinBadge type={String(e.data.type ?? '')} /><small>{e.title}</small></span>)}</div>
+    </section>}
   </div>;
 }
 
