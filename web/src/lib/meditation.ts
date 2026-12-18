@@ -1,15 +1,17 @@
 /** Respirations et méditations guidées : des consignes courtes, minutées, sans contenu audio. */
 export type Phase = { label: string; secs: number; grow: boolean };
-export type Breath = { id: string; name: string; goal: string; why: string; cycles: number; phases: Phase[] };
+export type Breath = { id: string; name: string; goal: string; why: string; cycles: number; phases: Phase[]; advice?: string };
 
 const ph = (label: string, secs: number, grow: boolean): Phase => ({ label, secs, grow });
 
 export const BREATHS: Breath[] = [
   { id: 'apaisante', name: 'Respiration apaisante', goal: 'Stress', why: 'Une expiration plus longue que l’inspiration calme le corps.', cycles: 6, phases: [ph('Inspire', 4, true), ph('Expire', 6, false)] },
-  { id: 'carree', name: 'Respiration carrée', goal: 'Concentration', why: 'Quatre temps égaux pour stabiliser l’attention.', cycles: 6, phases: [ph('Inspire', 4, true), ph('Retiens', 4, true), ph('Expire', 4, false), ph('Retiens', 4, false)] },
-  { id: '478', name: 'Respiration 4-7-8', goal: 'Sommeil', why: 'Un rythme lent qui prépare au sommeil. Arrête si la rétention te gêne.', cycles: 4, phases: [ph('Inspire par le nez', 4, true), ph('Retiens', 7, true), ph('Expire par la bouche', 8, false)] },
+  { id: 'carree', name: 'Respiration carrée', goal: 'Concentration', why: 'Quatre temps égaux pour stabiliser l’attention.', cycles: 6, phases: [ph('Inspire', 4, true), ph('Retiens', 4, true), ph('Expire', 4, false), ph('Retiens', 4, false)], advice: 'Durée conseillée : 2 à 5 minutes' },
+  { id: '478', name: 'Respiration 4-7-8', goal: 'Sommeil', why: 'Un rythme lent qui prépare au sommeil. Arrête si la rétention te gêne.', cycles: 4, phases: [ph('Inspire par le nez', 4, true), ph('Retiens', 7, true), ph('Expire par la bouche', 8, false)], advice: 'Durée conseillée : 4 à 8 cycles' },
   { id: 'soupir', name: 'Double soupir', goal: 'Colère', why: 'Deux inspirations, puis une longue expiration : relâche la pression vite.', cycles: 5, phases: [ph('Inspire', 2, true), ph('Inspire encore un peu', 1, true), ph('Longue expiration', 6, false)] },
-  { id: 'coherence', name: 'Cohérence 5-5', goal: 'Équilibre', why: 'Six respirations par minute pendant quelques minutes.', cycles: 18, phases: [ph('Inspire', 5, true), ph('Expire', 5, false)] },
+  { id: 'coherence', name: 'Cohérence 5-5', goal: 'Équilibre', why: 'Six respirations par minute pendant quelques minutes.', cycles: 30, phases: [ph('Inspire', 5, true), ph('Expire', 5, false)], advice: 'Durée conseillée : 5 minutes' },
+  { id: 'abdominale', name: 'Respiration abdominale', goal: 'Détente', why: 'Le ventre se gonfle à l’inspiration et se rentre à l’expiration : relâche les tensions.', cycles: 30, phases: [ph('Inspire par le nez, gonfle le ventre', 4, true), ph('Expire par la bouche, rentre le ventre', 6, false)], advice: 'Durée conseillée : 5 à 10 minutes' },
+  { id: 'alternee', name: 'Respiration alternée', goal: 'Clarté', why: 'Bouche une narine avec le pouce, puis l’autre avec l’annulaire, en alternant.', cycles: 10, phases: [ph('Inspire par la narine gauche', 4, true), ph('Expire par la narine droite', 4, false), ph('Inspire par la narine droite', 4, true), ph('Expire par la narine gauche', 4, false)], advice: 'Durée conseillée : 5 à 10 minutes' },
 ];
 
 export type Guided = { id: string; name: string; goal: string; minutes: number; steps: string[] };

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronRight, Eye, LogOut, X } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
-import { CATEGORIES, challengeDays, dayNumber, templateById, templateLength, TEMPLATES, type ChallengeCategory, type ChallengeTemplate } from '../lib/challenges';
+import { CATEGORIES, challengeDate, challengeDays, dayNumber, dayState, templateById, templateLength, TEMPLATES, type ChallengeCategory, type ChallengeTemplate } from '../lib/challenges';
 import { STAY_ON_TRACK } from '../lib/challengePrograms';
 import { WorkoutTimer } from './WorkoutTimer';
 import { planFromText } from '../lib/workoutTimer';
@@ -10,7 +10,7 @@ import { HeroPhoto } from './HeroPhoto';
 import { HiddenNote, HideButton, useHidden } from '../lib/hidden';
 import { EXERCISES, GROUPS, type ExerciseGroup } from '../lib/exercises';
 
-type Progress = Record<string, { status: string; notes?: string }>;
+type Progress = Record<string, { status?: string; notes?: string; checks?: string[] }>;
 const today = () => new Date().toLocaleDateString('en-CA');
 const progressOf = (e: Entry) => (e.data.progress && typeof e.data.progress === 'object' ? e.data.progress : {}) as Progress;
 const categoryOf = (e: Entry): ChallengeCategory => {
@@ -33,6 +33,7 @@ export function ChallengesBoard({ entries, onCreate, onUpdate, onQuit }: { entri
   const [focus, setFocus] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
   const challenges = entries.filter((e) => e.kind === 'challenge');
+  const sessionDays = useMemo(() => new Set(entries.filter((e) => e.kind === 'session' && e.entry_date).map((e) => e.entry_date!)), [entries]);
   const inTab = challenges.filter((e) => categoryOf(e) === tab);
   const active = inTab.find((e) => e.id === focus) ?? inTab[0];
   const startedIds = new Set(challenges.map((e) => e.data.template));
@@ -56,7 +57,7 @@ export function ChallengesBoard({ entries, onCreate, onUpdate, onQuit }: { entri
   return <section className="challenges-board">
     <div className="pill-tabs" role="tablist">{CATEGORIES.map((c) =>
       <button key={c} role="tab" aria-selected={tab === c} className={tab === c ? 'active' : ''} onClick={() => { setTab(c); setFocus(null); setSearch(''); }}>{c}</button>)}</div>
-    {active ? <ActiveChallenge key={active.id} entry={active} onUpdate={onUpdate} onQuit={async (e) => { await onQuit(e); setFocus(null); }} /> : <p className="muted">Aucun défi en cours dans cette catégorie. Choisis-en un ci-dessous.</p>}
+    {active ? <ActiveChallenge key={active.id} entry={active} sessionDays={sessionDays} onUpdate={onUpdate} onQuit={async (e) => { await onQuit(e); setFocus(null); }} /> : <p className="muted">Aucun défi en cours dans cette catégorie. Choisis-en un ci-dessous.</p>}
     {inTab.length > 1 && <div className="challenge-switch">{inTab.map((e) =>
       <button key={e.id} className={e.id === active?.id ? 'active' : ''} onClick={() => setFocus(e.id)}>{e.title}</button>)}</div>}
     <h3 className="board-subtitle">Découvrir les suggestions ({suggestions.length})</h3>
@@ -114,22 +115,29 @@ function ExerciseLibrary() {
   </div>;
 }
 
-function ActiveChallenge({ entry, onUpdate, onQuit }: { entry: Entry; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
+function ActiveChallenge({ entry, sessionDays, onUpdate, onQuit }: { entry: Entry; sessionDays: Set<string>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
   const t = templateById(entry.data.template);
   const days = challengeDays(entry.data);
   const startDate = typeof entry.data.start === 'string' ? entry.data.start : entry.entry_date ?? today();
   const current = Math.min(days, dayNumber(startDate, today()));
   const progress = progressOf(entry);
-  const done = Object.values(progress).filter((p) => p.status === 'done').length;
+  const stateOf = (n: number) => dayState(t, progress[String(n)], sessionDays.has(challengeDate(startDate, n)));
+  const done = Array.from({ length: days }, (_, i) => stateOf(i + 1).status).filter((s) => s === 'done').length;
   const [selected, setSelected] = useState<number | null>(null);
   const plan = useMemo(() => (n: number) => t ? t.day(n) : (typeof entry.data.plan === 'string' ? entry.data.plan : ''), [t, entry.data.plan]);
 
   const mark = async (day: number, status: string) => {
     await onUpdate(entry, { ...entry.data, progress: { ...progress, [day]: { ...(progress[String(day)] ?? {}), status } } });
   };
+  const toggleCheck = async (day: number, check: string) => {
+    const prev = progress[String(day)] ?? {}, list = prev.checks ?? [];
+    const checks = list.includes(check) ? list.filter((c) => c !== check) : [...list, check];
+    await onUpdate(entry, { ...entry.data, progress: { ...progress, [day]: { ...prev, checks, status: prev.status === 'done' ? undefined : prev.status } } });
+  };
   const shown = selected ?? (current || 1);
   const shownPlan = plan(shown);
-  const state = progress[String(shown)]?.status ?? 'not_done';
+  const shownState = stateOf(shown), state = shownState.status || 'not_done';
+  const fromSession = sessionDays.has(challengeDate(startDate, shown));
   const path = t?.pathId ? pathById(t.pathId) : undefined;
   const pathStep = path ? (() => { const index = Math.min(path.steps.length - 1, Math.floor((shown - 1) * path.steps.length / days)); return { index, step: path.steps[index] }; })() : null;
 
@@ -140,7 +148,7 @@ function ActiveChallenge({ entry, onUpdate, onQuit }: { entry: Entry; onUpdate: 
     <div className="active-head"><span className="muted">{current ? `Jour ${current} sur ${days}` : 'Commence bientôt'}</span><strong>{done}/{days} jours</strong></div>
     <div className="progress-track"><div style={{ width: (100 * done / days) + '%' }} /></div>
     <div className="day-dots">{Array.from({ length: days }, (_, i) => {
-      const n = i + 1, s = progress[String(n)]?.status ?? (t && t.day(n) === null ? 'planned-rest' : 'todo');
+      const n = i + 1, s = stateOf(n).status || (t && t.day(n) === null ? 'planned-rest' : 'todo');
       return <button key={n} className={['day-dot', s, n === current ? 'today' : '', n === shown ? 'selected' : ''].join(' ')}
         onClick={() => setSelected(n)} aria-label={`Jour ${n} : ${s === 'done' ? 'réalisé' : s === 'rest' || s === 'planned-rest' ? 'repos' : 'à faire'}`}>
         {s === 'done' ? <Check size={15} strokeWidth={3} /> : n}</button>;
@@ -149,6 +157,12 @@ function ActiveChallenge({ entry, onUpdate, onQuit }: { entry: Entry; onUpdate: 
     <div className="day-session">
       <span className="eyebrow">{shown === current ? 'SÉANCE DU JOUR' : 'JOUR ' + shown}</span>
       <p className="day-topic">{shownPlan ?? 'Jour de repos prévu : récupère, étire-toi doucement si tu en as envie.'}</p>
+      {t?.checks && <div className="day-checks">{t.checks.map((c) => {
+        const on = shownState.ticked.includes(c);
+        return <button key={c} className={'day-check' + (on ? ' on' : '')} aria-pressed={on} onClick={() => void toggleCheck(shown, c)}>
+          <span className="day-check-box">{on && <Check size={13} strokeWidth={3} />}</span>{c}</button>;
+      })}</div>}
+      {fromSession && <p className="muted small">Une séance est notée ce jour-là (Mon sport ou app Santé) : elle compte pour le défi.</p>}
       {shownPlan && <><span className="eyebrow-s">COMMENT FAIRE</span>
         <ol className="how-list">{howFor(t).map((h) => <li key={h}>{h}</li>)}</ol></>}
       {shownPlan && (t?.category === 'Sport' || planFromText(shownPlan).length > 0) && <WorkoutTimer key={shown} text={shownPlan} onFinish={() => void mark(shown, 'done')} />}
@@ -166,7 +180,7 @@ function ActiveChallenge({ entry, onUpdate, onQuit }: { entry: Entry; onUpdate: 
     <details className="challenge-more"><summary>Tenir sur la durée</summary>
       <ul className="how-list">{STAY_ON_TRACK.map((x) => <li key={x}>{x}</li>)}</ul></details>
     <details className="challenge-more"><summary>Le programme complet ({days} jours)</summary>
-      <ol className="program-list">{Array.from({ length: days }, (_, i) => <li key={i} className={progress[String(i + 1)]?.status === 'done' ? 'done' : ''}>
+      <ol className="program-list">{Array.from({ length: days }, (_, i) => <li key={i} className={stateOf(i + 1).status === 'done' ? 'done' : ''}>
         <strong>Jour {i + 1}</strong> {plan(i + 1) ?? 'Repos'}</li>)}</ol></details>
     <button className="button ghost wide quit-btn" onClick={() => { if (window.confirm('Quitter « ' + entry.title + ' » ? Ta progression sur ce défi sera effacée.')) void onQuit(entry); }}><LogOut size={16} /> Quitter ce défi</button>
     {selected !== null && selected !== current && current > 0 &&

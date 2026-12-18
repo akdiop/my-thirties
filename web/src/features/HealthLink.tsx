@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, Copy, HeartPulse, RefreshCw } from 'lucide-react';
 import { cloud } from '../lib/cloud';
+import { SectionLabel } from '../ui/kit';
 import { fmtMin } from '../lib/sleepAnalysis';
 import { STAGE_LABEL, type HealthNight, type Stage } from '../../supabase/functions/health-import/sleep';
 
@@ -60,6 +61,12 @@ export function HealthLink() {
         <li>Sport (facultatif) : « Rechercher des entraînements » des 2 derniers jours. Dans la boucle, le Texte : SPORT | Date de début | Date de fin | Type | Source, ajouté à Lignes.</li>
         <li>Cycle (facultatif) : « Rechercher des échantillons de santé », type Règles, 7 derniers jours. Dans la boucle, le Texte : REGLES | Date de début | Valeur, ajouté à Lignes.</li>
         <li>À la fin : « Combiner le texte » Lignes avec « Nouvelle ligne », puis « Obtenir le contenu de l’URL » : colle ton lien, méthode POST, corps Fichier, et choisis le texte combiné.</li>
+      </ol>
+      <SectionLabel>FitOn, BetterMe et autres apps de sport</SectionLabel>
+      <ol className="how-list">
+        <li>Dans l’app (FitOn, BetterMe…) : Profil › Réglages, active la connexion à Apple Santé et autorise l’écriture des entraînements.</li>
+        <li>Dans l’app Santé : Partage › Apps, vérifie que l’app peut écrire les entraînements.</li>
+        <li>Garde l’étape Sport du raccourci ci-dessus : chaque séance arrive dans Mon sport avec « via FitOn » ou « via BetterMe », et compte pour ton défi du jour.</li>
       </ol>
       <p className="fineprint">Lance le raccourci une fois à la main pour vérifier : il répond par exemple « My Thirties : 1 nuit, pas de 2 jours importés ». Ce lien permet d’envoyer des nuits dans ton compte : ne le partage pas.</p>
     </>}

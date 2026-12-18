@@ -10,6 +10,7 @@ import { LocalVideoPose } from './LocalVideoPose';
 import { SportLog } from './SportLog';
 import { SportNotebook } from './SportNotebook';
 import { SportProgress } from './SportProgress';
+import { HealthLink } from './HealthLink';
 
 type Discipline = 'Pilates' | 'Yoga' | 'Tennis' | 'Padel' | 'Workout';
 type Video = { id?: string; q?: string; title: string };
@@ -169,6 +170,7 @@ export function SportHub({ entries, challengeEntries, onCreate, onGoChallenges }
   };
   return <section className="sport-hub">
     <SportLog entries={entries} onCreate={onCreate} />
+    <HealthLink />
     <div className="pill-tabs" role="tablist">{(Object.keys(SPORTS) as Discipline[]).map((d) =>
       <button key={d} role="tab" aria-selected={active === d} className={active === d ? 'active' : ''} onClick={() => { setActive(d); setOpen(null); }}>{d}</button>)}</div>
     <HeroPhoto slot={'sport-' + active.toLowerCase()} tone={sport.tone} label={active} compact>

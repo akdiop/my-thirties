@@ -42,7 +42,7 @@ export function SportLog({ entries, onCreate }: { entries: Entry[]; onCreate: (i
           <span><strong>{active}/7</strong><small>jours</small></span>
         </div>
         <ul className="sport-week-list">{week.sessions.length ? week.sessions.slice(0, 4).map((x) => { const Icon = ICONS[x.activity as Activity] ?? Pulse; return <li key={x.id}>
-          <span className="sport-badge" data-tint={tintOf(x.activity)}><Icon size={13} strokeWidth={1.8} /></span><span>{x.activity}</span><small>{x.minutes} min</small><Check size={14} className="sport-ok" /></li>; })
+          <span className="sport-badge" data-tint={tintOf(x.activity)}><Icon size={13} strokeWidth={1.8} /></span><span>{x.activity}{x.via && <small className="sport-via"> · via {x.via}</small>}</span><small>{x.minutes} min</small><Check size={14} className="sport-ok" /></li>; })
           : <li className="sport-empty">Aucune séance pour l’instant</li>}</ul>
       </div>
       <div className="sport-week-days">{days.map((d, i) => <span key={d} className={(week.days[i] ? 'on ' : '') + (d === today ? 'today' : '')}><small>{LETTERS[i]}</small><i /></span>)}</div>

@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react';
 import type { Entry } from '../lib/cloud';
 import { iso, str, todayIso } from '../lib/day';
 import { cycleInfo } from '../lib/wellbeing';
-import { Segmented, SectionTitle } from '../ui/kit';
+import { Segmented, SectionLabel, SectionTitle } from '../ui/kit';
+import { Glyph } from '../ui/Glyph';
+import { CYCLE_PHASES, KEYS_TO_REMEMBER, phaseOf, type CyclePhase } from '../lib/cyclePhases';
 
 const HEAD = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const LEVEL: Record<string, [number, string]> = {
@@ -56,6 +58,7 @@ export function HealthTop({ entries, onAdd }: { entries: Entry[]; onAdd: (kind: 
       </div>
       <div className="legend"><span><i className="lg period" />Règles</span><span><i className="lg ovu" />Ovulation (estimée)</span><span><i className="lg today" />Aujourd’hui</span></div>
       <button className="button ghost small" onClick={() => onAdd('cycle')}><Plus size={15} /> Noter le début des règles</button>
+      <CycleMemo day={cycle?.day} />
       <SectionTitle action="+ Ajouter" onAction={() => onAdd('mood')}>Aujourd’hui</SectionTitle>
       <div className="soft-card bars-card">{bars.map((b) => <div className="sym-row" key={b.k}><span>{b.k}</span>
         <span className="sym-bar"><span style={{ width: Math.round(b.w * 100) + '%' }} /></span><small>{b.v}</small></div>)}</div>
@@ -74,4 +77,27 @@ export function HealthTop({ entries, onAdd }: { entries: Entry[]; onAdd: (kind: 
         {!entries.some((e) => e.kind === 'food') && <p className="muted">Note tes repas et tes découvertes, sans compter.</p>}</div>
     </>}
   </div>;
+}
+
+function PhaseTips({ phase }: { phase: CyclePhase }) {
+  return <ul className="phase-tips">{phase.tips.map((t) => <li key={t.label}><Glyph name={t.icon} tint="sauge" size={16} badge={30} />
+    <span><strong>{t.label}</strong><small>{t.text}</small></span></li>)}</ul>;
+}
+
+/** Mémo du cycle : la phase du jour en avant, les 4 phases à déplier. */
+function CycleMemo({ day }: { day?: number }) {
+  const now = day ? phaseOf(day) : null;
+  return <section className="soft-card cycle-memo">
+    {now ? <><SectionLabel>Ma phase du jour</SectionLabel>
+      <p className="phase-name">{now.name} <small>· {now.days}</small></p>
+      <p className="muted">{now.intro}</p>
+      <PhaseTips phase={now} /></>
+      : <><SectionLabel>Mon mémo cycle</SectionLabel><p className="muted">Note le début de tes règles : la phase du jour s’affichera ici.</p></>}
+    <details className="challenge-more"><summary>Les 4 phases</summary>
+      {CYCLE_PHASES.filter((p) => p !== now).map((p) => <div key={p.id} className="phase-block"><p className="phase-name">{p.name} <small>· {p.days}</small></p>
+        <p className="muted">{p.intro}</p><PhaseTips phase={p} /></div>)}
+      <p className="phase-name">Les clés à retenir</p>
+      <ul className="how-list">{KEYS_TO_REMEMBER.map((k) => <li key={k}>{k}</li>)}</ul>
+    </details>
+  </section>;
 }

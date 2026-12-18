@@ -2548,3 +2548,31 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .template-body>strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;color:#363A33;letter-spacing:0}
 .title-icon{display:inline-flex;align-items:center;margin-right:10px;vertical-align:-3px}
 .title-icon svg{width:.82em;height:.82em}
+/* ---------- Vert sur beige (décembre 2026) ---------- */
+body,.app{background:radial-gradient(60% 26% at 100% 0%,#E6EBDD 0%,rgba(230,235,221,0) 70%),radial-gradient(70% 24% at 100% 100%,#EFE2D6 0%,rgba(239,226,214,0) 70%),linear-gradient(180deg,#F3EFE6 0%,#EEE9DE 100%) no-repeat;background-color:#F1EDE4}
+:root{background:#F1EDE4}
+body::before{background:#F3EFE6}
+.soft-card,.ritual-card,.stat-card,.tip-card,.home-fold>.soft-card,.template-card,.module-tile:not(.illustrated):not(.has-photo),.prayer-hero,.home-search,.chip,.skin-products,.sport-menu-card,.cuisine-list{background:#FAF8F2;border-color:#E3DDD0}
+.segmented,.pill-tabs{background:#E9E4D9}
+.segmented button.on,.pill-tabs button.active{background:#FAF8F2;color:#56684B}
+.chip.on{background:#E9EDE2;border-color:#8C9C80;color:#4F5F46;box-shadow:0 0 0 1px #8C9C80 inset}
+.button.primary{background:#7F9171;color:#FAF8F2}
+.button.primary:hover{background:#6E8062}
+.screen-title h1,.tab-head h1,.home-hello h1,.planner-head h1,.habits-empty h1,.screen h2,.screen h3,.soft-card h2,.soft-card h3,.ritual-card h3,.ritual-label,.hero-photo.plain .hero-title h2,.template-body>strong,.home-mood h2{color:#3F4839}
+.home-mood{background:linear-gradient(160deg,#E9EDE1 0%,#FAF8F2 72%);border-color:#E3DDD0}
+.home-mood::after{background:radial-gradient(circle,#D7DFCC 0%,rgba(215,223,204,0) 70%)}
+.tabbar{background:rgba(250,248,242,.94);border-color:#E3DDD0}
+.day-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.day-check{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:1px solid #E3DDD0;background:#FAF8F2;color:#3F4839;font-size:.82rem;text-align:left}
+.day-check-box{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid #B9C2AE;display:grid;place-items:center;color:#FAF8F2}
+.day-check.on .day-check-box{background:#7F9171;border-color:#7F9171}
+.sport-via{font-size:.7rem;color:#8A867E}
+.cycle-memo{display:flex;flex-direction:column;gap:6px;padding:16px;margin:12px 0}
+.phase-name{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:1.1rem;color:#3F4839;margin:4px 0 0}
+.phase-name small{font-family:Calibri,'Carlito',sans-serif;font-size:.75rem;color:#8A867E}
+.phase-tips{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.phase-tips li{display:flex;gap:10px;align-items:flex-start}
+.phase-tips span{display:flex;flex-direction:column;gap:1px}
+.phase-tips strong{font-size:.8rem;color:#3F4839}
+.phase-tips small{font-size:.8rem;color:#6F6B63;line-height:1.4}
+.phase-block{margin-top:12px;padding-top:12px;border-top:1px solid #EDE7DB}

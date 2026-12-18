@@ -56,7 +56,7 @@ export function Meditate({ entries, onCreate }: { entries: Entry[]; onCreate: (i
     {tab === 'respirer' && <div className="stack-8">{BREATHS.map((b) => {
       const mins = Math.max(1, Math.round(b.cycles * b.phases.reduce((a, p) => a + p.secs, 0) / 60));
       return <button key={b.id} className="med-row" onClick={() => start({ kind: 'breath', id: b.id, minutes: mins, name: b.name })}>
-        <span className="pill">{b.goal}</span><span className="workout-title"><strong>{b.name}</strong><small>{mins} min · {b.why}</small></span><Play size={16} /></button>; })}</div>}
+        <span className="pill">{b.goal}</span><span className="workout-title"><strong>{b.name}</strong><small>{mins} min · {b.why}{b.advice ? ' ' + b.advice + '.' : ''}</small></span><Play size={16} /></button>; })}</div>}
     {tab === 'guidees' && <div className="stack-8">{GUIDED.map((g) => <button key={g.id} className="med-row" onClick={() => start({ kind: 'guided', id: g.id, minutes: g.minutes, name: g.name })}>
       <span className="pill">{g.goal}</span><span className="workout-title"><strong>{g.name}</strong><small>{g.minutes} min</small></span><Play size={16} /></button>)}</div>}
     {tab === 'minuteur' && <section className="ritual-card form-stack">
