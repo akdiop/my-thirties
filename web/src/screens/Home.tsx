@@ -13,8 +13,8 @@ import { HOME_EXTRAS } from '../lib/spaceScreens';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, achatsCard, moodCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
-  tasksCard?: ReactNode; capCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, nowCard, achatsCard, moodCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; nowCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -73,6 +73,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
       <button className="round-btn" onClick={() => onGo('assistant')} aria-label="Assistant"><Sparkles size={20} /></button>
     </header>
     {protection && <ProtectionSheet onClose={() => setProtection(false)} />}
+    {nowCard}
     {moodCard}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}

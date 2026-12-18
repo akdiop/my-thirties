@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, SkipForward, Square, Timer } from 'lucide-react';
 import { fmtSec, human, planFromText, summary, type Segment } from '../lib/workoutTimer';
+import { exerciseImage, exercisesIn } from '../lib/exercises';
 
 /** Bip court (Web Audio) et vibration si le téléphone le permet. */
 let audio: AudioContext | null = null;
@@ -62,6 +63,8 @@ export function WorkoutTimer({ text, onFinish }: { text: string | null; onFinish
 
   const pause = () => { if (running) { setRunning(false); } else if (cur && cur.kind !== 'manual') { end.current = Date.now() + left * 1000; setRunning(true); } };
   const pct = cur && cur.sec ? 1 - left / cur.sec : 0;
+  // Image du mouvement en cours ; pendant un repos, celle du mouvement suivant.
+  const move = cur && exercisesIn(cur.kind === 'rest' ? seg?.[idx + 1]?.label ?? '' : cur.label)[0];
 
   if (seg && done) return <section className="timer-card">
     <p className="ritual-label"><Timer size={16} /> Minuteur</p>
@@ -72,6 +75,8 @@ export function WorkoutTimer({ text, onFinish }: { text: string | null; onFinish
 
   if (seg && cur) return <section className={'timer-card running ' + cur.kind}>
     <p className="ritual-label"><Timer size={16} /> Étape {seg.slice(0, idx + 1).filter((s) => s.kind !== 'rest').length} sur {seg.filter((s) => s.kind !== 'rest').length}</p>
+    {move && <figure className="timer-move"><img className="exercise-img" src={exerciseImage(move.name)} alt={'Les étapes : ' + move.name} />
+      {cur.kind === 'rest' && <figcaption>À suivre : {move.name}</figcaption>}</figure>}
     <div className="timer-ring" style={{ background: cur.kind === 'manual' ? undefined : `conic-gradient(var(--ring) ${pct * 360}deg, #ECE5DA 0)` }}>
       <div><strong>{cur.kind === 'manual' ? '' : fmtSec(left)}</strong><span>{cur.kind === 'rest' ? cur.label : cur.kind === 'manual' ? 'À ton rythme' : 'Effort'}</span></div>
     </div>

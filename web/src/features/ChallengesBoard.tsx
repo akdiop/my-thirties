@@ -8,6 +8,8 @@ import { planFromText } from '../lib/workoutTimer';
 import { pathById } from '../lib/learning';
 import { HeroPhoto } from './HeroPhoto';
 import { HiddenNote, HideButton, useHidden } from '../lib/hidden';
+import { cycleInfo } from '../lib/wellbeing';
+import { phaseOf, sportTipOf } from '../lib/cyclePhases';
 import { EXERCISES, GROUPS, exerciseImage, exercisesIn, type ExerciseGroup } from '../lib/exercises';
 
 type Progress = Record<string, { status?: string; notes?: string; checks?: string[] }>;
@@ -28,12 +30,13 @@ function howFor(t: ChallengeTemplate | undefined): string[] {
   }
 }
 
-export function ChallengesBoard({ entries, onCreate, onUpdate, onQuit }: { entries: Entry[]; onCreate: (input: EntryInput) => Promise<void>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
+export function ChallengesBoard({ entries, allEntries = entries, onCreate, onUpdate, onQuit }: { entries: Entry[]; allEntries?: Entry[]; onCreate: (input: EntryInput) => Promise<void>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
   const [tab, setTab] = useState<ChallengeCategory>('Sport');
   const [focus, setFocus] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
   const challenges = entries.filter((e) => e.kind === 'challenge');
-  const sessionDays = useMemo(() => new Set(entries.filter((e) => e.kind === 'session' && e.entry_date).map((e) => e.entry_date!)), [entries]);
+  const sessionDays = useMemo(() => new Set(allEntries.filter((e) => e.kind === 'session' && e.entry_date).map((e) => e.entry_date!)), [allEntries]);
+  const cycleDay = cycleInfo(allEntries)?.day;
   const inTab = challenges.filter((e) => categoryOf(e) === tab);
   const active = inTab.find((e) => e.id === focus) ?? inTab[0];
   const startedIds = new Set(challenges.map((e) => e.data.template));
@@ -57,7 +60,7 @@ export function ChallengesBoard({ entries, onCreate, onUpdate, onQuit }: { entri
   return <section className="challenges-board">
     <div className="pill-tabs" role="tablist">{CATEGORIES.map((c) =>
       <button key={c} role="tab" aria-selected={tab === c} className={tab === c ? 'active' : ''} onClick={() => { setTab(c); setFocus(null); setSearch(''); }}>{c}</button>)}</div>
-    {active ? <ActiveChallenge key={active.id} entry={active} sessionDays={sessionDays} onUpdate={onUpdate} onQuit={async (e) => { await onQuit(e); setFocus(null); }} /> : <p className="muted">Aucun défi en cours dans cette catégorie. Choisis-en un ci-dessous.</p>}
+    {active ? <ActiveChallenge key={active.id} entry={active} sessionDays={sessionDays} cycleDay={cycleDay} onUpdate={onUpdate} onQuit={async (e) => { await onQuit(e); setFocus(null); }} /> : <p className="muted">Aucun défi en cours dans cette catégorie. Choisis-en un ci-dessous.</p>}
     {inTab.length > 1 && <div className="challenge-switch">{inTab.map((e) =>
       <button key={e.id} className={e.id === active?.id ? 'active' : ''} onClick={() => setFocus(e.id)}>{e.title}</button>)}</div>}
     <h3 className="board-subtitle">Découvrir les suggestions ({suggestions.length})</h3>
@@ -115,6 +118,14 @@ function ExerciseLibrary() {
   </div>;
 }
 
+/** La séance du jour selon la phase du cycle : version douce pendant les règles et en fin de cycle, plus intense quand l'énergie revient. */
+function CycleHint({ day }: { day?: number }) {
+  if (!day || day > 45) return null;
+  const phase = phaseOf(day), soft = phase.id === 'menstruelle' || phase.id === 'luteale';
+  return <p className={'cycle-hint' + (soft ? ' soft' : '')}><strong>{phase.name} · jour {day}</strong>
+    {soft ? 'Version douce aujourd’hui : moins de répétitions, des pauses plus longues, ou ' : 'Bon moment pour donner plus : '}{sportTipOf(phase).toLowerCase()}</p>;
+}
+
 /** Les mouvements cités dans le programme du jour, illustrés ; un appui montre comment les faire. */
 function DayMoves({ text }: { text: string }) {
   const moves = exercisesIn(text);
@@ -125,7 +136,7 @@ function DayMoves({ text }: { text: string }) {
   </details>)}</div>;
 }
 
-function ActiveChallenge({ entry, sessionDays, onUpdate, onQuit }: { entry: Entry; sessionDays: Set<string>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
+function ActiveChallenge({ entry, sessionDays, cycleDay, onUpdate, onQuit }: { entry: Entry; sessionDays: Set<string>; cycleDay?: number; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
   const t = templateById(entry.data.template);
   const days = challengeDays(entry.data);
   const startDate = typeof entry.data.start === 'string' ? entry.data.start : entry.entry_date ?? today();
@@ -168,6 +179,7 @@ function ActiveChallenge({ entry, sessionDays, onUpdate, onQuit }: { entry: Entr
       <span className="eyebrow">{shown === current ? 'SÉANCE DU JOUR' : 'JOUR ' + shown}</span>
       <p className="day-topic">{shownPlan ?? 'Jour de repos prévu : récupère, étire-toi doucement si tu en as envie.'}</p>
       {shownPlan && <DayMoves text={shownPlan} />}
+      {shownPlan && t?.category === 'Sport' && shown === current && <CycleHint day={cycleDay} />}
       {t?.checks && <div className="day-checks">{t.checks.map((c) => {
         const on = shownState.ticked.includes(c);
         return <button key={c} className={'day-check' + (on ? ' on' : '')} aria-pressed={on} onClick={() => void toggleCheck(shown, c)}>
