@@ -17,7 +17,6 @@ import { deleteEntryMedia } from './lib/mediaLibrary';
 import { ProfileAvatar } from './features/PersonalProfile';
 import { birthdayLine, PROFILE_KIND, readProfile } from './lib/profile';
 import { PHOTO_KIND } from './lib/photos';
-import { PhotoProvider } from './features/HeroPhoto';
 import { Home as HomeScreen } from './screens/Home';
 import { wordOfMonth } from './lib/carnet';
 import type { CuisineTab, EquilibreTab, SpiritTab } from './screens/ModuleTops';
@@ -505,9 +504,6 @@ export default function App() {
     if (target === 'spiritualite') setScreen('spiritualite' as Screen);
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
-  const photoEntries = useMemo(() => allEntries.filter((e) => e.kind === PHOTO_KIND), [allEntries]);
-  const photos = useMemo(() => Object.fromEntries(photoEntries.flatMap((e) =>
-    typeof e.data.image === 'string' && /^data:image\/jpeg;base64,/.test(e.data.image) ? [[e.title, e.data.image]] : [])), [photoEntries]);
   const [loading, setLoading] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
@@ -710,16 +706,6 @@ export default function App() {
   const addIn = (module: ModuleId, kind?: string, data?: Record<string, string>, title?: string) => setEditor({ module: moduleById(module), preset: kind ? { kind, data: data ?? {}, title } : undefined });
   const removeQuiet = async (entry: Entry) => { await removeEntry(entry.id); if (isMeal(entry)) await syncGroceries([entry.entry_date]); await refresh(); };
 
-  const savePhoto = async (slot: string, image: string | null) => {
-    const existing = photoEntries.find((e) => e.title === slot);
-    try {
-      if (!image) { if (existing) await removeEntry(existing.id); }
-      else if (existing) await editEntry(existing.id, { data: { image } });
-      else await createEntry({ module: 'quotidien', kind: PHOTO_KIND, title: slot, entry_date: null, data: { image } });
-      await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Photo impossible à enregistrer.'); throw e; }
-  };
-
   // Liste brute : visible seulement là où elle est le contenu (listes, hobbies, journal spirituel) ; ailleurs, historique replié.
   const listTitle = currentModule?.id === 'spiritualite' ? 'Mon journal spirituel' : currentModule?.id === 'listes' ? 'Mes listes' : currentModule?.id === 'passions' ? 'Mes hobbies' : '';
   const listBody = currentModule && <>
@@ -736,7 +722,7 @@ export default function App() {
   const openDay = (date?: string, part?: 'matin' | 'soir') => { setDayTarget((t) => ({ date, part, n: t.n + 1 })); go('myday'); };
   const editFull = async (id: string, patch: { title: string; data: Record<string, unknown>; entry_date?: string | null }) => { await editEntry(id, patch); await refresh(); };
 
-  return <HiddenProvider value={hidden}><PhotoProvider value={{ photos, save: savePhoto }}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
+  return <HiddenProvider value={hidden}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
     <main className="phone">
       {offline && <div className="offline-banner" role="status">Hors connexion · tu consultes la copie du {new Date(offline).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Tes ajouts sont gardés et partiront au retour du réseau ; le journal intime attend la connexion.</div>}
       {!offline && pending > 0 && <div className="offline-banner" role="status">{pending} changement{pending > 1 ? 's' : ''} en attente d’envoi…</div>}
@@ -835,5 +821,5 @@ export default function App() {
       return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
     })}</nav>}
     {editor && <Editor key={(editor.initial?.id ?? editor.module.id) + (editor.preset?.kind ?? '')} module={editor.module} initial={editor.initial} preset={editor.preset} entries={entries} onSave={save} onCancel={() => setEditor(null)} onDelete={async (e) => { if (await remove(e)) setEditor(null); }} busy={working} />}
-  </div></Suspense></PhotoProvider></HiddenProvider>;
+  </div></Suspense></HiddenProvider>;
 }

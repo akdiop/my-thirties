@@ -1,10 +1,9 @@
 import { ChevronRight, CloudSun, Compass, Flower2, Frown, Smile, Meh, Moon, Pill, Timer, Zap } from 'lucide-react';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import type { Entry, EntryInput, ModuleId } from '../lib/cloud';
 import { str, todayIso } from '../lib/day';
 import { dayNumber, templateById } from '../lib/challenges';
 import { cycleInfo, prayerDay } from '../lib/wellbeing';
-import { PhotoContext } from '../features/HeroPhoto';
 import { organicArt } from '../lib/organic';
 import { SectionTitle } from '../ui/kit';
 
@@ -17,7 +16,6 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
   onCreate: (input: EntryInput) => Promise<void>; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>;
 }) {
   const day = todayIso();
-  const { photos } = useContext(PhotoContext);
   const [busy, setBusy] = useState(false);
   const moodToday = entries.find((e) => e.kind === 'mood' && e.entry_date === day);
   const currentMood = moodToday ? str(moodToday, 'mood') : '';
@@ -48,7 +46,7 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
     </section>
 
     <button className="session-card" onClick={() => onGo('sport')}>
-      <span className="session-photo" style={photos['sport-pilates'] ? { backgroundImage: `url(${photos['sport-pilates']})` } : { backgroundImage: organicArt('sport-pilates') }} />
+      <span className="session-photo" style={{ backgroundImage: organicArt('sport-pilates') }} />
       <span className="session-body">
         {session ? <><small>Séance prévue · {session.entry_date === day ? (str(session, 'time') || 'aujourd’hui') : new Date(session.entry_date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' })}</small>
           <strong className="serif">{session.title}</strong><span>{[str(session, 'duration') && str(session, 'duration') + ' min', str(session, 'technique')].filter(Boolean).join(' · ')}</span></>

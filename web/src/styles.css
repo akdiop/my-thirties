@@ -350,9 +350,6 @@ label.button{flex-direction:row;cursor:pointer}
 .hero-photo.compact .hero-shade{min-height:120px;background:transparent}
 .hero-title h2{color:#FDFBF8;font-size:2.6rem;margin:0}
 .hero-title span{color:#e9e6de;font-size:.85rem;letter-spacing:.04em}
-.hero-change{position:absolute;top:12px;right:12px;display:flex;flex-direction:row;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,253,248,.88);color:#5E7553;font-size:.72rem;font-weight:600;cursor:pointer}
-.hero-remove{position:absolute;top:12px;left:12px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,253,248,.88);color:#5E7553;font-size:1rem;line-height:1}
-.hero-error{position:absolute;left:12px;bottom:8px;margin:0;padding:4px 9px;border-radius:8px;background:#FDFBF8;color:#7a6d4f;font-size:.75rem}
 /* Onglets en pilule */
 .pill-tabs{display:flex;gap:6px;padding:5px;margin:6px 0 18px;border-radius:999px;background:#F2EEE7;width:fit-content;max-width:100%}
 .pill-tabs button{border:0;background:transparent;border-radius:999px;padding:9px 20px;color:#5E7553;font-size:.82rem;font-weight:600}
@@ -1244,8 +1241,6 @@ h2{font-size:1.55rem;line-height:1.2}
 .hero-photo.organic .hero-shade{background:none}
 .hero-photo.organic .hero-title h2{color:#363A33}
 .hero-photo.organic .hero-title span{color:#6A6456}
-.hero-photo.organic .hero-change{background:rgba(255,253,250,.9)}
-
 /* Choix à cocher du profil */
 .chip-picker{border:0;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .chip-picker legend{font-weight:600;color:#5E7553;font-size:.95rem;margin-bottom:10px;padding:0}
