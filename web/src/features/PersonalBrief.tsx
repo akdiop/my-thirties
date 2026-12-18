@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const text = (e: Entry, key: string) => typeof e.data[key] === 'string' ? e.data[key] as string : '';
@@ -23,7 +24,7 @@ export function PersonalBrief({ entries, onGo }: {
     return suggestions;
   }, [entries]);
   return <section className="personal-brief">
-    <div className="section-row"><h2>Mon aperçu du jour</h2><span className="pill sage">Sans IA externe</span></div>
+    <div className="section-row"><h2 className="with-icon"><SectionIcon text="Mon aperçu du jour" />Mon aperçu du jour</h2><span className="pill sage">Sans IA externe</span></div>
     <div className="brief-grid">{brief.map((item) => <button className="brief-card" key={item.title} onClick={() => onGo(item.screen)}>
       <strong>{item.title}</strong><p>{item.body}</p><span>Ouvrir l’espace ›</span>
     </button>)}</div>

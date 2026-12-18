@@ -17,11 +17,12 @@ import { deleteEntryMedia } from './lib/mediaLibrary';
 import { ProfileAvatar } from './features/PersonalProfile';
 import { birthdayLine, PROFILE_KIND, readProfile } from './lib/profile';
 import { PHOTO_KIND } from './lib/photos';
-import { PhotoProvider } from './features/HeroPhoto';
 import { Home as HomeScreen } from './screens/Home';
+import { HomeMood } from './features/HomeMood';
 import { wordOfMonth } from './lib/carnet';
 import type { CuisineTab, EquilibreTab, SpiritTab } from './screens/ModuleTops';
-import { ScreenHeader, SectionTitle, Segmented } from './ui/kit';
+import { challengeDays } from './lib/challenges';
+import { ScreenHeader, SectionTitle, Segmented, SectionIcon, TitleIcon } from './ui/kit';
 import { GuidedField } from './ui/fields';
 import { HIDDEN_KIND, HiddenProvider, readHidden, useHidden, type Hidden } from './lib/hidden';
 import { activeHabits, RITUAL_KINDS } from './lib/rituals';
@@ -225,7 +226,7 @@ function Editor({ module, initial, preset, entries, onSave, onCancel, onDelete, 
 }
 
 function ChallengeCalendar({ entry, onUpdate }: { entry: Entry; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void> }) {
-  const days = Math.min(30, Math.max(7, Number(entry.data.days) || 30));
+  const days = challengeDays(entry.data);
   const [selected, setSelected] = useState(1);
   const [notes, setNotes] = useState('');
   const progress = (entry.data.progress && typeof entry.data.progress === 'object' ? entry.data.progress : {}) as Record<string, { status: string; notes?: string }>;
@@ -296,7 +297,7 @@ function KitchenTools({ entries, onGenerate }: { entries: Entry[]; onGenerate: (
     setSelected([]);
   };
   return <div className="tool-card">
-    <h3>Ma liste de courses</h3><p className="muted">Sélectionne des recettes pour regrouper leurs ingrédients.</p>
+    <h3 className="with-icon"><SectionIcon text="Ma liste de courses" />Ma liste de courses</h3><p className="muted">Sélectionne des recettes pour regrouper leurs ingrédients.</p>
     {recipes.map((r) => <label className="checklist-item" key={r.id}><input type="checkbox" checked={selected.includes(r.id)}
       onChange={(e) => setSelected((v) => e.target.checked ? [...v, r.id] : v.filter((id) => id !== r.id))} />{r.title}</label>)}
     {recipes.filter((r) => selected.includes(r.id)).map((r) => <label key={r.id} className="serving-label">
@@ -416,7 +417,7 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     </details>
     <button className="settings-link" onClick={onSettings}><Settings size={20} /><span><strong>Paramètres</strong><small>Notifications, journal, calendriers, données, intégrations</small></span><ChevronRight size={18} /></button>
     <section className="panel form-stack">
-      <h2>Compte personnel</h2><p>{email}</p>
+      <h2 className="with-icon"><SectionIcon text="Compte personnel" />Compte personnel</h2><p>{email}</p>
       <button className="button secondary" onClick={() => void onLogout()}><LogOut size={16} /> Se déconnecter</button>
     </section>
   </div>;
@@ -433,14 +434,14 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     <HiddenSuggestions />
     <p className="sec">Compte</p>
     <section className="panel form-stack">
-      <h2>Compte personnel</h2><p>{email}</p>
+      <h2 className="with-icon"><SectionIcon text="Compte personnel" />Compte personnel</h2><p>{email}</p>
       <p className="muted">Tu restes connectée sur cet appareil jusqu’à ce que tu te déconnectes.</p>
       <button className="button secondary" onClick={() => void onLogout()}><LogOut size={16} /> Se déconnecter</button>
     </section>
     <p className="sec">Mes données</p>
     <MonthlyBackups entries={entries} />
     <section className="panel form-stack">
-      <h2>Sauvegarde chiffrée</h2><p>Un fichier AES-256-GCM, protégé par une phrase secrète, est généré sur ton appareil. Les données ne sont pas envoyées à un service d'export.</p>
+      <h2 className="with-icon"><SectionIcon text="Sauvegarde chiffrée" />Sauvegarde chiffrée</h2><p>Un fichier AES-256-GCM, protégé par une phrase secrète, est généré sur ton appareil. Les données ne sont pas envoyées à un service d'export.</p>
       <label>Phrase secrète (12 caractères minimum)<input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       <label>Confirmer la phrase secrète<input type="password" autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
       <button className="button primary" disabled={busy || password.length < 12 || password !== confirmation} onClick={() => void exportData()}><Download size={17} /> {busy ? 'Chiffrement…' : 'Exporter mes données'}</button>
@@ -452,7 +453,7 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     </section>
     <p className="sec">Intégrations et confidentialité</p>
     <PrivacyCenter />
-    <section className="panel"><h2>À propos de cette version</h2><p className="muted">Application privée. Les rappels arrivent même app fermée une fois les notifications activées sur cet appareil. L’assistant ne voit que ce que tu coches. Les sauvegardes chiffrées se restaurent sans doublons.</p></section>
+    <section className="panel"><h2 className="with-icon"><SectionIcon text="À propos de cette version" />À propos de cette version</h2><p className="muted">Application privée. Les rappels arrivent même app fermée une fois les notifications activées sur cet appareil. L’assistant ne voit que ce que tu coches. Les sauvegardes chiffrées se restaurent sans doublons.</p></section>
   </div>;
 }
 
@@ -506,9 +507,6 @@ export default function App() {
     if (target === 'spiritualite') setScreen('spiritualite' as Screen);
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
-  const photoEntries = useMemo(() => allEntries.filter((e) => e.kind === PHOTO_KIND), [allEntries]);
-  const photos = useMemo(() => Object.fromEntries(photoEntries.flatMap((e) =>
-    typeof e.data.image === 'string' && /^data:image\/jpeg;base64,/.test(e.data.image) ? [[e.title, e.data.image]] : [])), [photoEntries]);
   const [loading, setLoading] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
@@ -711,16 +709,6 @@ export default function App() {
   const addIn = (module: ModuleId, kind?: string, data?: Record<string, string>, title?: string) => setEditor({ module: moduleById(module), preset: kind ? { kind, data: data ?? {}, title } : undefined });
   const removeQuiet = async (entry: Entry) => { await removeEntry(entry.id); if (isMeal(entry)) await syncGroceries([entry.entry_date]); await refresh(); };
 
-  const savePhoto = async (slot: string, image: string | null) => {
-    const existing = photoEntries.find((e) => e.title === slot);
-    try {
-      if (!image) { if (existing) await removeEntry(existing.id); }
-      else if (existing) await editEntry(existing.id, { data: { image } });
-      else await createEntry({ module: 'quotidien', kind: PHOTO_KIND, title: slot, entry_date: null, data: { image } });
-      await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Photo impossible à enregistrer.'); throw e; }
-  };
-
   // Liste brute : visible seulement là où elle est le contenu (listes, hobbies, journal spirituel) ; ailleurs, historique replié.
   const listTitle = currentModule?.id === 'spiritualite' ? 'Mon journal spirituel' : currentModule?.id === 'listes' ? 'Mes listes' : currentModule?.id === 'passions' ? 'Mes hobbies' : '';
   const listBody = currentModule && <>
@@ -737,14 +725,14 @@ export default function App() {
   const openDay = (date?: string, part?: 'matin' | 'soir') => { setDayTarget((t) => ({ date, part, n: t.n + 1 })); go('myday'); };
   const editFull = async (id: string, patch: { title: string; data: Record<string, unknown>; entry_date?: string | null }) => { await editEntry(id, patch); await refresh(); };
 
-  return <HiddenProvider value={hidden}><PhotoProvider value={{ photos, save: savePhoto }}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
+  return <HiddenProvider value={hidden}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
     <main className="phone">
       {offline && <div className="offline-banner" role="status">Hors connexion · tu consultes la copie du {new Date(offline).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Tes ajouts sont gardés et partiront au retour du réseau ; le journal intime attend la connexion.</div>}
       {!offline && pending > 0 && <div className="offline-banner" role="status">{pending} changement{pending > 1 ? 's' : ''} en attente d’envoi…</div>}
       {undoEntry && <div className="undo-toast" role="status"><span>« {undoEntry.title.slice(0, 40)} » supprimé</span><button onClick={undoRemove}>Annuler</button></div>}
       {error && <div role="alert" className="error-banner"><span>{error}</span><button onClick={() => setError('')} aria-label="Fermer l'erreur"><X size={17} /></button></div>}
       {loading && <div className="sync-status" role="status">Synchronisation…</div>}
-      {screen === 'home' && <HomeScreen achatsCard={<RestockCard entries={ritualEntries} onOpen={() => go('achats')} />} capCard={<DayCap entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenPlanner={() => go('planner')} onOpenNewYear={(v) => { setNewYearView(v); go('nouvelan'); }} onOpenFocus={() => go('focus')} onOpenNotifications={() => go('parametres')} />} word={wordOfMonth(ritualEntries, today())} tasksCard={<TaskQuick entries={entries} onCreate={createFromTool} onUpdate={updateData} onOpenList={() => go('agenda')} />} todayCard={<TodayCard entries={entries} habits={activeHabits(ritualEntries)} onUpdate={updateData} onTogglePrayer={(name, on, day) => void togglePrayer(entries, name, on, createFromTool, removeQuiet, day)} onOpenHabits={() => go('habits')} onOpenAgenda={() => go('agenda')} />} ritual={(slot) => <HomeRituals slot={slot} entries={ritualEntries} onGo={(t) => go(t)} onLearn={(t) => { if (t === 'wird' || t === 'apres' || t === 'arabe') { setSpiritTab(t); go('spiritualite'); return; } if (t === 'gratitude') { go('gratitude'); return; } if (t === 'carnet' || t === 'carnet-signe') { setCarnetSign(t === 'carnet-signe' ? (n) => n + 1 : 0); go('carnet'); return; } if (t === 'passions') setPassionTab('parcours'); if (t === 'cours' || t === 'dhulhijja') setSpiritTab(t); go(t === 'cours' || t === 'dhulhijja' ? 'spiritualite' : t as Screen); }} onOpenDay={(part) => openDay(undefined, part)} onCreate={createFromTool} onUpdate={updateData} />} entries={entries} profileEntry={profileEntry} onGo={(s) => go(s as Screen)} cardOrder={homeCards} onCardOrder={(o) => void saveHomeCards(o)} extras={homeExtras} onExtras={(x) => void saveHomeExtras(x)} />}
+      {screen === 'home' && <HomeScreen moodCard={<HomeMood entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} />} achatsCard={<RestockCard entries={ritualEntries} onOpen={() => go('achats')} />} capCard={<DayCap entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenPlanner={() => go('planner')} onOpenNewYear={(v) => { setNewYearView(v); go('nouvelan'); }} onOpenFocus={() => go('focus')} onOpenNotifications={() => go('parametres')} />} word={wordOfMonth(ritualEntries, today())} tasksCard={<TaskQuick entries={entries} onCreate={createFromTool} onUpdate={updateData} onOpenList={() => go('agenda')} />} todayCard={<TodayCard entries={entries} habits={activeHabits(ritualEntries)} onUpdate={updateData} onTogglePrayer={(name, on, day) => void togglePrayer(entries, name, on, createFromTool, removeQuiet, day)} onOpenHabits={() => go('habits')} onOpenAgenda={() => go('agenda')} />} ritual={(slot) => <HomeRituals slot={slot} entries={ritualEntries} onGo={(t) => go(t)} onLearn={(t) => { if (t === 'wird' || t === 'apres' || t === 'arabe') { setSpiritTab(t); go('spiritualite'); return; } if (t === 'gratitude') { go('gratitude'); return; } if (t === 'carnet' || t === 'carnet-signe') { setCarnetSign(t === 'carnet-signe' ? (n) => n + 1 : 0); go('carnet'); return; } if (t === 'passions') setPassionTab('parcours'); if (t === 'cours' || t === 'dhulhijja') setSpiritTab(t); go(t === 'cours' || t === 'dhulhijja' ? 'spiritualite' : t as Screen); }} onOpenDay={(part) => openDay(undefined, part)} onCreate={createFromTool} onUpdate={updateData} />} entries={entries} profileEntry={profileEntry} onGo={(s) => go(s as Screen)} cardOrder={homeCards} onCardOrder={(o) => void saveHomeCards(o)} extras={homeExtras} onExtras={(x) => void saveHomeExtras(x)} />}
       {screen === 'myday' && <LockGate><MyDay key={dayTarget.n} entries={ritualEntries} initialDate={dayTarget.date} initialPart={dayTarget.part} onCreate={createFromTool} onUpdate={updateData} /></LockGate>}
       {screen === 'habits' && <Habits entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} focusNow={habitsNow} />}
       {screen === 'notes' && <LockGate><Notes entries={ritualEntries} onCreate={createFromTool} onEdit={editFull} onRemove={drop} onOpenDay={openDay} /></LockGate>}
@@ -766,7 +754,7 @@ export default function App() {
       {screen === 'jardin' && <><ScreenHeader title="" onBack={() => go('home')} /><Jardin key={jardinStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={jardinStart.c} onCoran={(s, v) => { setCoranStart((c) => ({ at: [s, v], k: c.k + 1 })); go('coran'); }} /></>}
       {screen === 'coran' && <><ScreenHeader title="" onBack={() => go('home')} /><Coran key={coranStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={coranStart.at} /></>}
       {screen === 'astro' && <><ScreenHeader title="" onBack={() => go('home')} /><Astro entries={ritualEntries} profile={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onGo={(s) => go(s)} onJardin={(c) => { setJardinStart((j) => ({ c, k: j.k + 1 })); go('jardin'); }} /></>}
-      {screen === 'culture' && <><ScreenHeader title="" onBack={() => go('home')} /><div className="screen culture"><header className="tab-head"><h1>Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
+      {screen === 'culture' && <><ScreenHeader title="" onBack={() => go('home')} /><div className="screen culture"><header className="tab-head"><h1><TitleIcon text="Ma culture" />Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
         <Segmented label="Culture" value={cultureTab} onChange={setCultureTab} options={[{ value: 'lectures', label: 'Lectures' }, { value: 'series', label: 'Séries et films' }]} />
         {cultureTab === 'lectures' ? <Reading entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} />
           : <SeriesTracker entries={entries.filter((e) => e.module === 'passions')} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} onAdd={() => addIn('passions', 'series', { status: 'À voir', seasons: '1', episodes: '10' })} />}</div></>}
@@ -837,5 +825,5 @@ export default function App() {
       return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
     })}</nav>}
     {editor && <Editor key={(editor.initial?.id ?? editor.module.id) + (editor.preset?.kind ?? '')} module={editor.module} initial={editor.initial} preset={editor.preset} entries={entries} onSave={save} onCancel={() => setEditor(null)} onDelete={async (e) => { if (await remove(e)) setEditor(null); }} busy={working} />}
-  </div></Suspense></PhotoProvider></HiddenProvider>;
+  </div></Suspense></HiddenProvider>;
 }

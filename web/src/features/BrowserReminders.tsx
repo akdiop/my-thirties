@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Entry } from '../lib/cloud';
 import { useIntegrationPrefs } from '../lib/integrations';
+import { SectionIcon } from '../ui/kit';
 
 const key = 'my-thirties-reminder-settings-v1';
 type Prefs = { enabled: boolean; minutes: number; };
@@ -57,7 +58,7 @@ export function BrowserReminders({ entries }: { entries: Entry[] }) {
       else setMessage('Permission non accordée. Aucun rappel activé.');
     } catch { setMessage('Impossible de demander la permission.'); }
   };
-  return <section className="panel form-stack"><h2>Notifications de l'agenda</h2>
+  return <section className="panel form-stack"><h2 className="with-icon"><SectionIcon text="Notifications de l'agenda" />Notifications de l'agenda</h2>
     {!integration.notifications && <p className="privacy-hint">Active les notifications dans Profil → Centre de confidentialité.</p>}
     <p className="muted">Rappels locaux facultatifs pour les tâches, événements et rendez-vous avec une heure. Aucune information n'est transmise à un service de notifications.</p>
     <label>Délai avant l'événement<select value={prefs.minutes} onChange={(e) => setPrefs((p) => ({ ...p, minutes: Number(e.target.value) }))}>

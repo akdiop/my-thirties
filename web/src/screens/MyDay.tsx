@@ -8,7 +8,7 @@ import { isDoneOn, toggledData } from '../lib/day';
 import { activeHabits, addDays, affirmationOf, DAILY_KIND, habitDone, isoOf, MOODS, toggleData } from '../lib/rituals';
 import { saveLabel, useAutosave } from '../lib/autosave';
 import { eveningQuestion } from '../lib/growth';
-import { Check22, Segmented } from '../ui/kit';
+import { Check22, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { EveningCoach, RELANCES, type Coach } from '../features/EveningCoach';
 import { ACCORD_REPONSES, accordDeLaSemaine } from '../lib/quatreAccords';
 
@@ -28,7 +28,7 @@ export function MyDay({ entries, initialDate, initialPart, onCreate, onUpdate }:
   const entry = entries.find((e) => e.kind === DAILY_KIND && e.entry_date === date);
   return <div className="screen myday">
     <header className="tab-head myday-head">
-      <div><h1>Mon jour</h1><p className="cap">{frDay(date)}</p></div>
+      <div><h1><TitleIcon text="Mon jour" />Mon jour</h1><p className="cap">{frDay(date)}</p></div>
       <div className="day-nav">
         <button className="icon-btn" aria-label="Jour précédent" onClick={() => setDate(addDays(date, -1))}><ChevronLeft size={20} /></button>
         <button className="icon-btn" aria-label="Jour suivant" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight size={20} /></button>
@@ -70,7 +70,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
 
   return <div className="myday-form">
     {part === 'matin' ? <>
-      <section className="ritual-card"><p className="ritual-label">Comment te sens-tu ?</p>
+      <section className="ritual-card"><SectionLabel>Comment te sens-tu ?</SectionLabel>
         <div className="mood5">{MOODS.map((m) => <button key={m.value} className={mood === m.value ? 'on' : ''} aria-pressed={mood === m.value} onClick={() => t(setMood)(mood === m.value ? '' : m.value)}>
           <Glyph name={m.icon} tint={m.tint} size={22} badge={46} /><small>{m.value}</small></button>)}</div></section>
 
@@ -78,7 +78,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
         {!intention && plannedYesterday && <button className="link-btn" onClick={() => t(setIntention)(plannedYesterday)}>Reprendre celle d’hier soir : « {plannedYesterday} »</button>}
         <textarea rows={2} value={intention} placeholder="Quelle énergie veux-tu donner à ta journée ?" onChange={(e) => t(setIntention)(e.target.value)} /><Dictate onText={(x) => t(setIntention)(appendText(intention, x))} /></section>
 
-      <section><p className="ritual-label">Mes 3 priorités</p>
+      <section><SectionLabel>Mes 3 priorités</SectionLabel>
         {prios.map((p, i) => <input key={i} className="soft-input" value={p} placeholder={'Priorité ' + (i + 1)} onChange={(e) => t(setPrios)(prios.map((x, j) => j === i ? e.target.value : x))} />)}</section>
 
       <TodoToday date={date} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />
@@ -92,24 +92,24 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
       <div className="affirm-inline"><Glyph name="sparkles" tint="or" /> <em>{affirmationOf(date)}</em></div>
     </> : <>
       <EveningRoutine date={date} entries={entries} checks={routine} onCheck={t(setRoutine)} onCreate={onCreate} onUpdate={onUpdate} />
-      <section><p className="ritual-label">Ma victoire du jour (même petite)</p>
+      <section><SectionLabel>Ma victoire du jour (même petite)</SectionLabel>
         <textarea className="soft-input" rows={3} value={win} placeholder="Même un petit pas compte…" onChange={(e) => t(setWin)(e.target.value)} /><Dictate onText={(x) => t(setWin)(appendText(win, x))} /></section>
-      <section><p className="ritual-label">Ce que je ferais autrement</p>
+      <section><SectionLabel>Ce que je ferais autrement</SectionLabel>
         <textarea className="soft-input" rows={3} value={different} placeholder="Sans jugement, juste une leçon…" onChange={(e) => t(setDifferent)(e.target.value)} /></section>
-      <section className="ritual-card question-card"><p className="ritual-label">La question du soir</p>
+      <section className="ritual-card question-card"><SectionLabel>La question du soir</SectionLabel>
         <p className="evening-q">{question}</p>
         <textarea className="soft-input" rows={3} value={answer} placeholder="Réponds librement…" onChange={(e) => t(setAnswer)(e.target.value)} /><Dictate onText={(x) => t(setAnswer)(appendText(answer, x))} />
         {answer.trim() && <div className="relances"><small className="muted">Pour aller plus loin</small>
           <div className="chip-row">{RELANCES.map((r) => <button key={r} className="chip" disabled={answer.includes(r)} onClick={() => t(setAnswer)(answer.trimEnd() + '\n' + r + ' ')}>{r}</button>)}</div></div>}</section>
-      <section className="ritual-card"><p className="ritual-label">Mon accord de la semaine</p>
+      <section className="ritual-card"><SectionLabel>Mon accord de la semaine</SectionLabel>
         <p className="evening-q">As-tu honoré ton accord aujourd’hui : {accordSemaine.titre.charAt(0).toLowerCase() + accordSemaine.titre.slice(1)} ?</p>
         <div className="chip-row">{ACCORD_REPONSES.map((r) => <button key={r} className={'chip' + (accord === r ? ' on' : '')} aria-pressed={accord === r} onClick={() => t(setAccord)(accord === r ? '' : r)}>{r}</button>)}</div>
         {accord && <input className="soft-input" value={accordNote} maxLength={300} placeholder="Un mot sur ce qui s’est passé (facultatif)" onChange={(e) => t(setAccordNote)(e.target.value)} />}</section>
-      <section><p className="ritual-label">Ce que je dépose ce soir</p>
+      <section><SectionLabel>Ce que je dépose ce soir</SectionLabel>
         <textarea className="soft-input" rows={3} value={letgo} placeholder="Je le pose ici pour ne plus y penser…" onChange={(e) => t(setLetgo)(e.target.value)} /><Dictate onText={(x) => t(setLetgo)(appendText(letgo, x))} /></section>
       <HabitsOfDay date={date} entries={entries} onUpdate={onUpdate} />
       <EveningCoach date={date} debrief={{ mood, win, different, question, answer, letgo }} coach={coach} onCoach={t(setCoach)} onIntention={t(setTomorrow)} onCreate={onCreate} />
-      <section><p className="ritual-label">Mon intention pour demain</p>
+      <section><SectionLabel>Mon intention pour demain</SectionLabel>
         <textarea className="soft-input" rows={2} value={tomorrow} placeholder="Demain, je veux avant tout…" onChange={(e) => t(setTomorrow)(e.target.value)} /></section>
       <TomorrowTodos date={date} entries={entries} onCreate={onCreate} />
     </>}
@@ -128,7 +128,7 @@ function TodoToday({ date, entries, onCreate, onUpdate }: { date: string; entrie
     try { await onCreate({ module: 'quotidien', kind: 'task', title: text.trim().slice(0, 170), entry_date: date, data: { date, priority: 'Normale' } }); setText(''); }
     finally { setBusy(false); }
   };
-  return <section><p className="ritual-label">Ma to-do du jour</p>
+  return <section><SectionLabel>Ma to-do du jour</SectionLabel>
     <div className="todo-list">{tasks.map((e) => { const done = isDoneOn(e, date); return <div key={e.id} className="todo-row">
       <Check22 checked={done} label={e.title} onChange={(v) => void onUpdate(e, toggledData(e, date, v))} /><span className={done ? 'done' : ''}>{e.title}</span></div>; })}</div>
     <form className="todo-add" onSubmit={(e) => { e.preventDefault(); void add(); }}>

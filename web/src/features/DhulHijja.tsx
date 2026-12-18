@@ -3,7 +3,7 @@ import { BookOpen, Quote } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { actsDone, DH_ACTS, DH_DAYS, DH_EXTRAS, DH_KNOWLEDGE, DHUL_HIJJA_KIND, dhulHijjaStatus, type DhData } from '../lib/dhulHijja';
 import { isoOf } from '../lib/rituals';
-import { Bar, Check22 } from '../ui/kit';
+import { Bar, Check22, SectionLabel } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -42,15 +42,15 @@ export function DhulHijja({ entries, onCreate, onUpdate }: { entries: Entry[]; o
     <section className="soft-card">
       <p className="eyebrow-s">Jour {day} · {d.theme}</p>
       <p className="dhul-intro">{d.intro}</p>
-      <p className="ritual-label">Actes du jour · {actsDone(data, day)}/{DH_ACTS.length}</p>
+      <SectionLabel>Actes du jour · {actsDone(data, day)}/{DH_ACTS.length}</SectionLabel>
       <Bar value={actsDone(data, day) / DH_ACTS.length} />
       <div className="dhul-acts">{DH_ACTS.map((a) => <label key={a} className="dhul-act"><Check22 checked={Boolean(mine.acts?.[a])} label={a} onChange={(v) => toggle(a, v)} />{a}</label>)}</div>
-      <p className="ritual-label">Si possible</p>
+      <SectionLabel>Si possible</SectionLabel>
       <div className="chip-row">{DH_EXTRAS.map((a) => <button key={a} className={'chip' + (mine.acts?.[a] ? ' on' : '')} aria-pressed={Boolean(mine.acts?.[a])} onClick={() => toggle(a, !mine.acts?.[a])}>{a}</button>)}</div>
     </section>
 
     <section className="soft-card">
-      <p className="ritual-label">Réflexion</p>
+      <SectionLabel>Réflexion</SectionLabel>
       <label className="dhul-q" htmlFor="dhul-answer">{d.question}</label>
       <textarea id="dhul-answer" rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} onBlur={() => { if (answer !== (mine.answer ?? '')) void write({ answer }); }} placeholder="Écris ici, c’est enregistré quand tu quittes le champ." />
     </section>

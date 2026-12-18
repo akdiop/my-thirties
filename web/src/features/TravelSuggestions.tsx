@@ -4,6 +4,7 @@ import { DESTINATION_IDEAS } from '../lib/destinationIdeas';
 import { adviceUrl, DESTINATION_GUIDES } from '../lib/destinationGuides';
 import { ColorTile, countryCode, STYLE_ICON } from '../ui/ColorTile';
 import { HiddenNote, useHidden } from '../lib/hidden';
+import { SectionIcon } from '../ui/kit';
 
 export function TravelSuggestions({ entries, onCreate }: { entries: Entry[]; onCreate: (input: EntryInput) => Promise<void> }) {
   const [style, setStyle] = useState('Toutes');
@@ -27,7 +28,7 @@ export function TravelSuggestions({ entries, onCreate }: { entries: Entry[]; onC
     finally { setBusy(''); }
   };
   return <section className="tool-card">
-    <h3>Inspirations de voyage</h3>
+    <h3 className="with-icon"><SectionIcon text="Inspirations de voyage" />Inspirations de voyage</h3>
     <p className="muted">30 destinations avec leur fiche complète : quand partir, comment y aller, où dormir, programme jour par jour, quoi goûter.</p>
     <div className="recipe-filters">
       <label>Envie du moment<select value={style} onChange={(e) => setStyle(e.target.value)}>

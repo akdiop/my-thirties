@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const text = (e: Entry, field: string) => typeof e.data[field] === 'string' ? e.data[field] as string : '';
 const money = (n: number, currency: string) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: currency === 'XOF' ? 0 : 2 }).format(n) + ' ' + currency;
@@ -13,7 +14,7 @@ export function TravelPlanner({ entries, onUpdate }: {
   const [chosen, setChosen] = useState('');
   const [newStep, setNewStep] = useState('');
   const [error, setError] = useState('');
-  if (!trips.length) return <section className="tool-card"><h3>Mon prochain voyage</h3>
+  if (!trips.length) return <section className="tool-card"><h3 className="with-icon"><SectionIcon text="Mon prochain voyage" />Mon prochain voyage</h3>
     <p className="muted">Ajoute un voyage pour organiser les préparatifs, le budget et l'itinéraire.</p></section>;
   const trip = trips.find((e) => e.id === chosen) ?? trips[0]!;
   const currency = text(trip, 'currency') || 'XOF';
@@ -30,7 +31,7 @@ export function TravelPlanner({ entries, onUpdate }: {
     setNewStep('');
   };
   return <section className="tool-card">
-    <h3>Mon prochain voyage</h3>
+    <h3 className="with-icon"><SectionIcon text="Mon prochain voyage" />Mon prochain voyage</h3>
     <label>Voyage<select value={trip.id} onChange={(e) => { setChosen(e.target.value); setNewStep(''); }}>
       {trips.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
     <div className="travel-summary">

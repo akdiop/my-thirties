@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, Plus, Sparkles, Trophy } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
-import { Bar, Check22 } from '../ui/kit';
+import { Bar, Check22, SectionLabel, TitleIcon } from '../ui/kit';
 import {
   checklistShare, DAYS, DEFAULT_FOCUS, DEFAULT_MONTH_GOALS, DEFAULT_WEEK, DONT_FORGET, endOf, GOLDEN_RULE, LIFESTYLE, milestones, MONTH_HABITS,
   monthsOf, PILLARS, PLAN, progressOf, SESSIONS, SLOTS, TRANSFO_KIND, WHY, type Link, type Section, type TransfoData,
@@ -27,7 +27,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
   const toggle = (id: string) => void save({ checks: { ...(d.checks ?? {}), [id]: !d.checks?.[id] } });
 
   if (!entry || !d.start) return <div className="screen transfo">
-    <header className="tab-head"><h1>Ma meilleure version</h1><p>Changer ma vie en 3 mois</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Ma meilleure version" />Ma meilleure version</h1><p>Changer ma vie en 3 mois</p></header>
     <section className="soft-card transfo-intro">
       <p>Un programme de 90 jours pour avancer sur 7 piliers : environnement, état d’esprit, image personnelle, développement personnel, santé, finances et vision.</p>
       <ul className="how-list"><li>Des listes à cocher, pilier par pilier</li><li>Un objectif chiffré avec ses paliers et mon pourquoi</li>
@@ -45,10 +45,10 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
   const all = checklistShare(d, [...PILLARS, ...PLAN]);
 
   return <div className="screen transfo">
-    <header className="tab-head"><h1>Ma meilleure version</h1>
+    <header className="tab-head"><h1><TitleIcon text="Ma meilleure version" />Ma meilleure version</h1>
       <p>{!p.started ? 'Départ le ' + fmtDate(d.start) : p.done ? 'Programme terminé, bravo !' : 'Jour ' + p.day + ' sur ' + p.total + ' · mois ' + p.month + ' · semaine ' + p.week}</p></header>
     <section className="transfo-hero">
-      <div className="transfo-ring" style={{ background: `conic-gradient(#7E7254 ${Math.round(all.share * 360)}deg, #E2E0DB 0)` }}><div><strong>{Math.round(all.share * 100)} %</strong><span>accompli</span></div></div>
+      <div className="transfo-ring" style={{ background: `conic-gradient(#5E7553 ${Math.round(all.share * 360)}deg, #E2E0DB 0)` }}><div><strong>{Math.round(all.share * 100)} %</strong><span>accompli</span></div></div>
       <div className="transfo-hero-text">
         <strong>{all.done} sur {all.total} engagements</strong>
         <span>Du {fmtDate(d.start)} au {fmtDate(end)}</span>
@@ -65,7 +65,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
 
     {tab === 'semaine' && <section className="stack-8">
       <div className="soft-card">
-        <p className="ritual-label">Planning hebdomadaire</p>
+        <SectionLabel>Planning hebdomadaire</SectionLabel>
         <p className="muted small">Touche une case pour la modifier.</p>
         <div className="week-plan">{DAYS.map((day, i) => <div key={day} className="plan-day"><strong>{day}</strong>
           {SLOTS.map((slot, j) => { const v = d.week?.[i]?.[j] ?? DEFAULT_WEEK[i]![j]!;
@@ -75,11 +75,11 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
             }}><small>{slot}</small>{v || '—'}</button>; })}</div>)}</div>
       </div>
       <div className="soft-card form-stack">
-        <p className="ritual-label">Focus de la semaine</p>
+        <SectionLabel>Focus de la semaine</SectionLabel>
         <textarea className="soft-input" rows={2} defaultValue={d.focus ?? DEFAULT_FOCUS} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (d.focus ?? DEFAULT_FOCUS)) void save({ focus: v.slice(0, 200) }); }} />
       </div>
       <div className="soft-card">
-        <p className="ritual-label">Mes séances sport de la semaine</p>
+        <SectionLabel>Mes séances sport de la semaine</SectionLabel>
         {SESSIONS.map((s, k) => { const id = 'sess-w' + p.week + '-' + k;
           return <label key={s} className="transfo-row"><Check22 checked={Boolean(d.checks?.[id])} onChange={() => toggle(id)} label={s} /><span>{s}</span></label>; })}
       </div>
@@ -88,7 +88,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
     {tab === 'mois' && <section className="stack-8">{monthsOf(d.start).map((name, m) => {
       const goals = d.months?.[m] ?? DEFAULT_MONTH_GOALS;
       return <div key={m} className={'soft-card' + (p.month === m + 1 && p.started && !p.done ? ' transfo-current' : '')}>
-        <p className="ritual-label">Mois {m + 1} · {name}</p>
+        <SectionLabel>Mois {m + 1} · {name}</SectionLabel>
         <p className="label-strong">Objectifs du mois</p>
         <ul className="how-list">{goals.map((g, k) => <li key={k}>{g}</li>)}</ul>
         <button className="link-btn small" onClick={() => { const t = window.prompt('Nouvel objectif pour ' + name)?.trim(); if (!t) return;
@@ -98,19 +98,19 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
           <span className="month-dots">{[0, 1, 2, 3, 4].map((w) => { const id = `m${m}-h${k}-w${w}`;
             return <button key={w} className={'dot-check' + (d.checks?.[id] ? ' on' : '')} aria-pressed={Boolean(d.checks?.[id])} aria-label={h + ', semaine ' + (w + 1)} onClick={() => toggle(id)} />; })}</span></div>)}</div>
       </div>; })}
-      <div className="soft-card"><p className="ritual-label">À ne pas oublier</p><ul className="how-list">{DONT_FORGET.map((t) => <li key={t}>{t}</li>)}</ul></div>
+      <div className="soft-card"><SectionLabel>À ne pas oublier</SectionLabel><ul className="how-list">{DONT_FORGET.map((t) => <li key={t}>{t}</li>)}</ul></div>
     </section>}
 
     {tab === 'vie' && <section className="stack-8">
       <div className="chip-row">{LIFESTYLE.map((s) => <button key={s.id} className={'chip' + ((d.mode ?? 'semaine') === s.id ? ' on' : '')} onClick={() => void save({ mode: s.id as TransfoData['mode'] })}>{s.title}</button>)}</div>
       {LIFESTYLE.filter((s) => s.id === (d.mode ?? 'semaine')).map((s) => <div key={s.id} className="soft-card">
-        <p className="ritual-label">{s.title} · aujourd’hui</p>
+        <SectionLabel>{s.title} · aujourd’hui</SectionLabel>
         {s.items.map((i) => { const id = i.id + '-' + today;
           return <div key={i.id} className="transfo-row"><Check22 checked={Boolean(d.checks?.[id])} onChange={() => toggle(id)} label={i.text} /><span>{i.text}</span>
             {i.link && <button className="link-btn small" onClick={() => onGo(i.link!)}>{LINK_LABEL[i.link]} <ChevronRight size={13} /></button>}</div>; })}
         <p className="muted small">Ces cases repartent à zéro chaque jour.</p>
       </div>)}
-      <div className="soft-card transfo-rule"><p className="ritual-label">Règle d’or</p><p>{GOLDEN_RULE}</p></div>
+      <div className="soft-card transfo-rule"><SectionLabel>Règle d’or</SectionLabel><p>{GOLDEN_RULE}</p></div>
       <p className="transfo-quote">Je suis fière du chemin parcouru et impatiente de vivre la suite.</p>
     </section>}
   </div>;
@@ -120,7 +120,7 @@ function Checklist({ s, d, onToggle, onGo, onAdd }: { s: Section; d: TransfoData
   const custom = d.custom?.[s.id] ?? [];
   const done = [...s.items.map((i) => i.id), ...custom.map((_, k) => s.id + '-c' + k)].filter((id) => d.checks?.[id]).length;
   return <div className="soft-card">
-    <div className="transfo-head"><p className="ritual-label">{s.title}</p><small className="muted">{done}/{s.items.length + custom.length}</small></div>
+    <div className="transfo-head"><SectionLabel>{s.title}</SectionLabel><small className="muted">{done}/{s.items.length + custom.length}</small></div>
     {s.items.map((i) => <div key={i.id} className="transfo-row"><Check22 checked={Boolean(d.checks?.[i.id])} onChange={() => onToggle(i.id)} label={i.text} />
       <span>{i.text}</span>{i.link && <button className="link-btn small" onClick={() => onGo(i.link!)}>{LINK_LABEL[i.link]} <ChevronRight size={13} /></button>}</div>)}
     {custom.map((t, k) => <div key={k} className="transfo-row"><Check22 checked={Boolean(d.checks?.[s.id + '-c' + k])} onChange={() => onToggle(s.id + '-c' + k)} label={t} /><span>{t}</span></div>)}
@@ -140,7 +140,7 @@ function Objective({ d, save, toggle, onGo, today }: { d: TransfoData; save: (p:
   const last = weighs.at(-1);
   return <section className="stack-8">
     <div className="soft-card form-stack">
-      <p className="ritual-label">Mon objectif</p>
+      <SectionLabel>Mon objectif</SectionLabel>
       <label>Objectif<input value={label} onChange={(e) => setLabel(e.target.value)} onBlur={saveGoal} /></label>
       <div className="two-inputs">
         <label>Point de départ<input inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} onBlur={saveGoal} /></label>
@@ -157,7 +157,7 @@ function Objective({ d, save, toggle, onGo, today }: { d: TransfoData; save: (p:
     </div>}
 
     <div className="soft-card form-stack">
-      <p className="ritual-label">Mes mesures</p>
+      <SectionLabel>Mes mesures</SectionLabel>
       <div className="two-inputs"><input inputMode="decimal" placeholder={'Mesure (' + (g.unit || 'kg') + ')'} value={w} onChange={(e) => setW(e.target.value)} />
         <button className="button soft" disabled={num(w) === undefined} onClick={() => { const v = num(w)!; void save({ weighs: [...weighs.filter((x) => x.date !== today), { date: today, value: v }] }); setW(''); }}>Noter</button></div>
       {weighs.length > 1 && <Sparkline values={weighs.map((x) => x.value)} />}
@@ -165,7 +165,7 @@ function Objective({ d, save, toggle, onGo, today }: { d: TransfoData; save: (p:
     </div>
 
     <div className="soft-card">
-      <p className="ritual-label">Pourquoi je le fais</p>
+      <SectionLabel>Pourquoi je le fais</SectionLabel>
       <div className="chip-row">{WHY.map((x) => <button key={x} className={'chip' + (why.includes(x) ? ' on' : '')} onClick={() => void save({ why: why.includes(x) ? why.filter((y) => y !== x) : [...why, x] })}>{x}</button>)}</div>
       <textarea className="soft-input" rows={2} placeholder="Mon pourquoi à moi…" defaultValue={d.whyOther ?? ''} onBlur={(e) => { if (e.target.value !== (d.whyOther ?? '')) void save({ whyOther: e.target.value.slice(0, 300) }); }} />
       <p className="transfo-quote small">Pour la moi du futur.</p>
@@ -179,5 +179,5 @@ function Objective({ d, save, toggle, onGo, today }: { d: TransfoData; save: (p:
 function Sparkline({ values }: { values: number[] }) {
   const min = Math.min(...values), max = Math.max(...values), W = 300, H = 60;
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * W},${max === min ? H / 2 : H - ((v - min) / (max - min)) * (H - 8) - 4}`).join(' ');
-  return <svg className="transfo-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution de mes mesures"><polyline points={pts} fill="none" stroke="#7E7254" strokeWidth="2" strokeLinejoin="round" /></svg>;
+  return <svg className="transfo-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution de mes mesures"><polyline points={pts} fill="none" stroke="#5E7553" strokeWidth="2" strokeLinejoin="round" /></svg>;
 }

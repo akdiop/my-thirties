@@ -5,7 +5,7 @@ import { BASICS, BREATHS, GUIDED, MEDITATION_KIND } from '../lib/meditation';
 import { isoOf } from '../lib/rituals';
 import { unlockSound } from '../lib/sound';
 import { BreathPlayer, GuidedPlayer, TimerPlayer } from '../features/MeditationPlayers';
-import { Segmented } from '../ui/kit';
+import { Segmented, TitleIcon } from '../ui/kit';
 import { Frequences } from '../features/Frequences';
 
 type Tab = 'bases' | 'respirer' | 'guidees' | 'frequences' | 'minuteur';
@@ -41,7 +41,7 @@ export function Meditate({ entries, onCreate }: { entries: Entry[]; onCreate: (i
   }
 
   return <div className="screen meditate">
-    <header className="tab-head"><h1>Méditer</h1><p>{weekMinutes ? weekMinutes + ' min cette semaine' : 'Quelques minutes suffisent'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Méditer" />Méditer</h1><p>{weekMinutes ? weekMinutes + ' min cette semaine' : 'Quelques minutes suffisent'}</p></header>
     <Segmented label="Méditer" value={tab} onChange={setTab} options={[{ value: 'bases', label: 'Les bases' }, { value: 'respirer', label: 'Respirer' }, { value: 'guidees', label: 'Guidées' }, { value: 'frequences', label: 'Fréquences' }, { value: 'minuteur', label: 'Minuteur' }]} />
     {tab === 'frequences' && <Frequences entries={entries} onCreate={onCreate} />}
     {tab === 'bases' && <div className="stack-8">
@@ -56,7 +56,7 @@ export function Meditate({ entries, onCreate }: { entries: Entry[]; onCreate: (i
     {tab === 'respirer' && <div className="stack-8">{BREATHS.map((b) => {
       const mins = Math.max(1, Math.round(b.cycles * b.phases.reduce((a, p) => a + p.secs, 0) / 60));
       return <button key={b.id} className="med-row" onClick={() => start({ kind: 'breath', id: b.id, minutes: mins, name: b.name })}>
-        <span className="pill">{b.goal}</span><span className="workout-title"><strong>{b.name}</strong><small>{mins} min · {b.why}</small></span><Play size={16} /></button>; })}</div>}
+        <span className="pill">{b.goal}</span><span className="workout-title"><strong>{b.name}</strong><small>{mins} min · {b.why}{b.advice ? ' ' + b.advice + '.' : ''}</small></span><Play size={16} /></button>; })}</div>}
     {tab === 'guidees' && <div className="stack-8">{GUIDED.map((g) => <button key={g.id} className="med-row" onClick={() => start({ kind: 'guided', id: g.id, minutes: g.minutes, name: g.name })}>
       <span className="pill">{g.goal}</span><span className="workout-title"><strong>{g.name}</strong><small>{g.minutes} min</small></span><Play size={16} /></button>)}</div>}
     {tab === 'minuteur' && <section className="ritual-card form-stack">

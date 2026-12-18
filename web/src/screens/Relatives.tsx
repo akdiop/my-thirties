@@ -4,6 +4,7 @@ import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
 import { VISION_KIND as VISION_KIND_ALIAS } from '../lib/growth';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
@@ -54,8 +55,7 @@ export function Relatives({ entries, onCreate, onUpdate, onEdit, onRemove }: { e
   };
 
   return <div className="screen relatives">
-    <header className="tab-head"><h1>Mes proches</h1><p>{list.length ? (list[0]!.days === 0 ? 'C’est l’anniversaire de ' + list[0]!.e.title + ' aujourd’hui !' : 'Prochain : ' + list[0]!.e.title + ' dans ' + list[0]!.days + ' jour' + (list[0]!.days > 1 ? 's' : '')) : 'Anniversaires et idées de cadeaux'}</p></header>
-    <img className="screen-cover" src="/modules/proches.webp" alt="Deux tasses de café et des fleurs" loading="lazy" />
+    <header className="tab-head"><h1><TitleIcon text="Mes proches" />Mes proches</h1><p>{list.length ? (list[0]!.days === 0 ? 'C’est l’anniversaire de ' + list[0]!.e.title + ' aujourd’hui !' : 'Prochain : ' + list[0]!.e.title + ' dans ' + list[0]!.days + ' jour' + (list[0]!.days > 1 ? 's' : '')) : 'Anniversaires et idées de cadeaux'}</p></header>
     {groups.map((g) => <section key={g.key} className="relatives-month">
       <p className="relatives-month-title">{g.label}<small>{g.items.length}</small></p>
       <div className="relatives-list">{g.items.map(({ e, days, age, date }) => {
@@ -74,11 +74,11 @@ export function Relatives({ entries, onCreate, onUpdate, onEdit, onRemove }: { e
         </article>; })}</div>
     </section>)}
 
-    {fromVision.length > 0 && <section className="ritual-card"><p className="ritual-label">Déjà notés dans mon chemin de vie</p>
+    {fromVision.length > 0 && <section className="ritual-card"><SectionLabel>Déjà notés dans mon chemin de vie</SectionLabel>
       <div className="chip-row">{fromVision.map((p) => <button key={p.name} className="chip" onClick={() => void create(p.name, p.date.slice(5), Number(p.date.slice(0, 4)), 'Famille')}><Plus size={12} /> {p.name}</button>)}</div></section>}
 
     {adding ? <section className="ritual-card form-stack">
-      <p className="ritual-label">Ajouter une personne</p>
+      <SectionLabel>Ajouter une personne</SectionLabel>
       <label>Prénom<input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="Maman, Fatou, Moussa…" /></label>
       <div className="two-inputs">
         <label>Jour<select value={dd} onChange={(e) => setDd(e.target.value)}>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>

@@ -11,7 +11,7 @@ import { isDoneOn } from '../lib/day';
 import { amountOf, currencyOf, fmt } from '../lib/money';
 import { activeHabits, addDays, DAILY_KIND, habitDone, habitRule, isoOf, MOODS, NOTE_KIND, weekStartOf, weekTarget } from '../lib/rituals';
 import { getIntegrationPrefs } from '../lib/integrations';
-import { Bar, Segmented } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { yearStats, yearWindow } from '../lib/yearStats';
 import { fmtH, sleepHours } from './Sleep';
 
@@ -32,7 +32,7 @@ export function moodOn(entries: Entry[], day: string) {
 export function Review({ entries, birthDate = '' }: { entries: Entry[]; birthDate?: string }) {
   const [tab, setTab] = useState<'semaine' | 'humeurs' | 'annee'>('semaine');
   return <div className="screen review">
-    <header className="tab-head"><h1>Mon bilan</h1><p>{tab === 'annee' ? 'Ma trentaine en chiffres' : 'Ta semaine, en un coup d’œil'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon bilan" />Mon bilan</h1><p>{tab === 'annee' ? 'Ma trentaine en chiffres' : 'Ta semaine, en un coup d’œil'}</p></header>
     <Segmented label="Bilan" value={tab} onChange={setTab} options={[{ value: 'semaine', label: 'Semaine' }, { value: 'humeurs', label: 'Humeurs' }, { value: 'annee', label: 'Mon année' }]} />
     {tab === 'semaine' ? <Week entries={entries} /> : tab === 'humeurs' ? <MoodCalendar entries={entries} /> : <YearInNumbers entries={entries} birthDate={birthDate} />}
   </div>;
@@ -122,7 +122,7 @@ function Week({ entries }: { entries: Entry[] }) {
       <strong>Semaine du {short(days[0]!)} au {short(days[6]!)}</strong>
       <button className="icon-btn" aria-label="Semaine suivante" disabled={days[6]! >= today} onClick={() => { setStart(addDays(start, 7)); setAi(''); }}><ChevronRight size={20} /></button>
     </div>
-    <section className="ritual-card"><p className="ritual-label">Mes humeurs</p>
+    <section className="ritual-card"><SectionLabel>Mes humeurs</SectionLabel>
       <div className="mood-week">{days.map((d, i) => <div key={d}><span className="mood-pill" style={{ background: MOOD_COLOR[s.moods[i]!] ?? '#EFEDE9' }}><MoodIcon mood={s.moods[i]} size={18} /></span><small>{LETTERS[i]}</small></div>)}</div>
       <MoodCurve moods={s.moods} /></section>
     <div className="stat-row">
@@ -131,7 +131,7 @@ function Week({ entries }: { entries: Entry[] }) {
       <div><strong>{s.notes}</strong><small>notes écrites</small></div>
       {s.nights > 0 && <div><strong>{fmtH(s.sleepAvg)}</strong><small>de sommeil en moyenne</small></div>}
     </div>
-    {s.habits.length > 0 && <section className="ritual-card"><p className="ritual-label">Mes habitudes</p>
+    {s.habits.length > 0 && <section className="ritual-card"><SectionLabel>Mes habitudes</SectionLabel>
       {s.habits.map(({ e, count, target }) => <div key={e.id} className="habit-stat"><span className="inline-glyph"><Glyph name={String(e.data.icon || 'sprout')} tint={(e.data.tint as Tint) || 'sauge'} size={16} /> {e.title}</span><small>{count}/{target}</small><Bar value={Math.min(1, count / target)} /></div>)}</section>}
     <SpiritStats entries={entries} days={7} end={days[6]! > today ? today : days[6]!} compact />
     <section className="ritual-card"><p className="ritual-label"><Glyph name="trophy" tint="or" /> Mes victoires</p>
@@ -166,7 +166,7 @@ function MoodCalendar({ entries }: { entries: Entry[] }) {
     </div>
     <div className="cal-grid">{LETTERS.map((l, i) => <span key={'h' + i} className="cal-h">{l}</span>)}
       {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
-      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#F4F2EF' }} title={moods[i] || ''}>
+      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#FAF8F4' }} title={moods[i] || ''}>
         <small>{i + 1}</small><MoodIcon mood={moods[i]} size={16} /></span>)}</div>
     <div className="cal-legend">{totals.map((t) => <span key={t.value}><i style={{ background: MOOD_COLOR[t.value] }} />{t.value} · {t.n}</span>)}</div>
     <MonthGratitude entries={entries} days={days} />
@@ -183,10 +183,10 @@ function MonthGratitude({ entries, days }: { entries: Entry[]; days: string[] })
   const gestes = new Map<string, number>(); for (const w of weathers) for (const g of w.gestes) gestes.set(g, (gestes.get(g) ?? 0) + 1);
   if (!weathers.length && !inMonth.length) return null;
   return <section className="ritual-card month-grat">
-    {weathers.some((w) => w.meteo) && <><p className="ritual-label">Mes météos intérieures</p>
+    {weathers.some((w) => w.meteo) && <><SectionLabel>Mes météos intérieures</SectionLabel>
       <p className="muted">{weathers.filter((w) => w.meteo).map((w) => new Date(w.d + 'T12:00:00').getDate() + ' ' + w.meteo).join(' · ')}</p></>}
     {gestes.size > 0 && <p className="muted small">Petits gestes : {[...gestes.entries()].map(([g, n]) => g.toLowerCase() + ' ' + n + ' fois').join(', ')}</p>}
-    {inMonth.length > 0 && <><p className="ritual-label">{inMonth.length} gratitude{inMonth.length > 1 ? 's' : ''} ce mois-ci</p>
+    {inMonth.length > 0 && <><SectionLabel>{inMonth.length} gratitude{inMonth.length > 1 ? 's' : ''} ce mois-ci</SectionLabel>
       {words.length > 0 && <p className="muted">Ce qui revient : {words.map((w) => w.word).join(', ')}</p>}</>}
     {fav && <p className="grat-quote">« {fav.text} »</p>}
   </section>;

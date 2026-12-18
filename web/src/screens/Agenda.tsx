@@ -5,11 +5,11 @@ import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { iso, parseDay, plusDays, timeline, todayIso, weekday, isDoneOn, toggledData } from '../lib/day';
 import { CalendarBoard } from '../features/CalendarBoard';
-import { Check22, Segmented } from '../ui/kit';
+import { Check22, Segmented, TitleIcon } from '../ui/kit';
 
 const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const TONE_BG = { caramel: '#EEECE7', chocolat: '#E9E6E0', sauge: '#E3E9DE', or: '#EEECE7' } as const;
-const TONE_BAR = { caramel: '#B5A27A', chocolat: '#7E7254', sauge: '#5F7A59', or: '#C7C0B0' } as const;
+const TONE_BG = { caramel: '#EEECE7', chocolat: '#E9E6E0', sauge: '#E4EDDD', or: '#EEECE7' } as const;
+const TONE_BAR = { caramel: '#C9A867', chocolat: '#5E7553', sauge: '#5F7A59', or: '#C7C0B0' } as const;
 
 export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, embedded }: {
   onImported?: () => void; onRemove?: (e: Entry) => unknown; embedded?: boolean; onCreate?: (i: EntryInput) => Promise<void>; entries: Entry[]; onAdd: () => void; onOpen: (e: Entry) => void; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>;
@@ -26,7 +26,7 @@ export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, e
 
   return <div className={embedded ? 'embedded' : 'screen'}>
     {!embedded && <header className="tab-head row">
-      <h1>Agenda</h1>
+      <h1><TitleIcon text="Agenda" />Agenda</h1>
       <div className="head-actions">
         <button className="icon-btn" aria-label="Rechercher" onClick={() => setQuery(query === null ? '' : null)}><Search size={22} /></button>
         <button className="icon-btn" aria-label="Ajouter" onClick={onAdd}><Plus size={24} /></button>
@@ -44,7 +44,7 @@ export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, e
           const key = iso(d);
           const has = timeline(entries, d, { prayers: false }).length > 0;
           return <button key={key} className={'week-day' + (key === selected ? ' on' : '') + (key === todayIso() ? ' today' : '')} onClick={() => setSelected(key)}>
-            <span>{DAYS[i]}</span><strong>{d.getDate()}</strong><i style={{ background: has ? '#B5A27A' : 'transparent' }} />
+            <span>{DAYS[i]}</span><strong>{d.getDate()}</strong><i style={{ background: has ? '#C9A867' : 'transparent' }} />
           </button>;
         })}</div>}
         {mode === 'day' && <p className="day-title">{sel.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}

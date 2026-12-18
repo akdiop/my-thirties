@@ -5,6 +5,7 @@ import { todayIso } from '../lib/day';
 import { amountOf, categoryBudgets, currencyOf, fmt, mainCurrency } from '../lib/money';
 import { estimate, EXPENSE_OF, monthOf, nextMonth, RESTOCK_CATEGORIES, RESTOCK_KIND, restockData, restockLists, type RestockCategory } from '../lib/restock';
 import { SwipeRow } from '../ui/SwipeRow';
+import { TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void> };
@@ -38,7 +39,7 @@ export function Restock({ entries, onCreate, onUpdate, onRemove }: Props) {
     </div></SwipeRow>;
 
   return <div className="screen restock">
-    <header className="tab-head"><h1>À racheter</h1><p>Mes achats indispensables, sans rien oublier.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="À racheter" />À racheter</h1><p>Mes achats indispensables, sans rien oublier.</p></header>
     <section className="ritual-card form-stack">
       <input className="soft-input" value={title} placeholder="Je n’ai presque plus de…" onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
       <div className="chip-row">{RESTOCK_CATEGORIES.map((c) => <button key={c} className={'chip' + (category === c ? ' on' : '')} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div>

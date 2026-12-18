@@ -7,7 +7,7 @@ import { mondayOf, weekDays } from '../lib/planner';
 import { DAILY_KIND } from '../lib/rituals';
 import { dailyOf, SELFCARE_GUIDE, WELLNESS_GROUPS, WELLNESS_ITEMS, wellnessDone, wellnessWeek, type WellnessId } from '../lib/wellness';
 import { Glyph } from '../ui/Glyph';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void> };
 
@@ -15,7 +15,7 @@ type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onU
 export function SelfCare({ entries, onCreate, onUpdate }: Props) {
   const [tab, setTab] = useState<'jour' | 'guide'>('jour');
   return <div className="screen selfcare">
-    <header className="tab-head"><h1>Prendre soin de moi</h1><p>Nourrir mon corps, protéger ma paix.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Prendre soin de moi" />Prendre soin de moi</h1><p>Nourrir mon corps, protéger ma paix.</p></header>
     <Segmented label="Prendre soin de moi" value={tab} onChange={setTab} options={[{ value: 'jour', label: 'Aujourd’hui' }, { value: 'guide', label: 'Mon guide' }]} />
     {tab === 'jour' ? <Today entries={entries} onCreate={onCreate} onUpdate={onUpdate} /> : <Guide />}
   </div>;
@@ -37,11 +37,11 @@ function Today({ entries, onCreate, onUpdate }: Props) {
   return <div className="planner-stack">
     <section className="soft-card selfcare-summary">
       <Ring value={count / WELLNESS_ITEMS.length} label={count + '/' + WELLNESS_ITEMS.length} />
-      <div><p className="ritual-label">Ma checklist du jour</p>
+      <div><SectionLabel>Ma checklist du jour</SectionLabel>
         <p className="muted small">{count ? count + ' petite' + (count > 1 ? 's' : '') + ' attention' + (count > 1 ? 's' : '') + ' pour moi aujourd’hui.' : 'Je coche ce que j’ai fait, rien de plus.'}</p></div>
     </section>
     {WELLNESS_GROUPS.map((g) => <section key={g.id} className="soft-card planner-card">
-      <div className="selfcare-group-head"><p className="ritual-label">{g.title}</p>
+      <div className="selfcare-group-head"><SectionLabel>{g.title}</SectionLabel>
         <div className="selfcare-days" aria-hidden="true">{week.map((w) => <span key={w.day} className={w.day === today ? 'today' : ''}>{DAY_LETTERS[parseDay(w.day).getDay()]}</span>)}</div></div>
       {WELLNESS_ITEMS.filter((i) => i.group === g.id).map((i) => { const on = done[i.id], auto = i.id === 'eau' && water >= WATER_GOAL;
         return <div key={i.id} className={'selfcare-row' + (on ? ' on' : '')}>
@@ -71,7 +71,7 @@ function Ring({ value, label }: { value: number; label: string }) {
 
 function Guide() {
   return <div className="planner-stack">{SELFCARE_GUIDE.map((s) => <section key={s.title} className="soft-card planner-card">
-    <p className="ritual-label">{s.title}</p>
+    <SectionLabel>{s.title}</SectionLabel>
     <ul className="selfcare-lines">{s.lines.map((l) => <li key={l}>{l}</li>)}</ul>
   </section>)}</div>;
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const iso = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 const weekStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
@@ -37,7 +38,7 @@ export function BalanceReview({ entries, onCreate }: {
     } catch { setMessage('Enregistrement impossible.'); } finally { setBusy(false); }
   };
   return <section className="tool-card">
-    <h3>Mon bilan personnel</h3>
+    <h3 className="with-icon"><SectionIcon text="Mon bilan personnel" />Mon bilan personnel</h3>
     <p className="muted">Un rendez-vous facultatif avec toi-même, sans score ni jugement.</p>
     <div className="planner-form"><label>Période<select value={period} onChange={(e) => setPeriod(e.target.value as 'week' | 'month')}>
       <option value="week">Semaine</option><option value="month">Mois</option></select></label>

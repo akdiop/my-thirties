@@ -1,3 +1,4 @@
+import { TitleIcon } from '../ui/kit';
 import { Glyph, MoodIcon, type GlyphName, type Tint } from '../ui/Glyph';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, Flame, Pin, PinOff, Plus, Search, Trash2 } from 'lucide-react';
@@ -76,7 +77,7 @@ export function Notes({ entries, onCreate, onEdit, onRemove, onOpenDay }: {
   return <div className="screen notes">
     <header className="tab-head notes-head">
       {folder ? <button className="icon-btn back" onClick={() => setFolder(null)} aria-label="Retour"><ArrowLeft size={22} /></button> : null}
-      <div><h1>{folder === 'daily' ? 'Mes journées' : current ? current.label : 'Notes'}</h1><p>{folder ? (current ? FOLDER_INTRO[current.id] ?? '' : '') : 'Mon journal, rien qu’à moi'}</p></div>
+      <div><h1><TitleIcon text="Notes" />{folder === 'daily' ? 'Mes journées' : current ? current.label : 'Notes'}</h1><p>{folder ? (current ? FOLDER_INTRO[current.id] ?? '' : '') : 'Mon journal, rien qu’à moi'}</p></div>
       <button className="round-btn" aria-label="Nouvelle note" onClick={() => setPicker(true)}><Plus size={22} /></button>
     </header>
     {!folder && <>

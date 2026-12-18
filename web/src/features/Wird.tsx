@@ -4,6 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
 import { countOn, goalOf, wirdPace } from '../../supabase/functions/push-reminders/wird';
 import { AvecCoran } from '../ui/CoranLien';
+import { SectionLabel } from '../ui/kit';
 
 export const WIRD_KIND = 'wird';
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -51,7 +52,7 @@ export function Wird({ entries, onCreate, onUpdate, onRemove }: { entries: Entry
   return <section className="stack-8">
     {list.map((e) => <WirdCard key={e.id} entry={e} onUpdate={onUpdate} onRemove={onRemove} />)}
     {adding ? <div className="soft-card form-stack">
-      <p className="ritual-label">Nouvel objectif de la journée</p>
+      <SectionLabel>Nouvel objectif de la journée</SectionLabel>
       {WIRD_SUGGESTIONS.filter((s) => !list.some((e) => e.title === s.title)).map((s) => <button key={s.title} className="button soft wide" onClick={() => void create(s)}>
         <Plus size={16} /> {s.title} · {s.goal} par jour</button>)}
       <label>Ou une autre formule<input value={title} maxLength={120} placeholder="Astaghfirullah, salawât…" onChange={(e) => setTitle(e.target.value)} /></label>

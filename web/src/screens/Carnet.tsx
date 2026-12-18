@@ -8,7 +8,7 @@ import { DUAS } from '../lib/duas';
 import { isoOf, MOODS } from '../lib/rituals';
 import { Glyph } from '../ui/Glyph';
 import { Dictate } from '../ui/Dictate';
-import { Bar, Segmented } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -25,7 +25,7 @@ export function Carnet({ entries, onCreate, onUpdate, onRemove, signFirst }: Pro
   const win = carnetWindow(entries, today), now = inWindow(win, today);
 
   return <div className="screen carnet">
-    <header className="tab-head row"><div><h1>Mon carnet</h1><p>{now ? 'Ta page du mois t’attend' : 'Prochaine page : ' + frDay(win.start)}</p></div>
+    <header className="tab-head row"><div><h1><TitleIcon text="Mon carnet" />Mon carnet</h1><p>{now ? 'Ta page du mois t’attend' : 'Prochaine page : ' + frDay(win.start)}</p></div>
       <button className="icon-btn" aria-label="Réglages du carnet" onClick={() => setSettings(!settings)}><Settings2 size={20} /></button></header>
     {settings && <WindowSettings entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {open.length > 0 && <button className="button soft wide" onClick={() => setSign(true)}><Eye size={16} /> J’ai vu un signe</button>}
@@ -44,7 +44,7 @@ function WindowSettings({ entries, onCreate, onUpdate }: Pick<Props, 'entries' |
     : onCreate({ module: 'quotidien', kind: CARNET_SETTINGS, title: 'Réglages du carnet', entry_date: null, data: d });
   const hasCycle = entries.some((e) => e.kind === 'cycle');
   return <section className="soft-card form-stack">
-    <p className="ritual-label">Ma page du mois</p>
+    <SectionLabel>Ma page du mois</SectionLabel>
     <Segmented label="Fenêtre" value={s.mode === 'manuel' ? 'manuel' : 'auto'} onChange={(v) => void save({ mode: v })}
       options={[{ value: 'auto', label: 'Automatique' }, { value: 'manuel', label: 'Jour fixe' }]} />
     {s.mode === 'manuel' || !hasCycle
@@ -73,7 +73,7 @@ function MonthPage({ entries, today, onCreate, onUpdate }: Pick<Props, 'entries'
 
   return <div className="stack-8">
     <section className="soft-card form-stack">
-      <p className="ritual-label">Page de {monthLabel(month)}</p>
+      <SectionLabel>Page de {monthLabel(month)}</SectionLabel>
       <label>Mon mot du mois<input value={word} maxLength={30} placeholder="Ouverture, patience, confiance…" onChange={(e) => setWord(e.target.value)} onBlur={() => { if (word !== String(page?.data.word ?? '')) void savePage({ word: word.trim() }); }} /></label>
       <div><span className="label-strong">Ce que je ressens en écrivant</span>
         <div className="mood5">{MOODS.map((m) => <button key={m.value} className={mood === m.value ? 'on' : ''} aria-pressed={mood === m.value} onClick={() => void savePage({ mood: mood === m.value ? '' : m.value })}>
@@ -84,7 +84,7 @@ function MonthPage({ entries, today, onCreate, onUpdate }: Pick<Props, 'entries'
     </section>
 
     <section className="soft-card form-stack">
-      <p className="ritual-label">Ce que je souhaite</p>
+      <SectionLabel>Ce que je souhaite</SectionLabel>
       <p className="muted small">Un projet, pas un plan : écris ce que tu veux, pas comment.</p>
       {mine.map((w) => <p key={w.entry.id} className="carnet-wish-line">{w.text}{w.tag && <span className="tag">{w.tag}</span>}</p>)}
       <div className="row-input"><input value={wish} maxLength={200} placeholder="Je souhaite…" onChange={(e) => setWish(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void addWish(); }} />
@@ -93,7 +93,7 @@ function MonthPage({ entries, today, onCreate, onUpdate }: Pick<Props, 'entries'
       <button className="button primary" disabled={!wish.trim()} onClick={() => void addWish()}><Plus size={16} /> Ajouter ce souhait</button>
     </section>
 
-    {before.length > 0 && <section className="soft-card"><p className="ritual-label">Mes souhaits des mois précédents</p>
+    {before.length > 0 && <section className="soft-card"><SectionLabel>Mes souhaits des mois précédents</SectionLabel>
       {before.map((w) => <p key={w.entry.id} className="carnet-wish-line"><small>{monthLabel(w.month)}</small> {w.text} <span className="muted small">· {w.signs.length} signe{w.signs.length > 1 ? 's' : ''}</span></p>)}</section>}
   </div>;
 }
@@ -122,7 +122,7 @@ function WishCard({ w, open, onToggle, onUpdate, onRemove, today }: { w: Wish; o
       <span className={'carnet-status' + (w.done ? ' done' : '')}>{w.done ? 'Réalisé, alhamdulillah' : 'En chemin'}</span>
     </button>
     {open && <div className="form-stack">
-      <p className="ritual-label">Les signes</p>
+      <SectionLabel>Les signes</SectionLabel>
       {w.signs.length ? <ul className="carnet-list">{[...w.signs].sort((a, b) => b.d.localeCompare(a.d)).map((s, i) => <li key={i}><small>{frDay(s.d)}</small> {s.t}</li>)}</ul> : <p className="muted small">Aucun signe noté pour l’instant.</p>}
       <div className="row-input"><input value={signText} maxLength={300} placeholder="Une porte qui s’ouvre, une coïncidence…" onChange={(e) => setSignText(e.target.value)} />
         <Dictate onText={(t) => setSignText((v) => (v ? v + ' ' : '') + t)} />
@@ -165,18 +165,18 @@ function Path({ entries, today }: { entries: Entry[]; today: string }) {
       <div className="year-tile"><strong>{signs}</strong><span>signe{signs > 1 ? 's' : ''}</span></div>
       <div className="year-tile"><strong>{people}</strong><span>personne{people > 1 ? 's' : ''}</span></div>
     </div>
-    {tags.length > 0 && <section className="soft-card"><p className="ritual-label">Où va mon énergie</p>
+    {tags.length > 0 && <section className="soft-card"><SectionLabel>Où va mon énergie</SectionLabel>
       {tags.map((t) => <div key={t.tag} className="carnet-tag-row"><span>{t.tag}</span><Bar value={t.total / Math.max(...tags.map((x) => x.total))} /><small>{t.done}/{t.total}</small></div>)}</section>}
 
     <section className="soft-card">
-      <div className="carnet-year-head"><p className="ritual-label">Ma relecture de {year}</p>
+      <div className="carnet-year-head"><SectionLabel>Ma relecture de {year}</SectionLabel>
         {years.length > 1 && <select value={year} aria-label="Année" onChange={(e) => setYear(e.target.value)}>{years.map((y) => <option key={y}>{y}</option>)}</select>}</div>
       <p className="muted small">{yearWishes.length} souhait{yearWishes.length > 1 ? 's' : ''} · {yearWishes.filter((w) => w.done).length} réalisé{yearWishes.filter((w) => w.done).length > 1 ? 's' : ''} cette année.</p>
       <button className="button soft" onClick={() => setPrint(true)}><Printer size={16} /> Exporter en PDF</button>
     </section>
 
     {months.map((m) => <section key={m.month} className="soft-card carnet-month">
-      <p className="ritual-label">{monthLabel(m.month)}{m.page?.data.word ? ' · « ' + String(m.page.data.word) + ' »' : ''}{m.page?.data.mood ? ' · ' + String(m.page.data.mood) : ''}</p>
+      <SectionLabel>{monthLabel(m.month)}{m.page?.data.word ? ' · « ' + String(m.page.data.word) + ' »' : ''}{m.page?.data.mood ? ' · ' + String(m.page.data.mood) : ''}</SectionLabel>
       {m.posed.length > 0 && <p className="small"><b>Posés :</b> {m.posed.map((w) => w.text).join(' · ')}</p>}
       {m.signs.length > 0 && <ul className="carnet-list">{m.signs.map((s, i) => <li key={i}><small>{frDay(s.d)}</small> {s.t} <span className="muted">({s.wish})</span></li>)}</ul>}
       {m.realised.map((w) => <p key={w.entry.id} className="carnet-realised"><Check size={14} /> {w.text} · réalisé, alhamdulillah</p>)}
@@ -194,7 +194,7 @@ function PrintCarnet({ entries, year, onDone }: { entries: Entry[]; year: string
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const months = pathByMonth(entries, year).reverse();
   return createPortal(<div className="print-area">
-    <h1>Mon carnet de vœux · {year}</h1>
+    <h1><TitleIcon text="Mon carnet" />Mon carnet de vœux · {year}</h1>
     {months.map((m) => <article key={m.month}>
       <h2>{monthLabel(m.month)}{m.page?.data.word ? ' · ' + String(m.page.data.word) : ''}</h2>
       {m.page?.data.thoughts ? <p className="print-body">{String(m.page.data.thoughts)}</p> : null}

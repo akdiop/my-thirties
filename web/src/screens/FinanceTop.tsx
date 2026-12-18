@@ -4,7 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../modules';
 import { str, todayIso } from '../lib/day';
 import { amountOf, BUDGETS_KIND, categoryBudgets, currencyOf, fmt, limitsOf, mainCurrency, monthReport, num, XOF_PER_EUR } from '../lib/money';
-import { Bar, Segmented, SectionTitle } from '../ui/kit';
+import { Bar, Segmented, SectionTitle, SectionLabel } from '../ui/kit';
 import { MoneyLink } from '../features/MoneyLink';
 
 const CURRENCIES = ['XOF', 'EUR', 'USD'] as const;
@@ -14,7 +14,7 @@ function Donut({ parts, total, currency }: { parts: { share: number; color: stri
   let acc = 0;
   return <div className="donut">
     <svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true">
-      <circle cx="75" cy="75" r={r} fill="none" stroke="#E2DCD0" strokeWidth="18" />
+      <circle cx="75" cy="75" r={r} fill="none" stroke="#ECE5DA" strokeWidth="18" />
       {parts.map((p, i) => { const len = p.share * c; const el = <circle key={i} cx="75" cy="75" r={r} fill="none" stroke={p.color} strokeWidth="18"
         strokeDasharray={`${Math.max(0, len - 2)} ${c}`} strokeDashoffset={-acc} transform="rotate(-90 75 75)" />; acc += len; return el; })}
     </svg>
@@ -49,7 +49,7 @@ export function FinanceTop({ entries, onAdd, onOpen, onUpdate, onCreate }: { ent
       <div><span>Dépenses</span><strong className="out">{fmt(r.spent, currency)}</strong></div>
     </div>
     <QuickTransaction currency={currency} onCreate={onCreate} />
-    {r.categories.length > 0 && <section className="soft-card fin-cats"><p className="ritual-label">Dépenses par catégorie</p>
+    {r.categories.length > 0 && <section className="soft-card fin-cats"><SectionLabel>Dépenses par catégorie</SectionLabel>
       {r.categories.map((c) => <div key={c.name} className="fin-cat"><span>{c.name}</span><strong>{fmt(c.total, currency)}</strong><Bar value={c.share} tone="caramel" /></div>)}</section>}
     <div className="donut-row">
       <Donut parts={r.categories} total={r.spent} currency={currency} />
@@ -140,7 +140,7 @@ function QuickTransaction({ currency, onCreate }: { currency: string; onCreate: 
       <Segmented label="Type d’opération" value={kind} onChange={(v) => { setKind(v); setCat(''); }} options={[{ value: 'expense', label: 'Dépense' }, { value: 'income', label: 'Revenu' }]} />
       <label>Montant ({currency})<input inputMode="decimal" value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value)} /></label>
       <label>Pour quoi ?<input value={what} maxLength={80} placeholder={kind === 'expense' ? 'Déjeuner dehors' : 'Salaire de novembre'} onChange={(e) => setWhat(e.target.value)} /></label>
-      <div><p className="ritual-label">Catégorie</p><div className="chip-row">{cats.map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} aria-pressed={cat === c} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}</div></div>
+      <div><SectionLabel>Catégorie</SectionLabel><div className="chip-row">{cats.map((c) => <button key={c} type="button" className={'chip' + (cat === c ? ' on' : '')} aria-pressed={cat === c} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}</div></div>
       <label>Date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <button className="button primary wide" disabled={busy || !(value > 0)} onClick={() => void save()}>Enregistrer</button>
       {done && <p role="status" className="muted small">{done}</p>}

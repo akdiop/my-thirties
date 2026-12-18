@@ -5,6 +5,7 @@ import { askAssistant, type Turn } from '../lib/assistant';
 import { useIntegrationPrefs } from '../lib/integrations';
 import { bilanRessentis, coachContext, RESSENTI_KIND, RESSENTIS, ressentiOf, type Cible, type RessentiData } from '../lib/ressenti';
 import { isoOf } from '../lib/rituals';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onGo: (c: Cible) => void };
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -36,10 +37,10 @@ export function Ressenti({ entries, onCreate, onGo }: Props) {
   };
 
   if (!r) return <div className="screen ressenti">
-    <header className="tab-head"><h1>Je me sens…</h1><p>Mettre un mot dessus, c’est déjà un premier pas.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Je me sens…" />Je me sens…</h1><p>Mettre un mot dessus, c’est déjà un premier pas.</p></header>
     <div className="ress-grid">{RESSENTIS.map((x) => <button key={x.id} className="ress-btn" onClick={() => setEmotion(x.id)}>{x.label}</button>)}</div>
     {bilan.list.length > 0 && <section className="soft-card">
-      <p className="ritual-label">Mes derniers ressentis</p>
+      <SectionLabel>Mes derniers ressentis</SectionLabel>
       {bilan.frequents.length > 0 && <p className="muted small">Le plus souvent : {bilan.frequents.map((f) => f.label.toLowerCase() + ' (' + f.n + ')').join(', ')}{bilan.baisse !== null ? ' · l’intensité baisse en moyenne de ' + bilan.baisse + ' après coup' : ''}.</p>}
       {bilan.list.slice(0, 6).map((x) => <p key={x.entry.id} className="fiche-pt">{frDay(x.date)} · {ressentiOf(x.d.emotion)?.label ?? x.d.emotion} {x.d.intensite}/10{typeof x.d.apres === 'number' ? ' → ' + x.d.apres + '/10' : ''}{x.d.situation ? ' · ' + x.d.situation.slice(0, 60) : ''}</p>)}
     </section>}
@@ -52,7 +53,7 @@ export function Ressenti({ entries, onCreate, onGo }: Props) {
       <label className="tcc-slider">Intensité <strong>{intensite}/10</strong><input type="range" min={0} max={10} value={intensite} onChange={(e) => setIntensite(Number(e.target.value))} /></label>
       <label>Ce qui se passe <small className="muted">si tu veux</small><textarea rows={3} value={situation} onChange={(e) => setSituation(e.target.value)} /></label>
     </section>
-    <section className="soft-card"><p className="ritual-label">Tout de suite</p>
+    <section className="soft-card"><SectionLabel>Tout de suite</SectionLabel>
       {r.gestes.map((x) => <div key={x.texte} className="ress-geste"><p>{x.texte}</p>
         {x.cible && <button className="link-btn small" onClick={() => onGo(x.cible!)}>{x.libelle} <ChevronRight size={14} /></button>}</div>)}
     </section>

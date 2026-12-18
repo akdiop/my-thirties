@@ -5,7 +5,7 @@ import { AFTER_KIND, afterProgress, lastPrayer, PRAYERS, SOURCE, type AfterData,
 import { bilanDay } from '../lib/day';
 import { prayerDay } from '../lib/wellbeing';
 import { DaySwitch } from './DaySwitch';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
@@ -29,7 +29,7 @@ export function AfterPrayer({ entries, onCreate, onUpdate }: { entries: Entry[];
     <DaySwitch day={day} onChange={setDay} />
     <div className="chip-row">{PRAYERS.map((p) => { const pr = afterProgress(data, p);
       return <button key={p} className={'chip' + (p === prayer ? ' on' : '')} aria-pressed={p === prayer} onClick={() => setPrayer(p)}>{p}{pr.complete === pr.total ? ' · fait' : pr.complete ? ' · ' + pr.complete + '/' + pr.total : ''}</button>; })}</div>
-    <div className="soft-card"><p className="ritual-label">Après {prayer} · {complete}/{total}</p><Bar value={complete / total} /></div>
+    <div className="soft-card"><SectionLabel>Après {prayer} · {complete}/{total}</SectionLabel><Bar value={complete / total} /></div>
     {items.map((d) => { const target = d.times(prayer), n = done[d.id] ?? 0, ok = n >= target;
       return <article key={d.id} className={'soft-card after-item' + (ok ? ' done' : '')}>
         <p className="dua-ar" lang="ar" dir="rtl">{d.arabic}</p>

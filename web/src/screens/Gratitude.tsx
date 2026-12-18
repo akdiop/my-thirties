@@ -10,7 +10,7 @@ import { isoOf } from '../lib/rituals';
 import { DaySwitch } from '../features/DaySwitch';
 import { NoteMedia } from '../features/NoteMedia';
 import { RELATIVE_KIND } from './Relatives';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenProches?: () => void };
@@ -36,13 +36,13 @@ export function Gratitude({ entries, onCreate, onUpdate, onOpenProches }: Props)
   const relatives = entries.filter((e) => e.kind === RELATIVE_KIND);
 
   return <div className="screen gratitude">
-    <header className="tab-head"><h1>Ma gratitude</h1>
+    <header className="tab-head"><h1><TitleIcon text="Ma gratitude" />Ma gratitude</h1>
       <p>{streak > 1 ? streak + ' jours de suite' : all.length ? 'Une journée manquée n’efface rien.' : 'Trois choses précises, quelques minutes au calme.'}</p></header>
     <Segmented label="Gratitude" value={tab} onChange={setTab} options={[{ value: 'matin', label: 'Matin' }, { value: 'soir', label: 'Soir' }, { value: 'sept', label: '7 jours' }, { value: 'relire', label: 'Relire' }]} />
     {tab !== 'relire' && <DaySwitch day={day} onChange={setDay} />}
     {(tab === 'matin' || tab === 'soir') && <MomentPage key={tab + day} moment={tab} day={day} data={data} onSave={save} relatives={relatives} onOpenProches={onOpenProches} />}
     {tab === 'sept' && (pDay ? <ProgramPage key={day} n={pDay} data={data} onSave={save} />
-      : <section className="soft-card form-stack"><p className="ritual-label">Mon journal de gratitude, 7 jours</p>
+      : <section className="soft-card form-stack"><SectionLabel>Mon journal de gratitude, 7 jours</SectionLabel>
         <p>Une page par jour, trois choses précises et quelques minutes au calme. Tu peux écrire beaucoup, très peu, ou laisser une case vide.</p>
         <p className="muted small">Choisis un moment facile à retrouver, par exemple après le café ou avant de brancher ton téléphone. Cherche un détail de la journée plutôt qu’une grande idée. Les jours difficiles, une seule ligne suffit.</p>
         <button className="button primary" onClick={() => void saveSettings({ programStart: today })}>Commencer aujourd’hui</button>
@@ -71,7 +71,7 @@ function Weather({ data, onSave }: { data: GratData; onSave: (d: GratData) => vo
   const gestes = data.gestes ?? [];
   return <div className="soft-card form-stack">
     <label>Ma météo intérieure<input value={meteo} maxLength={40} placeholder="Un mot suffit" onChange={(e) => setMeteo(e.target.value)} onBlur={() => meteo !== (data.meteo ?? '') && onSave({ meteo: meteo.trim() })} /></label>
-    <div><p className="ritual-label">Mon petit geste du jour</p><div className="chip-row">{GESTES.map((g) => <button key={g} className={'chip' + (gestes.includes(g) ? ' on' : '')} aria-pressed={gestes.includes(g)}
+    <div><SectionLabel>Mon petit geste du jour</SectionLabel><div className="chip-row">{GESTES.map((g) => <button key={g} className={'chip' + (gestes.includes(g) ? ' on' : '')} aria-pressed={gestes.includes(g)}
       onClick={() => onSave({ gestes: gestes.includes(g) ? gestes.filter((x) => x !== g) : [...gestes, g] })}>{g}</button>)}</div></div>
   </div>;
 }
@@ -113,7 +113,7 @@ function NameLink({ day, data, onSave }: { day: string; data: GratData; onSave: 
   const name = ALLAH_NAMES[nameIndexOf(day) % ALLAH_NAMES.length]!;
   const [text, setText] = useState(data.nom?.text ?? '');
   return <div className="soft-card form-stack grat-name">
-    <p className="ritual-label">Le bienfait et le Nom de la semaine</p>
+    <SectionLabel>Le bienfait et le Nom de la semaine</SectionLabel>
     <p className="dl-word"><span lang="ar">{name.ar}</span> <em>{name.tr}</em></p><p className="muted small">{name.fr}</p>
     <label>Un bienfait de ma semaine qui me fait penser à ce Nom<textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} onBlur={() => text !== (data.nom?.text ?? '') && onSave({ nom: { n: name.n, text } })} /></label>
   </div>;
@@ -128,7 +128,7 @@ function MomentPage({ moment, day, data, onSave, relatives, onOpenProches }: { m
   return <section className="stack-8">
     <p className="muted">{frDay(day)}</p>
     <div className="soft-card form-stack">
-      <p className="ritual-label">{moment === 'matin' ? 'Ce matin, je suis reconnaissante pour…' : 'Ce soir, je garde…'}</p>
+      <SectionLabel>{moment === 'matin' ? 'Ce matin, je suis reconnaissante pour…' : 'Ce soir, je garde…'}</SectionLabel>
       <Fields questions={questions} values={values} ideas={ideasFor(moment)} onQuestion={(k, q) => save({ [key]: questions.map((x, i) => (i === k ? q : x)) })} onSave={(v) => save({ [moment]: v, [key]: questions })} />
     </div>
     {moment === 'soir' && <><Weather data={data} onSave={save} /><MentalPhoto data={data} onSave={save} />
@@ -144,7 +144,7 @@ function ProgramPage({ n, data, onSave }: { n: number; data: GratData; onSave: (
   const [extra, setExtra] = useState(data.p7extra ?? '');
   return <section className="stack-8">
     <div className="soft-card form-stack">
-      <p className="ritual-label">Jour {n} sur 7 · {j.theme}</p>
+      <SectionLabel>Jour {n} sur 7 · {j.theme}</SectionLabel>
       <Fields questions={j.q} values={data.p7 ?? []} ideas={ideasFor('sept')} onSave={(v) => void onSave({ p7: v })} />
     </div>
     <Weather data={data} onSave={(d) => void onSave(d)} />
@@ -170,7 +170,7 @@ function Reread({ all, favs, onFav }: { all: Grat[]; favs: string[]; onFav: (tex
   const favList = all.filter((g, i, a) => favs.includes(g.text) && a.findIndex((x) => x.text === g.text) === i);
   const Fav = ({ g }: { g: Grat }) => <button className={'icon-btn small grat-star' + (favs.includes(g.text) ? ' on' : '')} aria-label={favs.includes(g.text) ? 'Retirer de mes préférées' : 'Ajouter à mes préférées'} aria-pressed={favs.includes(g.text)} onClick={() => onFav(g.text)}><Star size={15} /></button>;
   return <section className="stack-8">
-    {one && <div className="soft-card grat-memory"><p className="ritual-label">Une gratitude à relire</p><p className="grat-quote">{one.text}</p>
+    {one && <div className="soft-card grat-memory"><SectionLabel>Une gratitude à relire</SectionLabel><p className="grat-quote">{one.text}</p>
       <small className="muted">{frDay(one.date)} · {one.source}</small>
       <div className="button-group"><button className="button ghost small" onClick={() => setOne(pick(all))}><Shuffle size={15} /> Une autre</button><Fav g={one} /></div></div>}
     <div className="soft-card">
@@ -180,10 +180,10 @@ function Reread({ all, favs, onFav }: { all: Grat[]; favs: string[]; onFav: (tex
       <div className="cal-grid">{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => <span key={'h' + i} className="cal-h">{l}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
         {days.map((d, i) => <span key={d} className={'cal-day grat-day' + (perDay.get(d) ? ' on' : '')} title={(perDay.get(d) ?? 0) + ' gratitude(s)'}><small>{i + 1}</small></span>)}</div>
-      {words.length > 0 && <><p className="ritual-label">Ce qui revient ce mois-ci</p><div className="chip-row">{words.map((w) => <span key={w.word} className="chip">{w.word} · {w.c}</span>)}</div></>}
+      {words.length > 0 && <><SectionLabel>Ce qui revient ce mois-ci</SectionLabel><div className="chip-row">{words.map((w) => <span key={w.word} className="chip">{w.word} · {w.c}</span>)}</div></>}
     </div>
-    {favList.length > 0 && <div className="soft-card"><p className="ritual-label">Mes préférées</p>{favList.map((g) => <p key={g.text} className="fiche-pt">{g.text} <Fav g={g} /></p>)}</div>}
-    {byDay.slice(0, limit).map(([d, list]) => <div key={d} className="soft-card"><p className="ritual-label">{frDay(d)}</p>
+    {favList.length > 0 && <div className="soft-card"><SectionLabel>Mes préférées</SectionLabel>{favList.map((g) => <p key={g.text} className="fiche-pt">{g.text} <Fav g={g} /></p>)}</div>}
+    {byDay.slice(0, limit).map(([d, list]) => <div key={d} className="soft-card"><SectionLabel>{frDay(d)}</SectionLabel>
       {list.map((g, i) => <p key={i} className="fiche-pt">{g.text} <small className="muted">· {g.source}</small> <Fav g={g} /></p>)}</div>)}
     {byDay.length > limit && <button className="button secondary wide" onClick={() => setLimit(limit + 30)}>Voir plus</button>}
   </section>;

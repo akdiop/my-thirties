@@ -11,7 +11,7 @@ import { addXp, ARABE_KIND, boxOf, grade, mastered, MAX_BOX, PAQUETS, paquet, qu
 import type { Book } from '../lib/lessons';
 import { BookPages } from './SpiritLessons';
 import { speak } from './LearningPaths';
-import { Bar, RowLink, Segmented } from '../ui/kit';
+import { Bar, RowLink, Segmented, SectionLabel } from '../ui/kit';
 
 type Tab = 'jeux' | 'fiches' | 'grammaire' | 'lecture';
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -203,7 +203,7 @@ function Conjugation({ onEnd }: { onEnd: (xp: number) => void }) {
   const order = useMemo(() => shuffle([0, 1, 2, 3]), [i]);
   if (!q) return <Done text={good + ' formes justes sur ' + round.length} xp={good * 2} onEnd={() => onEnd(good * 2)} />;
   return <div className="soft-card ar-card"><Top left={(i + 1) + ' / ' + round.length} right={good + ' juste' + (good > 1 ? 's' : '')} />
-    <div className="ar-prompt"><strong>{q.v.fr}</strong><Ar text={q.v.ar[0]} big /><em>{q.v.ph[0]}</em><p className="ritual-label">{FORMES[q.k]} ?</p></div>
+    <div className="ar-prompt"><strong>{q.v.fr}</strong><Ar text={q.v.ar[0]} big /><em>{q.v.ph[0]}</em><SectionLabel>{FORMES[q.k]} ?</SectionLabel></div>
     <div className="ar-options">{order.map((k) => <button key={k} className={'ar-option' + (picked !== null ? (k === q.k ? ' good' : k === picked ? ' bad' : '') : '')}
       onClick={() => { if (picked !== null) return; setPicked(k); if (k === q.k) setGood(good + 1); say(q.v.ar[q.k]); }}>
       <Ar text={q.v.ar[k]} />{picked !== null && <small>{q.v.ph[k]} · {FORMES[k]}</small>}</button>)}</div>
@@ -237,12 +237,12 @@ function Alphabet() {
   return <>
     <div className="ar-letters">{ALPHABET.map((x) => <button key={x.ar} className="ar-letter" onClick={() => say(x.ar)} aria-label={'Lettre ' + x.name}>
       <Ar text={x.ar} big /><strong>{x.name}</strong><small>{x.hint}</small></button>)}</div>
-    <div className="soft-card"><p className="ritual-label">Les voyelles</p>
+    <div className="soft-card"><SectionLabel>Les voyelles</SectionLabel>
       <div className="chip-row">{HARAKAT.map((x) => <button key={x.id} className={'chip' + (x.id === h ? ' on' : '')} aria-pressed={x.id === h} onClick={() => setH(x.id)}>{x.name}</button>)}</div>
       <p className="muted small">{haraka.rule}</p>
       <div className="ar-letters syl">{ALPHABET.map((x) => { const v = vocalise(x, haraka); return <button key={x.ar} className="ar-letter" onClick={() => say(v.ar)}><Ar text={v.ar} big /><strong>{v.ph}</strong></button>; })}</div>
     </div>
-    <div className="soft-card"><p className="ritual-label">Lettres solaires et lunaires</p>
+    <div className="soft-card"><SectionLabel>Lettres solaires et lunaires</SectionLabel>
       <p className="muted small">Devant une lettre solaire, le « l » de « al » ne se prononce pas et la lettre se double : الشَّمْس, ash-shams. Devant une lettre lunaire, il se prononce : الْقَمَر, al-qamar.</p>
       <p><strong>Solaires</strong> <Ar text={ALPHABET.filter((x) => x.solar).map((x) => x.ar).join(' ')} /></p>
       <p><strong>Lunaires</strong> <Ar text={ALPHABET.filter((x) => !x.solar).map((x) => x.ar).join(' ')} /></p></div>
@@ -254,7 +254,7 @@ function Livrets() {
   const [open, setOpen] = useState<string | null>(null);
   const l = LIVRETS.find((x) => x.book.dir === open);
   if (l) return <><button className="link-btn back-link" onClick={() => setOpen(null)}>‹ Livrets</button><BookPages book={l.book} title={l.title} /></>;
-  return <><p className="ritual-label">Livrets de lecture, pages d’origine</p>
+  return <><SectionLabel>Livrets de lecture, pages d’origine</SectionLabel>
     <div className="rows">{LIVRETS.map((x) => <RowLink key={x.book.dir} icon={BookOpen} title={x.title} sub={x.sub} onClick={() => setOpen(x.book.dir)} />)}</div></>;
 }
 

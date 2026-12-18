@@ -1,4 +1,5 @@
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 import { isoOf } from '../lib/rituals';
 import { PRAYERS } from '../lib/wellbeing';
 import { DHIKR_ROUTINE } from '../lib/duas';
@@ -28,7 +29,7 @@ export function SpiritStats({ entries, days: span, end = isoOf(new Date()), comp
   const has = total || dhikr || routineDays || quranDays;
 
   return <section className="soft-card spirit-stats">
-    <strong>Ma régularité spirituelle{compact ? '' : ' · ' + span + ' jours'}</strong>
+    <strong className="with-icon"><SectionIcon text="spirituelle" />Ma régularité spirituelle{compact ? '' : ' · ' + span + ' jours'}</strong>
     {!has ? <p className="muted small">Coche tes prières et ta routine de dhikr : ta régularité s’affichera ici.</p> : <>
       <div className="stat-chips">
         <span><b>{total}</b>/{span * 5} prières</span>

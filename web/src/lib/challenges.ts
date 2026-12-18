@@ -19,7 +19,13 @@ export type ChallengeTemplate = {
   pathId?: string;
   /** Plus proposé au démarrage, mais gardé pour les défis déjà commencés. */
   retired?: boolean;
+  /** Objectifs à cocher chaque jour ; le jour est réalisé quand tout est coché. */
+  checks?: string[];
 };
+
+/** Case cochée d'office quand une séance est notée (à la main ou venue de l'app Santé). */
+export const SESSION_CHECK = 'Séance';
+
 
 const restEvery = (n: number, every: number) => n % every === 0;
 /** Nombre de jours actifs écoulés jusqu'au jour n (les jours de repos ne comptent pas). */
@@ -222,6 +228,38 @@ TEMPLATES.push(
     day: (n) => `Trie : ${pick(['un tiroir', 'les produits de beauté', 'la penderie (5 pièces)', 'les papiers', 'les photos du téléphone', 'les applications inutiles', 'la cuisine (placard)', 'les chaussures', 'les sacs', 'les e-mails', 'la salle de bain', 'la table de nuit'], n)}.`,
   },
   {
+    id: 'objectifs-50', category: 'Sport', discipline: 'Objectifs du jour', title: 'Défi 50 jours, mêmes objectifs', tagline: 'Alimentation · Eau · Photo · Séance', tone: 'sauge',
+    checks: ['Alimentation', 'Eau', 'Photo de progrès', SESSION_CHECK],
+    day: () => 'Mes 4 objectifs : manger sainement, boire mon eau (3 L ou mon objectif), prendre une photo de progrès, bouger 30 à 60 min.',
+    how: ['Coche chaque objectif dès qu’il est fait.', 'La séance se coche seule si elle est notée dans Mon sport ou arrive de l’app Santé (FitOn, BetterMe…).', 'La photo reste dans ton téléphone : ici, tu coches seulement.', 'Un jour manqué n’efface rien : reprends le lendemain.'],
+  },
+  {
+    id: 'abdos-progressifs-30', category: 'Sport', discipline: 'Abdos', title: 'Défi 30 jours Abdos progressifs', tagline: 'Un centre plus fort · Plus d’énergie', tone: 'sable',
+    day: (n) => {
+      const h = Math.floor(n / 2), g = Math.floor((n - 1) / 2), crunch = 15 + 5 * h;
+      return `Dans l’ordre : Crunch ${crunch} · Relevé de jambes ${Math.max(10, crunch - 10)} · Planche sur avant-bras ${20 + 5 * g} s · Pédalage croisé ${10 + 5 * g} · Russian twist ${10 + 5 * g}. Courtes pauses entre les exercices.`;
+    },
+    how: ['Fais les 5 exercices dans l’ordre, avec de courtes pauses.', 'Concentre-toi sur la bonne posture plutôt que sur la vitesse.', 'Bois de l’eau et repose-toi si besoin.', 'Coche le jour.'],
+  },
+  {
+    id: 'bas-ventre-7', category: 'Sport', discipline: 'Yoga', title: '7 jours Bas du ventre', tagline: 'Tonifier · Renforcer · Transformer', tone: 'caramel',
+    day: () => 'Tiens chaque posture 30 s : Pont fessier ×3 · Arc ×5 · Relevé de jambes ×5 · Cobra ×3 · Fente basse étirée ×5 · Flexion avant debout ×3 · Chien tête en bas ×5.',
+    how: ['Déroule un tapis, respire calmement par le nez.', 'Tiens chaque posture 30 secondes, le nombre de fois indiqué.', 'Arrête une posture si elle tire sur le dos.', 'Coche le jour.'],
+  },
+  {
+    id: 'plan-7', category: 'Sport', discipline: 'Corps entier', title: 'Plan d’entraînement de 7 jours', tagline: 'Petits pas · Habitudes · Grands résultats', tone: 'chocolat',
+    checks: [SESSION_CHECK, '6 000 à 10 000 pas', 'Eau'],
+    day: (n) => [
+      'Brûle-graisses, 2 à 3 tours : Squat 15 · Pompes sur les genoux 10 · Planche sur avant-bras 30 s · Jumping jacks 30 s.',
+      'Ventre et centre, 2 à 3 tours : Planche sur avant-bras 30 à 45 s · Pédalage croisé 15 · Relevé de jambes 10 à 15 · Mountain climbers 30 s.',
+      'Journée légère : 15 à 20 min de marche, ou étirements légers.',
+      'Corps entier et épaules, 2 à 3 tours : Squat 15 · Pompes sur les genoux 10 · Cercles de bras 30 s · Fentes arrière 10 par jambe.',
+      'Focus ventre, 2 à 3 tours : Planche sur avant-bras 30 à 45 s · Relevé de jambes 15 · Russian twist 20 · Mountain climbers 30 s.',
+      'Express, 2 à 3 tours : Jumping jacks 30 s · Squat 15 · Pompes sur les genoux 10 · Planche sur avant-bras 30 s.',
+      'Repos et rééquilibrage : marche douce si l’envie est là, étirements, repos.',
+    ][(n - 1) % 7]!,
+  },
+  {
     id: 'economie-30', category: 'Habitudes', discipline: 'Autre', title: '30 jours d’économies', tagline: 'Budget · Conscience · Épargne', tone: 'caramel',
     day: (n) => pick(['Note toutes tes dépenses du jour dans Mes finances.', 'Journée sans dépense non essentielle.', 'Vérifie un abonnement : le garder ou le résilier ?', 'Mets de côté une petite somme dans ton objectif d’épargne.', 'Prépare ton repas au lieu d’acheter.', 'Compare un achat prévu avant de payer.', 'Fais le point du budget de la semaine.'], n),
   },
@@ -232,7 +270,24 @@ TEMPLATES.push(...SUGGESTED_TEMPLATES);
 
 export const templateById = (id: unknown) => TEMPLATES.find((t) => t.id === id);
 
-export const templateLength = (id: string) => { const m = /-(\d+)$/.exec(id); return m ? Math.min(30, Number(m[1])) : 30; };
+export const MAX_CHALLENGE_DAYS = 50;
+export const templateLength = (id: string) => { const m = /-(\d+)$/.exec(id); return m ? Math.min(MAX_CHALLENGE_DAYS, Number(m[1])) : 30; };
+/** Durée d'un défi commencé (7 à 50 jours). */
+export const challengeDays = (data: Record<string, unknown>) => Math.min(MAX_CHALLENGE_DAYS, Math.max(7, Number(data.days) || 30));
+
+/** Date (AAAA-MM-JJ) du jour n d'un défi commencé le jour start. */
+export const challengeDate = (start: string, n: number) => new Date(Date.parse(start + 'T12:00:00Z') + (n - 1) * 86_400_000).toISOString().slice(0, 10);
+
+type DayProgress = { status?: string; checks?: string[] };
+/** État d'un jour : explicite d'abord ; sinon cases cochées (la séance se coche seule si une séance est notée ce jour-là). */
+export function dayState(t: ChallengeTemplate | undefined, p: DayProgress | undefined, hasSession: boolean) {
+  const checks = new Set(p?.checks ?? []);
+  if (t?.checks && hasSession && t.checks.includes(SESSION_CHECK)) checks.add(SESSION_CHECK);
+  const ticked = t?.checks ? t.checks.filter((c) => checks.has(c)) : [];
+  if (p?.status && p.status !== 'not_done') return { status: p.status, ticked };
+  if (t?.checks) return { status: ticked.length === t.checks.length ? 'done' : p?.status ?? '', ticked };
+  return { status: p?.status ?? (hasSession && t?.category === 'Sport' ? 'done' : ''), ticked };
+}
 
 /** Jour du défi (1 = premier jour) pour une date donnée, ou 0 s'il n'a pas commencé. */
 export function dayNumber(start: string, today: string) {

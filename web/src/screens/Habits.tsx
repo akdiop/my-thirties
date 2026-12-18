@@ -8,7 +8,7 @@ import { PRAYER_LINKS } from '../../supabase/functions/push-reminders/habits';
 import { prayerDay } from '../lib/wellbeing';
 import { askAssistant } from '../lib/assistant';
 import { useIntegrationPrefs } from '../lib/integrations';
-import { Bar, Segmented } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { bilanDay } from '../lib/day';
 import { DaySwitch, dayName } from '../features/DaySwitch';
 import { badgesOf, nextBadge } from '../lib/growth';
@@ -78,7 +78,7 @@ export function Habits({ entries, onCreate, onUpdate, onRemove, onEdit, focusNow
       {archived.length > 0 && <Archived items={archived} onUpdate={onUpdate} onRemove={onRemove} />}
       {sleeping.length > 0 && <Sleeping items={sleeping} />}
     </div> : <>
-      <header className="tab-head"><h1>Habitudes</h1><p>{dueToday ? doneToday + ' sur ' + mine.length + ' ' + dayName(day) : 'Ton suivi de la semaine'}</p></header>
+      <header className="tab-head"><h1><TitleIcon text="Habitudes" />Habitudes</h1><p>{dueToday ? doneToday + ' sur ' + mine.length + ' ' + dayName(day) : 'Ton suivi de la semaine'}</p></header>
       <Segmented label="Habitudes" value={tab} onChange={setTab} options={[{ value: 'today', label: 'Aujourd’hui' }, { value: 'parcours', label: 'Parcours' }, { value: 'stats', label: 'Statistiques' }]} />
       {tab === 'parcours' && <Journeys entries={entries} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} />}
       {tab === 'stats' && <HabitStats habits={mine} ctx={ctx} onUpdate={onUpdate} />}
@@ -257,7 +257,7 @@ function Library({ mine, onAdd, onClose }: { mine: Entry[]; onAdd: (t: HabitTemp
   const [busy, setBusy] = useState('');
   const taken = new Set(mine.map((e) => String(e.data.templateId)));
   return <div className="screen habits">
-    <header className="screen-header"><button className="icon-btn back" onClick={onClose} aria-label="Retour"><X size={22} /></button><h1>Bibliothèque d’habitudes</h1></header>
+    <header className="screen-header"><button className="icon-btn back" onClick={onClose} aria-label="Retour"><X size={22} /></button><h1><TitleIcon text="Bibliothèque d’habitudes" />Bibliothèque d’habitudes</h1></header>
     {HABIT_GROUPS.map((g) => <section key={g}><h2 className="habit-group">{g}</h2>
       {HABIT_LIBRARY.filter((t) => t.group === g).map((t) => <article key={t.id} className="habit-lib">
         <Glyph name={t.icon} tint={t.tint} size={20} badge={42} />
@@ -379,13 +379,13 @@ function HabitStats({ habits, ctx, onUpdate }: { habits: Entry[]; ctx: HabitCtx;
   const perWeek = weeks.map((w) => habits.reduce((n, e) => { const done = habitDone(e); return n + Array.from({ length: 7 }, (_, i) => addDays(w, i)).filter((d) => done[d]).length; }, 0));
   const maxWk = Math.max(1, ...perWeek);
   return <div className="stack-8">
-    {month.rows.length > 0 && <section className="ritual-card"><p className="ritual-label">Mon mois de {new Date(today + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long' })}</p>
+    {month.rows.length > 0 && <section className="ritual-card"><SectionLabel>Mon mois de {new Date(today + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long' })}</SectionLabel>
       {month.best && <p className="sleep-insight">La plus régulière : <strong>{month.best.e.title}</strong> ({Math.round(month.best.rate * 100)} %).</p>}
       {month.struggling && <p className="sleep-insight">Celle qui décroche : <strong>{month.struggling.e.title}</strong> ({Math.round(month.struggling.rate * 100)} %).
         {month.suggestion ? <> Et si tu passais à « {ruleLabel(month.suggestion).toLowerCase()} » ? Plus doux, et ça compte autant.</> : <> Une pause ou un autre moment de la journée l’aiderait peut-être.</>}</p>}
       {month.struggling && month.suggestion && <button className="button secondary small" onClick={() => void onUpdate(month.struggling!.e, { ...month.struggling!.e.data, ...ruleData(month.suggestion!) })}>Ajuster à « {ruleLabel(month.suggestion).toLowerCase()} »</button>}
       {month.rows.map(({ e, rate, count }) => <div key={e.id} className="habit-rate"><span>{e.title}</span><Bar value={rate} tone="olive" /><small>{Math.round(rate * 100)} % · {count} fois</small></div>)}</section>}
-    <section className="ritual-card"><p className="ritual-label">Mon coach habitudes</p>
+    <section className="ritual-card"><SectionLabel>Mon coach habitudes</SectionLabel>
       {!prefs.assistant ? <p className="privacy-hint">Le coach utilise l’assistant IA. Active-le dans Profil → Centre de confidentialité pour lui demander un bilan.</p> : <>
         <p className="muted">Il lit seulement tes habitudes (noms, fréquences, régularité du mois) quand tu lui demandes.</p>
         <input value={question} maxLength={300} placeholder="Ta question (facultatif) : pourquoi je décroche le soir ?" aria-label="Question au coach" onChange={(e) => setQuestion(e.target.value)} />
@@ -393,12 +393,12 @@ function HabitStats({ habits, ctx, onUpdate }: { habits: Entry[]; ctx: HabitCtx;
         {askError && <p className="fineprint" role="alert">{askError}</p>}
         {answer && <p className="coach-answer">{answer}</p>}</>}
     </section>
-    <section className="ritual-card"><p className="ritual-label">Taux de réussite sur 3 mois</p>
+    <section className="ritual-card"><SectionLabel>Taux de réussite sur 3 mois</SectionLabel>
       {rows.map(({ e, rate, count }) => <div key={e.id} className="habit-rate"><span>{e.title}</span><Bar value={rate} /><small>{Math.round(rate * 100)} % · {count} fois</small></div>)}</section>
-    <section className="ritual-card"><p className="ritual-label">Mes meilleurs jours</p>
+    <section className="ritual-card"><SectionLabel>Mes meilleurs jours</SectionLabel>
       <div className="focus-week">{byWeekday.map((n, i) => <div key={i} className="focus-col"><span style={{ height: Math.round(n / maxW * 100) + '%' }} /><small>{LETTERS[i]}</small></div>)}</div>
       {byWeekday.some(Boolean) && <p className="sleep-insight">Tu tiens le mieux tes habitudes le {WEEKDAYS[best]!.toLowerCase()}, et le moins le {WEEKDAYS[worst]!.toLowerCase()}.</p>}</section>
-    <section className="ritual-card"><p className="ritual-label">Évolution sur 13 semaines</p>
+    <section className="ritual-card"><SectionLabel>Évolution sur 13 semaines</SectionLabel>
       <div className="focus-week wide">{perWeek.map((n, i) => <div key={weeks[i]} className="focus-col"><span style={{ height: Math.round(n / maxWk * 100) + '%' }} /><small>{new Date(weeks[i] + 'T12:00:00').getDate()}</small></div>)}</div>
       <p className="muted">Nombre d’habitudes cochées par semaine (date du lundi).</p></section>
   </div>;
@@ -446,7 +446,7 @@ function HabitSettings({ habit, today, prayerTime, onSave }: { habit: Entry; tod
   const setRemind = (patch: Record<string, unknown>) => onSave({ remind: { ...remind, time: remind.time ?? '08:00', ...patch } });
   const toggle = (i: number) => { const cur = all ? [0, 1, 2, 3, 4, 5, 6] : days; const next = cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort(); if (next.length) onSave({ days: next.length === 7 ? [] : next }); };
   return <div className="habit-settings">
-    {r.type === 'daily' && <><p className="ritual-label">Répéter le</p>
+    {r.type === 'daily' && <><SectionLabel>Répéter le</SectionLabel>
       <div className="day-chips">{DAY_LETTERS.map((l, i) => { const on = all || days.includes(i);
         return <button key={i} type="button" className={'day-chip' + (on ? ' on' : '')} aria-pressed={on} aria-label={WEEKDAYS_LOWER[i]} onClick={() => toggle(i)}>{l}</button>; })}</div></>}
     <label className="habit-remind"><input type="checkbox" checked={Boolean(remind.on)} onChange={(ev) => setRemind({ on: ev.target.checked })} /> Me le rappeler
@@ -460,7 +460,7 @@ function HabitSettings({ habit, today, prayerTime, onSave }: { habit: Entry; tod
       <select value={Number(remind.mday) || 0} onChange={(ev) => setRemind({ mday: Number(ev.target.value) })}>
         <option value={0}>les 3 derniers jours</option>
         {Array.from({ length: 28 }, (_, i) => <option key={i + 1} value={i + 1}>le {i + 1} du mois</option>)}</select></label>}
-    <p className="ritual-label">Pause</p>
+    <SectionLabel>Pause</SectionLabel>
     {pause && pause.to >= today
       ? <div className="habit-pause"><span>En pause du {shortDate(pause.from)} au {shortDate(pause.to)}. Ta série reste intacte.</span><button className="link-btn small" onClick={() => onSave({ pause: null })}>Reprendre maintenant</button></div>
       : <div className="habit-pause"><span>Jusqu’au</span><input type="date" value={until} min={today} onChange={(ev) => setUntil(ev.target.value)} />

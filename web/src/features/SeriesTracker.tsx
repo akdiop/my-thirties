@@ -79,7 +79,6 @@ export function SeriesTracker({ entries, onUpdate, onAdd, onCreate, onRemove }: 
   const markNext = (e: Entry, show: ShowData, ep: Episode) => { const w = watchedOf(e, show); w.add(ep.id); return saveWatched(e, show, w, onUpdate); };
 
   return <section className="series tvtime">
-    <img className="screen-cover" src="/modules/series.webp" alt="Soirée séries : popcorn et plaid" loading="lazy" />
     <div className="title-row"><h3 className="board-subtitle" style={{ margin: 0 }}>Mes séries</h3><button className="link-btn" onClick={onAdd}>Saisie libre</button></div>
     <SeriesSearch existing={series} onCreate={onCreate} />
     <div className="tv-stats">
@@ -149,7 +148,7 @@ function ShowSheet({ entry, show, onUpdate, onClose, onRemove }: { entry: Entry;
       <div className="tv-sheet-head"><Poster entry={entry} big /><div><h2>{entry.title}</h2>
         <small>{[entry.data.platform, entry.data.genre, show?.status === 'Ended' ? 'Série terminée' : show?.status === 'Running' ? 'En diffusion' : ''].filter(Boolean).join(' · ')}</small>
         {tvId(entry) > 0 && <div className="stars" aria-label="Ma note">{[1, 2, 3, 4, 5].map((i) => <button key={i} aria-label={i + ' étoiles'} onClick={() => void onUpdate(entry, { ...entry.data, rating: String(i === rating ? 0 : i) })}>
-          <Star size={18} fill={i <= rating ? '#C7C0B0' : 'none'} color="#B5A27A" /></button>)}</div>}</div></div>
+          <Star size={18} fill={i <= rating ? '#C7C0B0' : 'none'} color="#C9A867" /></button>)}</div>}</div></div>
       {show?.summary && <p className="tv-summary">{show.summary} <small className="muted">(résumé TVmaze, en anglais)</small></p>}
       {tvId(entry) > 0 ? <div className="gchips small">{['À voir', 'En cours', 'En pause', 'Terminée', 'Abandonnée'].map((s) => <button key={s} className={'gchip' + (s === status ? ' on' : '')} onClick={() => void onUpdate(entry, { ...entry.data, status: s })}>{s}</button>)}</div>
         : <SeriesCard entry={entry} onUpdate={onUpdate} />}
@@ -224,7 +223,7 @@ function SeriesCard({ entry, onUpdate }: { entry: Entry; onUpdate: (e: Entry, d:
           <button aria-label="Épisode suivant vu" onClick={() => step(1)}><Plus size={18} /></button>
         </div>}
       {(status === 'Terminée' || status === 'En cours' || status === 'En pause') && <div className="stars" aria-label="Ma note">{[1, 2, 3, 4, 5].map((i) =>
-        <button key={i} aria-label={i + ' étoiles'} onClick={() => save({ rating: String(i === rating ? 0 : i) })}><Star size={18} fill={i <= rating ? '#C7C0B0' : 'none'} color="#B5A27A" /></button>)}</div>}
+        <button key={i} aria-label={i + ' étoiles'} onClick={() => save({ rating: String(i === rating ? 0 : i) })}><Star size={18} fill={i <= rating ? '#C7C0B0' : 'none'} color="#C9A867" /></button>)}</div>}
     </div>
     {!entry.data.tvmazeId && <LinkToBase entry={entry} onUpdate={onUpdate} />}
     <div className="gchips small">{['En cours', 'En pause', 'Terminée', 'Abandonnée'].filter((s) => s !== status && !(status === 'À voir' && s !== 'Abandonnée')).map((s) =>

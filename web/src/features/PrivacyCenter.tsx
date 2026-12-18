@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { INTEGRATIONS, useIntegrationPrefs } from '../lib/integrations';
+import { SectionIcon } from '../ui/kit';
 
 export function PrivacyCenter() {
   const { prefs, setPref } = useIntegrationPrefs();
@@ -11,7 +12,7 @@ export function PrivacyCenter() {
       : 'Autorisation révoquée pour les prochaines opérations. Les données déjà transmises à un service externe ne peuvent pas être rappelées.');
   };
   return <section className="panel privacy-center">
-    <h2>Mes intégrations et consentements</h2>
+    <h2 className="with-icon"><SectionIcon text="Mes intégrations et consentements" />Mes intégrations et consentements</h2>
     <p className="muted">Toutes les intégrations facultatives sont désactivées par défaut. Les choix sont conservés uniquement dans ce navigateur, sans donnée de santé, de finance ou de journal. Ils ne remplacent pas les autorisations de ton iPhone.</p>
     <div className="privacy-integrations">
       {INTEGRATIONS.map((item) => <div className="privacy-integration" key={item.id}>

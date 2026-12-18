@@ -9,7 +9,7 @@ import { personalizationOn } from '../lib/booster';
 import { almostDone, CAP_HINTS, CAP_KIND, CAP_MODES, capMode, EXPERIMENT_CHECKS, EXPERIMENT_DAYS, EXPERIMENT_KIND, EXPERIMENT_REVIEW, experimentDay, experimentOver, type ExperimentDay } from '../lib/startHelper';
 import { taskBuckets } from './TaskQuick';
 import { StartHelper } from './StartHelper';
-import { Check22 } from '../ui/kit';
+import { Check22, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenPlanner: () => void; onOpenNewYear: (view: 'rituel' | 'semaine') => void; onOpenFocus: () => void; onOpenNotifications: () => void };
@@ -41,7 +41,7 @@ export function DayCap({ entries, onCreate, onUpdate, onOpenPlanner, onOpenNewYe
   };
   return <section className="soft-card day-cap" aria-label="Mon cap du jour">
     {push === 'off' && <button className="cap-alert" onClick={onOpenNotifications}><BellRing size={16} /> Tes rappels sont coupés sur cet appareil. Les réactiver ›</button>}
-    <p className="ritual-label">{own ? 'Mon intention du jour' : 'Intention du jour'}</p>
+    <SectionLabel>{own ? 'Mon intention du jour' : 'Intention du jour'}</SectionLabel>
     <p className="cap-intention">« {intention} »</p>
     <div className="cap-share"><button className="button ghost small" onClick={() => void share()}><Share2 size={14} /> Partager mon intention</button>{shared && <small className="muted">{shared}</small>}</div>
     <div className="chip-row" role="group" aria-label="Mon mode du jour">{CAP_MODES.map((m) => <button key={m} className={'chip' + (mode === m ? ' on' : '')} aria-pressed={mode === m} onClick={() => setMode(m)}>{m}</button>)}</div>
@@ -74,12 +74,12 @@ function Experiment({ entries, today, onCreate, onUpdate }: { entries: Entry[]; 
   const n = experimentDay(start, today);
   const mine = days[today] ?? {};
   const set = (patch: ExperimentDay) => void onUpdate(exp, { ...exp.data, days: { ...days, [today]: { ...mine, ...patch } } });
-  if (experimentOver(start, today)) return <div className="cap-exp"><p className="ritual-label">Bilan de mes 14 jours</p>
+  if (experimentOver(start, today)) return <div className="cap-exp"><SectionLabel>Bilan de mes 14 jours</SectionLabel>
     {EXPERIMENT_REVIEW.map((q) => <label key={q.id} className="planner-field"><span>{q.label}</span>
       <textarea rows={2} value={review[q.id] ?? String((exp.data.review as Record<string, string> | undefined)?.[q.id] ?? '')} onChange={(e) => setReview({ ...review, [q.id]: e.target.value })} /></label>)}
     <button className="button primary small" onClick={() => void onUpdate(exp, { ...exp.data, review: { ...(exp.data.review as object | undefined), ...review }, closed: true })}>Enregistrer mon bilan</button></div>;
   if (!n) return null;
-  return <div className="cap-exp"><p className="ritual-label">Mon expérience · jour {n} sur {EXPERIMENT_DAYS}</p>
+  return <div className="cap-exp"><SectionLabel>Mon expérience · jour {n} sur {EXPERIMENT_DAYS}</SectionLabel>
     {EXPERIMENT_CHECKS.map((c) => <div key={c.id} className="planner-item"><Check22 checked={mine[c.id] === true} label={c.label} onChange={(v) => set({ [c.id]: v })} /><span>{c.label}</span></div>)}
     <label className="planner-field"><span>Un obstacle aujourd’hui ? (facultatif)</span>
       <input defaultValue={mine.obstacle ?? ''} key={today} onBlur={(e) => { if (e.target.value.trim() !== (mine.obstacle ?? '')) set({ obstacle: e.target.value.trim() }); }} /></label>

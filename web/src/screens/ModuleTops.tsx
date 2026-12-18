@@ -28,8 +28,8 @@ export type CuisineTab = 'recettes' | 'semaine' | 'midis' | 'courses' | 'astuces
 export function CuisineTop({ tab, onTab, entries }: { tab: CuisineTab; onTab: (t: CuisineTab) => void; entries: Entry[] }) {
   const recipes = entries.filter((e) => e.kind === 'recipe');
   return <div className="module-top">
-    <HeroPhoto slot="module-cuisine" tone="caramel" label="Cuisine">
-      <div className="hero-title"><h2>Ma cuisine</h2><span>Recettes · Semaine · Midis & batch · Courses · Astuces</span></div>
+    <HeroPhoto slot="module-cuisine" tone="caramel" label="Cuisine" compact>
+      <div className="hero-title"><h2>Que mange-t-on ?</h2><span>Recettes, semaine, midis et courses</span></div>
     </HeroPhoto>
     <Segmented label="Cuisine" value={tab} onChange={onTab} options={[{ value: 'recettes', label: 'Recettes' }, { value: 'semaine', label: 'Semaine' }, { value: 'midis', label: 'Midis' }, { value: 'courses', label: 'Courses' }, { value: 'astuces', label: 'Astuces' }]} />
     {tab === 'recettes' && recipes.length > 0 && <>

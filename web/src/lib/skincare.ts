@@ -25,3 +25,19 @@ export const useBySoon = (e: Entry, today: string) => { const u = useBy(e); if (
 
 export const doneKey = (day: string, m: SkinMoment) => day + ':' + m;
 export const isDoneSkin = (e: Entry, day: string, m: SkinMoment) => Boolean((e.data.done as Record<string, boolean> | undefined)?.[doneKey(day, m)]);
+
+/** Une journée de routine : « fait » si chaque moment prévu est entièrement coché, « commencé » si au moins un produit l'est. */
+export function skinDay(entries: Entry[], day: string): 'fait' | 'commencé' | '' {
+  const moments = SKIN_MOMENTS.filter((m) => routineOf(entries, m).length);
+  if (!moments.length) return '';
+  const full = moments.every((m) => routineOf(entries, m).every((e) => isDoneSkin(e, day, m)));
+  if (full) return 'fait';
+  return moments.some((m) => routineOf(entries, m).some((e) => isDoneSkin(e, day, m))) ? 'commencé' : '';
+}
+/** Jours où le produit a été coché (matin ou soir). */
+export const usedOn = (e: Entry, days: string[]) => days.map((d) => SKIN_MOMENTS.some((m) => isDoneSkin(e, d, m)));
+
+export const SKIN_LOG_KIND = 'peau_jour';
+export const SKIN_FEELS = ['Calme', 'Hydratée', 'Éclatante', 'Sèche', 'Tiraillements', 'Rougeurs', 'Imperfections', 'Brillante'];
+export const skinLogOf = (entries: Entry[], day: string) => entries.find((e) => e.kind === SKIN_LOG_KIND && e.entry_date === day);
+export const skinFeelsOf = (e: Entry | undefined) => (Array.isArray(e?.data.tags) ? e!.data.tags as string[] : []);

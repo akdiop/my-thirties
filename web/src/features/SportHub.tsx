@@ -7,8 +7,10 @@ import { PADEL_RULES, PADEL_VIDEO_SEARCHES, TENNIS_RULES, type RuleSection } fro
 import { NIVEAUX, WORKOUT_PATH, type WorkoutStep } from '../lib/workoutPath';
 import { HeroPhoto } from './HeroPhoto';
 import { LocalVideoPose } from './LocalVideoPose';
+import { SportLog } from './SportLog';
 import { SportNotebook } from './SportNotebook';
 import { SportProgress } from './SportProgress';
+import { HealthLink } from './HealthLink';
 
 type Discipline = 'Pilates' | 'Yoga' | 'Tennis' | 'Padel' | 'Workout';
 type Video = { id?: string; q?: string; title: string };
@@ -167,16 +169,19 @@ export function SportHub({ entries, challengeEntries, onCreate, onGoChallenges }
     objectifs: <Goals discipline={active} entries={entries} onCreate={onCreate} />,
   };
   return <section className="sport-hub">
+    <SportLog entries={entries} onCreate={onCreate} />
+    <HealthLink />
     <div className="pill-tabs" role="tablist">{(Object.keys(SPORTS) as Discipline[]).map((d) =>
       <button key={d} role="tab" aria-selected={active === d} className={active === d ? 'active' : ''} onClick={() => { setActive(d); setOpen(null); }}>{d}</button>)}</div>
-    <HeroPhoto slot={'sport-' + active.toLowerCase()} tone={sport.tone} label={active}>
+    <HeroPhoto slot={'sport-' + active.toLowerCase()} tone={sport.tone} label={active} compact>
       <div className="hero-title"><h2>{active}</h2><span>{sport.tagline}</span></div>
     </HeroPhoto>
-    <div className="sport-menu">{rows.map(({ id, label, icon: Icon }) => <div key={id} className="sport-row-wrap">
-      <button className={'sport-row' + (open === id ? ' open' : '')} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
-        <Icon size={20} /><span>{label}</span><ChevronRight size={17} className="chev" /></button>
-      {open === id && <div className="sport-panel">{panel[id]}</div>}
-    </div>)}</div>
+    <div className="soft-card sport-menu-card"><h3 className="sport-title">Pour aller plus loin</h3>
+      {rows.map(({ id, label, icon: Icon }, i) => <div key={id} className="sport-line-wrap">
+        <button className={'sport-line' + (open === id ? ' open' : '')} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
+          <span className="sport-badge" data-tint={['sauge', 'rose', 'lilas', 'or'][i % 4]}><Icon size={14} strokeWidth={1.8} /></span><span>{label}</span><ChevronRight size={16} className="chev" /></button>
+        {open === id && <div className="sport-panel">{panel[id]}</div>}</div>)}
+    </div>
   </section>;
 }
 

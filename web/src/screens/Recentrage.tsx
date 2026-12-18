@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { RECENTRAGE_EMOTIONS, RECENTRAGE_SUPPORT, RECENTRAGE_TOOLS } from '../lib/booster';
+import { TitleIcon } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onGo: (screen: 'calme' | 'spiritualite' | 'proches') => void };
 
@@ -36,7 +37,7 @@ export function Recentrage({ entries, onCreate, onGo }: Props) {
     return null;
   };
   return <div className="screen recentrage">
-    <header className="tab-head"><h1>Recentrage</h1><p>Choisis ce qui t’aide maintenant. Il n’y a pas d’ordre, ni de durée.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Recentrage" />Recentrage</h1><p>Choisis ce qui t’aide maintenant. Il n’y a pas d’ordre, ni de durée.</p></header>
     <div className="planner-stack">{RECENTRAGE_TOOLS.map((t) => <details key={t.id} className="soft-card recentrage-tool">
       <summary><strong>{t.label}</strong></summary><p className="small">{t.text}</p>{body(t.id)}</details>)}</div>
     {(emotion || free.trim() || facts.trim() || story.trim()) && <button className="button primary wide" disabled={kept} onClick={() => void keep()}>{kept ? 'Gardé dans mon journal émotionnel' : 'Garder dans mon journal émotionnel'}</button>}

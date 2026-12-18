@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const dateValue = (entry: Entry) => entry.entry_date ?? '';
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -18,7 +19,7 @@ export function HealthOverview({ entries }: { entries: Entry[] }) {
   const timeline = entries.filter((e) => e.entry_date && (filter === 'all' || e.kind === filter))
     .sort((a, b) => dateValue(b).localeCompare(dateValue(a))).slice(0, 12);
   return <section className="health-overview">
-    <div className="section-row"><h2>Mon tableau de bord santé</h2></div>
+    <div className="section-row"><h2 className="with-icon"><SectionIcon text="Mon tableau de bord santé" />Mon tableau de bord santé</h2></div>
     <div className="health-stats">
       <div className="stat-card"><span className="eyebrow">DERNIER CYCLE NOTÉ</span>
         <strong>{summary.cycles[0]?.entry_date ? formatDate(summary.cycles[0].entry_date) : 'Non renseigné'}</strong>
@@ -30,7 +31,7 @@ export function HealthOverview({ entries }: { entries: Entry[] }) {
         <strong>{summary.appointments[0]?.entry_date ? formatDate(summary.appointments[0].entry_date) : 'Aucun'}</strong>
         <span className="fineprint">{summary.appointments[0]?.title || 'Tu peux noter tes rendez-vous dans cet espace.'}</span></div>
     </div>
-    <div className="tool-card"><div className="section-row"><h3>Mon historique</h3>
+    <div className="tool-card"><div className="section-row"><h3 className="with-icon"><SectionIcon text="Mon historique" />Mon historique</h3>
       <label>Afficher<select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
         <option value="all">Tout</option><option value="cycle">Cycle</option><option value="sleep">Sommeil</option>
         <option value="symptom">Symptômes</option><option value="mood">Humeur</option></select></label></div>

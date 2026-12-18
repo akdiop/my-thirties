@@ -1,4 +1,5 @@
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 export function TravelTools({ entries, onGenerate }: {
   entries: Entry[];
@@ -7,7 +8,7 @@ export function TravelTools({ entries, onGenerate }: {
   const trips = entries.filter((e) => e.kind === 'trip' && typeof e.data.packing === 'string' && e.data.packing.trim());
   if (!trips.length) return null;
   return <section className="tool-card">
-    <h3>Préparer ma valise</h3>
+    <h3 className="with-icon"><SectionIcon text="Préparer ma valise" />Préparer ma valise</h3>
     <p className="muted">Génère une checklist à partir des affaires notées pour ton voyage.</p>
     {trips.map((trip) => <div key={trip.id} className="travel-row">
       <span>{trip.title}</span>

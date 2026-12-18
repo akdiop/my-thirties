@@ -3,7 +3,7 @@ import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { DISTORSIONS, echelleOf, EMOTIONS, exercices, FICHES, OUTILS, progres, PSYCHO_POSITIVE, QUESTIONS_SOCRATIQUES, TCC_ECHELLE, TCC_KIND, type Force, type Marche, type Outil } from '../lib/tcc';
 import { isoOf } from '../lib/rituals';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { QuatreAccords } from '../features/QuatreAccords';
 import { OUTILS_ACCORDS } from '../lib/quatreAccords';
 
@@ -22,14 +22,14 @@ export function Tcc({ entries, onCreate, onUpdate, onRemove }: Props) {
       else await onCreate({ module: 'equilibre', kind: TCC_KIND, title: open.outil.nom, entry_date: isoOf(new Date()), data: { outil: open.outil.id, values } }); setOpen(null); }}
     onRemove={open.entry ? async () => { await onRemove(open.entry!); setOpen(null); } : undefined} /></div>;
   return <div className="screen tcc">
-    <header className="tab-head"><h1>Mes outils TCC</h1><p>Comprendre ce qui se passe, et s’entraîner à faire autrement</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes outils TCC" />Mes outils TCC</h1><p>Comprendre ce qui se passe, et s’entraîner à faire autrement</p></header>
     <Segmented label="TCC" value={tab} onChange={setTab} options={[{ value: 'outils', label: 'Exercices' }, { value: 'comprendre', label: 'Comprendre' }, { value: 'echelle', label: 'Mon échelle' }, { value: 'journal', label: 'Mon suivi' }]} />
     {tab === 'outils' && <div className="stack-8">{OUTILS.map((o) => <button key={o.id} className="med-row" onClick={() => setOpen({ outil: o })}>
       <span className="workout-title"><strong>{o.nom}</strong><small>{o.but}</small></span><ChevronRight size={16} /></button>)}
-      <p className="ritual-label">Les Quatre Accords</p>
+      <SectionLabel>Les Quatre Accords</SectionLabel>
       {OUTILS_ACCORDS.map((o) => <button key={o.id} className="med-row" onClick={() => setOpen({ outil: o })}>
         <span className="workout-title"><strong>{o.nom}</strong><small>{o.but}</small></span><ChevronRight size={16} /></button>)}
-      <p className="ritual-label">Psychologie positive</p>
+      <SectionLabel>Psychologie positive</SectionLabel>
       {PSYCHO_POSITIVE.map((o) => <button key={o.id} className="med-row" onClick={() => setOpen({ outil: o })}>
         <span className="workout-title"><strong>{o.nom}</strong><small>{o.but}</small></span><ChevronRight size={16} /></button>)}</div>}
     {tab === 'comprendre' && <Understand entries={entries} />}
@@ -58,7 +58,7 @@ export function Worksheet({ outil, entry, echelle, onSave, onClose, onRemove, ba
       if (f.type === 'forces') return <Forces key={f.id} label={f.label} rows={Array.isArray(v[f.id]) ? (v[f.id] as Force[]) : []} onChange={(r) => set(f.id, r)} />;
       const opts = f.type === 'emotions' ? EMOTIONS : f.type === 'echelle' ? echelle.map((m) => m.text) : f.type === 'distorsions' ? DISTORSIONS.map((d) => d.id) : f.options ?? [];
       const multi = f.type === 'emotions' || f.type === 'distorsions' || f.type === 'multi';
-      return <div key={f.id}><p className="ritual-label">{f.label}</p>
+      return <div key={f.id}><SectionLabel>{f.label}</SectionLabel>
         {f.type === 'echelle' && !opts.length && <p className="muted small">Ajoute d’abord des marches dans « Mon échelle ».</p>}
         <div className="chip-row">{opts.map((o) => { const on = multi ? has(f.id).includes(o) : v[f.id] === o;
           return <button key={o} type="button" className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => (multi ? toggle(f.id, o) : set(f.id, on ? '' : o))}>
@@ -116,7 +116,7 @@ function Journal({ list, onOpen }: { list: ReturnType<typeof exercices>; onOpen:
 function Forces({ label, rows, onChange }: { label: string; rows: Force[]; onChange: (r: Force[]) => void }) {
   const [name, setName] = useState('');
   const upd = (i: number, d: Partial<Force>) => onChange(rows.map((r, k) => (k === i ? { ...r, ...d } : r)));
-  return <div className="form-stack"><p className="ritual-label">{label}</p>
+  return <div className="form-stack"><SectionLabel>{label}</SectionLabel>
     {rows.map((r, i) => { const gap = r.potentiel - r.usage;
       return <div key={i} className="tcc-force"><div className="tcc-force-head"><strong>{r.force}</strong>
         <span className={'pill' + (gap < 0 ? ' warn' : '')}>{gap > 0 ? '+' + gap + ' à gagner' : gap < 0 ? 'utilisée plus que possible' : 'à sa place'}</span>

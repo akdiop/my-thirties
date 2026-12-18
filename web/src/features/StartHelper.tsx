@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { Entry } from '../lib/cloud';
 import { START_MINUTES, START_REASONS } from '../lib/startHelper';
 import { bell, unlockSound } from '../lib/sound';
+import { SectionLabel } from '../ui/kit';
 
 /** « Je n'arrive pas à commencer » : je choisis ce qui bloque, l'app propose une seule action et un minuteur de 5 minutes. */
 export function StartHelper({ task, onClose, onStarted }: { task: Entry; onClose: () => void; onStarted: () => void }) {
@@ -25,9 +26,9 @@ export function StartHelper({ task, onClose, onStarted }: { task: Entry; onClose
       <button className="icon-btn preview-close" aria-label="Fermer" onClick={onClose}><X size={20} /></button>
       <h2>{task.title}</h2>
       {left === null ? <>
-        <p className="ritual-label">Qu’est-ce qui bloque ?</p>
+        <SectionLabel>Qu’est-ce qui bloque ?</SectionLabel>
         <div className="chip-row">{START_REASONS.map((r) => <button key={r.id} className={'chip' + (reason === r.id ? ' on' : '')} aria-pressed={reason === r.id} onClick={() => setReason(r.id)}>{r.label}</button>)}</div>
-        {action && <div className="ritual-card accent start-action"><p className="ritual-label">Ta seule action</p><p>{action}</p>
+        {action && <div className="ritual-card accent start-action"><SectionLabel>Ta seule action</SectionLabel><p>{action}</p>
           <button className="button primary wide" onClick={start}>Je lance {START_MINUTES} minutes</button></div>}
       </> : <div className="start-timer" role="timer" aria-live="polite">
         <p>{action}</p>

@@ -6,7 +6,7 @@ import { addIso, autoCount, streakOf, streakUnit, clampN, cycleRestOn, daysOf, d
 export const DAILY_KIND = 'daily';
 export const NOTE_KIND = 'note';
 export const HABIT_KIND = 'habit';
-export const RITUAL_KINDS = [DAILY_KIND, NOTE_KIND, HABIT_KIND, 'vision', 'objectif', 'roue', 'parcours_progressif', 'meditation', 'focus', 'sommeil', 'complement', 'reglages_accueil', 'rituel_annee', 'a_racheter', 'skincare', 'reglages_integrations', 'proche', 'lecture', 'envie', 'panda', 'invocations', 'programme_3mois', 'lecture_coran', 'carnet_page', 'voeu', 'carnet_reglages', 'gratitude_jour', 'gratitude_reglages', 'tcc', 'tcc_echelle', 'hsp', 'ressenti', 'theme_astral', 'citation_perso', 'jardin', 'coran', 'planner', 'cap_reglages', 'experience_14', 'fonctionnement', 'communication', 'idee'];
+export const RITUAL_KINDS = [DAILY_KIND, NOTE_KIND, HABIT_KIND, 'vision', 'objectif', 'roue', 'parcours_progressif', 'meditation', 'focus', 'sommeil', 'complement', 'reglages_accueil', 'rituel_annee', 'a_racheter', 'skincare', 'peau_jour', 'reglages_integrations', 'proche', 'lecture', 'envie', 'panda', 'invocations', 'programme_3mois', 'lecture_coran', 'carnet_page', 'voeu', 'carnet_reglages', 'gratitude_jour', 'gratitude_reglages', 'tcc', 'tcc_echelle', 'hsp', 'ressenti', 'theme_astral', 'citation_perso', 'jardin', 'coran', 'planner', 'cap_reglages', 'experience_14', 'fonctionnement', 'communication', 'idee'];
 
 export const MOODS: { value: string; icon: GlyphName; tint: Tint }[] = [
   { value: 'Épuisée', icon: 'battery', tint: 'rose' }, { value: 'Fatiguée', icon: 'rain', tint: 'ardoise' }, { value: 'Neutre', icon: 'meh', tint: 'or' },
@@ -274,7 +274,7 @@ export const noteType = (id: unknown) => NOTE_TYPES.find((t) => t.id === id) ?? 
 /* ---------- Couleurs (à la place des photos) ---------- */
 /** Palette beige, crème, sauge, caramel, chocolat de l'app : un fond doux et une couleur d'accent. */
 export const SWATCHES = [
-  ['#EBE8E0', '#9A8F75'], ['#DDE5D7', '#5F7A59'], ['#ECEAE5', '#9C9482'], ['#E4E0D8', '#7E7254'],
+  ['#EBE8E0', '#9A8F75'], ['#DDE5D7', '#5F7A59'], ['#ECEAE5', '#9C9482'], ['#EFEAE2', '#5E7553'],
   ['#E6E3DB', '#8C8168'], ['#e6e3dc', '#6b6862'], ['#EADFEA', '#86688A'], ['#EDEAE2', '#998A66'],
 ] as const;
 export const swatchOf = (key: string) => SWATCHES[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 3) % SWATCHES.length]!;

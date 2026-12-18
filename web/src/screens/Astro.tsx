@@ -13,7 +13,7 @@ import { VISION_KIND } from '../lib/growth';
 import { exercicesHsp, progresHsp } from '../lib/hypersensibilite';
 import { hijriLabel, hijriOf, spiritualDay } from '../lib/hijri';
 import { cheminDeVie, ficheAffectif, ficheExpression, ficheIslam, nombresDuNom, numerologieOf, SENS_NOMBRES, type Numero, type Fiche, type MaNumerologie } from '../lib/numerologie';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -38,13 +38,13 @@ export function Astro({ entries, profile, onCreate, onUpdate, onRemove, onGo, on
     setImporting(false);
   };
   if (!saved || importing) return <div className="screen astro">
-    <header className="tab-head"><h1>Mon thème astral</h1><p>Mon ciel de naissance, pour mieux me connaître</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>Mon ciel de naissance, pour mieux me connaître</p></header>
     <ImportChart onSave={store} onCancel={saved ? () => setImporting(false) : undefined} />
   </div>;
   const chart = saved.chart, numero = numerologieOf(saved.entry.data);
   const TABS: [Tab, string][] = [['theme', 'Thème'], ['portrait', 'Portrait'], ['ciel', 'Ciel du jour'], ['planetes', 'Planètes'], ['maisons', 'Maisons'], ['aspects', 'Aspects'], ['numero', 'Numérologie'], ['lunes', 'Lunes'], ['proches', 'Proches'], ['pistes', 'Pistes'], ['comprendre', 'Repères']];
   return <div className="screen astro">
-    <header className="tab-head"><h1>Mon thème astral</h1><p>{syntheseOf(chart).trio}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>{syntheseOf(chart).trio}</p></header>
     <div className="gchips small astro-tabs" role="tablist" aria-label="Thème astral">{TABS.map(([v, l]) =>
       <button key={v} type="button" role="tab" aria-selected={tab === v} className={'gchip' + (tab === v ? ' on' : '')} onClick={() => setTab(v)}>{l}</button>)}</div>
     {tab === 'portrait' && <Portrait chart={chart} numero={numero} entries={entries} profile={profile} onCreate={onCreate} onRemove={onRemove} />}
@@ -68,7 +68,7 @@ function ImportChart({ onSave, onCancel, title = 'Importer mon thème', withName
   const preview = useMemo(() => (text.trim() ? parseEvozen(text) : null), [text]);
   return <div className="stack-8">
     <section className="ritual-card form-stack">
-      <p className="ritual-label">{title}</p>
+      <SectionLabel>{title}</SectionLabel>
       {withName && <label>Prénom<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} /></label>}
       <p className="muted">Copie le texte de ton thème Evozen (au minimum le tableau « Planètes du ciel de naissance » et la ligne de l’ascendant), puis colle-le ici. Il reste dans tes données privées.</p>
       <textarea rows={8} value={text} aria-label="Texte du thème" placeholder={'Ascendant Lion\nSitué en Lion à 09°17\n…\nSoleil Capricorne 26°51 VI\nLune Gémeaux 26°16 XI\n…'} onChange={(e) => { setText(e.target.value); setError(''); }} />
@@ -93,7 +93,7 @@ function Wheel({ chart }: { chart: Chart }) {
   // Étiquettes écartées d'au moins 9° pour rester lisibles quand plusieurs planètes se suivent ; un trait les relie à leur position.
   const labels = planets.map(lonOf);
   for (let pass = 0; pass < 30; pass++) for (let i = 1; i < labels.length; i++) { const gap = labels[i]! - labels[i - 1]!; if (gap < 9) { const push = (9 - gap) / 2; labels[i - 1]! -= push; labels[i]! += push; } }
-  const tone = { fluide: '#5F7A59', tendu: '#B08A6E', ajustement: '#C2B48C', fusion: '#7E7254' } as const;
+  const tone = { fluide: '#5F7A59', tendu: '#C58F94', ajustement: '#C2B48C', fusion: '#5E7553' } as const;
   return <svg className="astro-wheel" viewBox="0 0 320 320" role="img" aria-label="Roue de mon thème astral">
     <circle cx={C} cy={C} r={152} className="w-outer" /><circle cx={C} cy={C} r={124} className="w-ring" /><circle cx={C} cy={C} r={64} className="w-inner" />
     {SIGNS.map((s, i) => { const a = pt(i * 30, 124), b = pt(i * 30, 152), m = pt(i * 30 + 15, 138);
@@ -110,9 +110,9 @@ function LectureCard({ l, onWrite }: { l: Lecture; onWrite?: Write }) {
   const [answer, setAnswer] = useState(''), [open, setOpen] = useState(false), [done, setDone] = useState(false);
   return <div className="astro-lecture">
     <p className="astro-essentiel">{l.essentiel}</p>
-    {l.details?.map((d) => <div key={d.titre} className="astro-detail"><p className="ritual-label">{d.titre}</p><p>{d.texte}</p></div>)}
-    {l.forces.length > 0 && <><p className="ritual-label">Mes forces</p><ul className="astro-list">{l.forces.map((f) => <li key={f}>{f}</li>)}</ul></>}
-    {l.vigilance.length > 0 && <><p className="ritual-label">Points de vigilance</p><ul className="astro-list soft">{l.vigilance.map((f) => <li key={f}>{f}</li>)}</ul></>}
+    {l.details?.map((d) => <div key={d.titre} className="astro-detail"><SectionLabel>{d.titre}</SectionLabel><p>{d.texte}</p></div>)}
+    {l.forces.length > 0 && <><SectionLabel>Mes forces</SectionLabel><ul className="astro-list">{l.forces.map((f) => <li key={f}>{f}</li>)}</ul></>}
+    {l.vigilance.length > 0 && <><SectionLabel>Points de vigilance</SectionLabel><ul className="astro-list soft">{l.vigilance.map((f) => <li key={f}>{f}</li>)}</ul></>}
     <p className="astro-conseil"><strong>Conseil</strong> {l.conseil}</p>
     {onWrite && (done ? <p className="muted">Ajouté à ton journal.</p> : open ? <div className="form-stack">
       <label>{l.question}<textarea rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>
@@ -129,17 +129,17 @@ function Overview({ chart, entries, today, onWrite, onReimport, onPrint, onGo }:
   return <div className="stack-8">
     <section className="ritual-card astro-wheel-card"><Wheel chart={chart} />
       <p className="fineprint">Ascendant à gauche · lignes vertes : aspects fluides · lignes caramel : tensions · {chart.naissance}</p></section>
-    {cle && <section className="ritual-card"><p className="ritual-label">Ma clé du jour</p><p className="astro-essentiel">{cle.conseil}</p><small className="muted">{cle.titre}</small>
+    {cle && <section className="ritual-card"><SectionLabel>Ma clé du jour</SectionLabel><p className="astro-essentiel">{cle.conseil}</p><small className="muted">{cle.titre}</small>
       <DuaDuJour chart={chart} today={today} /><CitationDuJour entries={entries} today={today} /></section>}
     <div className="astro-trio">{big.map((p) => { const sg = signOf(p.sign)!; return <div key={p.id} className="soft-card">
       <small className="ritual-label">{planetOf(p.id)!.label}</small><strong>{sg.label}</strong><small className="muted">{sg.mots.join(' · ')}</small></div>; })}</div>
-    <section className="ritual-card"><p className="ritual-label">Ma synthèse</p>
+    <section className="ritual-card"><SectionLabel>Ma synthèse</SectionLabel>
       <p className="astro-essentiel">Un thème dominé par l’élément <strong>{s.element}</strong> ({ELEMENT_SENS[s.element]}), puis {s.element2} ({ELEMENT_SENS[s.element2]}), et par le mode <strong>{s.mode}</strong> ({MODE_SENS[s.mode]}).
         {s.maison && <> La maison la plus habitée est la <strong>{HOUSES[s.maison.n - 1]!.nom}</strong> ({s.maison.planetes.join(', ')}) : {HOUSES[s.maison.n - 1]!.domaine.charAt(0).toLowerCase() + HOUSES[s.maison.n - 1]!.domaine.slice(1)}</>}</p>
       {b.elements.map(([el, n]) => <div key={el} className="habit-rate"><span>{el}</span><Bar value={n / max} tone={el === 'Terre' ? 'olive' : el === 'Eau' ? 'sauge' : 'caramel'} /><small>{n}</small></div>)}
       <p className="fineprint">Planètes personnelles et ascendant comptent double.</p></section>
     {big.map((p) => { const l = lectureSigne(p) ?? lectureGenerique(p); return <details key={p.id} className="soft-card"><summary className="ritual-label">{l.titre}</summary><LectureCard l={l} onWrite={onWrite} /></details>; })}
-    {solaire && <section className="ritual-card"><p className="ritual-label">Mon anniversaire solaire</p>
+    {solaire && <section className="ritual-card"><SectionLabel>Mon anniversaire solaire</SectionLabel>
       <p className="astro-essentiel">{solaire.days === 0 ? 'Joyeux anniversaire : ta nouvelle année solaire commence aujourd’hui.' : 'Ta nouvelle année solaire commence dans ' + solaire.days + ' jour' + (solaire.days > 1 ? 's' : '') + ', le ' + new Date(solaire.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' : tes ' + solaire.age + ' ans.'}</p>
       {solaire.days <= 45 && <>{SOLAIRE_QUESTIONS.map((q) => <details key={q} className="astro-q"><summary>{q}</summary><LectureCard l={{ titre: q, essentiel: '', forces: [], vigilance: [], conseil: 'Prends le temps : quelques lignes suffisent.', question: q }} onWrite={onWrite} /></details>)}</>}
       <div className="button-group"><button className="button secondary small" onClick={() => onGo('boussole')}>Ma boussole et ma vision</button><button className="button ghost small" onClick={() => onGo('bilan')}>Mon bilan</button></div></section>}
@@ -188,19 +188,19 @@ function Pistes({ chart, entries, numero, onWrite, onCreate, onGo, onJardin }: {
     setAdded((a) => [...a, h.title]);
   };
   return <div className="stack-8">
-    {PISTES.map((p) => <section key={p.domaine} className="ritual-card"><p className="ritual-label">{p.domaine}</p><ul className="astro-list">{p.points.map((x) => <li key={x}>{x}</li>)}</ul></section>)}
-    <section className="ritual-card"><p className="ritual-label">Des habitudes inspirées de mon thème</p>
+    {PISTES.map((p) => <section key={p.domaine} className="ritual-card"><SectionLabel>{p.domaine}</SectionLabel><ul className="astro-list">{p.points.map((x) => <li key={x}>{x}</li>)}</ul></section>)}
+    <section className="ritual-card"><SectionLabel>Des habitudes inspirées de mon thème</SectionLabel>
       {HABITUDES_THEME.map((h) => { const on = habits.has(h.title) || added.includes(h.title);
         return <div key={h.title} className="astro-habit"><span className="workout-title"><strong>{h.title}</strong><small>{h.why} · {h.source} · {h.freq === 'daily' ? 'chaque jour' : h.n + ' fois par semaine'}</small></span>
           <button className="button ghost small" disabled={on} onClick={() => void add(h)}>{on ? 'Ajoutée' : 'Ajouter'}</button></div>; })}
       <button className="link-btn small" onClick={() => onGo('habits')}>Voir mes habitudes</button></section>
-    <section className="ritual-card"><p className="ritual-label">Mes points de vigilance, avec mes outils TCC</p>
+    <section className="ritual-card"><SectionLabel>Mes points de vigilance, avec mes outils TCC</SectionLabel>
       {TCC_THEME.map((t) => <div key={t.vigilance} className="astro-def"><strong>{t.vigilance}</strong><small className="muted">{t.source}</small><p>Piège de pensée à repérer : <em>{t.distorsion}</em>. Outil : <strong>{t.outil}</strong>.</p>
         {(() => { const n = ALLAH_NAMES.find((x) => x.tr === t.nom); return n ? <p className="astro-nom">Un Nom d’Allah à méditer : <span lang="ar" dir="rtl">{n.ar}</span> <strong>{n.tr}</strong>, {n.fr.charAt(0).toLowerCase() + n.fr.slice(1)}</p> : null; })()}
         {onJardin && <button className="link-btn small" onClick={() => onJardin(t.jardin)}>Lire le chapitre {t.jardin} du Jardin des vertueux</button>}</div>)}
       <button className="button secondary small" onClick={() => onGo('tcc')}>Ouvrir mes outils TCC</button></section>
     <CoachTheme chart={chart} numero={numero} />
-    <section className="ritual-card"><p className="ritual-label">Questions pour mon journal</p>
+    <section className="ritual-card"><SectionLabel>Questions pour mon journal</SectionLabel>
       {questions.map((l) => <details key={l.titre} className="astro-q"><summary>{l.question}</summary><LectureCard l={{ ...l, forces: [], vigilance: [], details: [] }} onWrite={onWrite} /></details>)}</section>
   </div>;
 }
@@ -210,7 +210,7 @@ function CoachTheme({ chart, numero }: { chart: Chart; numero: MaNumerologie }) 
   const { prefs } = useIntegrationPrefs();
   const [q, setQ] = useState(''), [answer, setAnswer] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const num = [numero.expression && 'expression ' + numero.expression.n + (numero.expression.maitre ? ' (maître ' + numero.expression.maitre + ')' : ''), numero.affectif && 'vie affective ' + numero.affectif.n + (numero.affectif.maitre ? ' (maître ' + numero.affectif.maitre + ')' : '')].filter(Boolean).join(', ');
-  return <section className="ritual-card form-stack"><p className="ritual-label">Mon coach thème astral</p>
+  return <section className="ritual-card form-stack"><SectionLabel>Mon coach thème astral</SectionLabel>
     {!prefs.assistant ? <p className="privacy-hint">Le coach utilise l’assistant IA. Active-le dans Profil → Centre de confidentialité pour lui poser une question.</p> : <>
       <p className="muted">Il lit ton thème (positions et lectures) seulement quand tu lui poses une question.</p>
       <input value={q} maxLength={300} placeholder="Ex. Comment éviter de me surmener avec mon thème ?" aria-label="Question au coach" onChange={(e) => setQ(e.target.value)} />
@@ -243,10 +243,10 @@ function CitationDuJour({ entries, today }: { entries: Entry[]; today: string })
 function Ciel({ chart }: { chart: Chart }) {
   const t = transitsOf(chart, new Date()), ph = moonPhaseOf(new Date());
   return <div className="stack-8">
-    <section className="ritual-card"><p className="ritual-label">En ce moment</p>
+    <section className="ritual-card"><SectionLabel>En ce moment</SectionLabel>
       <p className="astro-essentiel">Le Soleil est en <strong>{t.soleil.sign.label}</strong> ({degLabel(t.soleil.deg)}) : {t.soleil.sign.mots.join(', ')} colorent la période.</p>
       <p className="astro-essentiel">La Lune est en <strong>{t.lune.sign.label}</strong> ({PHASE_LABEL[ph.phase].toLowerCase()}, {ph.eclat} % éclairée) : une humeur du jour plutôt tournée vers {t.lune.sign.mots[0]}.</p></section>
-    <section className="ritual-card"><p className="ritual-label">Mes transits du jour</p>
+    <section className="ritual-card"><SectionLabel>Mes transits du jour</SectionLabel>
       {!t.transits.length && <p className="muted">Aucun transit serré du Soleil ou de la Lune sur ton thème aujourd’hui : une journée sans accent particulier.</p>}
       {t.transits.map((x) => <div key={x.astre + x.cible.id} className="astro-def"><strong>{x.astre} {x.type.label.toLowerCase()} ton {planetOf(x.cible.id)!.label}</strong>
         <small className="muted">{x.astre} en {x.sign.label} · ton {planetOf(x.cible.id)!.label} en {signOf(x.cible.sign)!.label} · écart {x.orb}°</small>
@@ -267,14 +267,14 @@ function Portrait({ chart, numero, entries, profile, onCreate, onRemove }: { cha
   const hsp = progresHsp(exercicesHsp(entries));
   const nb = (label: string, n?: Numero) => n && <span key={label}><small className="muted">{label}</small><strong>{n.n}{n.maitre ? ' / ' + n.maitre : ''}</strong></span>;
   return <div className="stack-8">
-    <section className="ritual-card"><p className="ritual-label">Qui je suis, en un regard</p>
+    <section className="ritual-card"><SectionLabel>Qui je suis, en un regard</SectionLabel>
       <p className="astro-essentiel"><strong>{s.trio}</strong>. Dominante {s.element.toLowerCase()} ({ELEMENT_SENS[s.element]}), mode {s.mode.toLowerCase()}{s.maison ? ', avec une maison ' + ROMAN[s.maison.n] + ' très habitée : ' + HOUSES[s.maison.n - 1]!.domaine.charAt(0).toLowerCase() + HOUSES[s.maison.n - 1]!.domaine.slice(1) : '.'}</p>
       <div className="astro-reperes">{nb('Chiffre d’expression', numero.expression)}{nb('Vie affective', numero.affectif)}{nb('Chemin de vie', chemin ?? undefined)}</div></section>
-    {forces.length > 0 && <section className="ritual-card"><p className="ritual-label">Mes forces</p><ul className="astro-list">{forces.map((f) => <li key={f}>{f}</li>)}</ul></section>}
-    {(me.values.length > 0 || typeof vision.words === 'string' && vision.words) && <section className="ritual-card"><p className="ritual-label">Mes valeurs et ma vision</p>
+    {forces.length > 0 && <section className="ritual-card"><SectionLabel>Mes forces</SectionLabel><ul className="astro-list">{forces.map((f) => <li key={f}>{f}</li>)}</ul></section>}
+    {(me.values.length > 0 || typeof vision.words === 'string' && vision.words) && <section className="ritual-card"><SectionLabel>Mes valeurs et ma vision</SectionLabel>
       {me.values.length > 0 && <div className="chip-row">{me.values.map((v) => <span key={v} className="chip on static">{v}</span>)}</div>}
       {typeof vision.words === 'string' && vision.words && <p className="astro-essentiel">{vision.words}</p>}</section>}
-    {(hsp.aide.length > 0 || hsp.declencheurs.length > 0) && <section className="ritual-card"><p className="ritual-label">Ma sensibilité</p>
+    {(hsp.aide.length > 0 || hsp.declencheurs.length > 0) && <section className="ritual-card"><SectionLabel>Ma sensibilité</SectionLabel>
       {hsp.aide.length > 0 && <p className="astro-essentiel">Ce qui m’aide : {hsp.aide.slice(0, 4).map((x) => x.nom).join(', ')}.</p>}
       {hsp.declencheurs.length > 0 && <p className="astro-essentiel">Ce qui me vide : {hsp.declencheurs.slice(0, 4).map((x) => x.nom).join(', ')}.</p>}</section>}
     <Citations entries={entries} chart={chart} onCreate={onCreate} onRemove={onRemove} />
@@ -286,7 +286,7 @@ function Citations({ entries, chart, onCreate, onRemove }: { entries: Entry[]; c
   const list = entries.filter((e) => e.kind === CITATION_KIND);
   const [texte, setTexte] = useState(''), [source, setSource] = useState(''), [lien, setLien] = useState('');
   const liens = [...new Set(chart.placements.filter((p) => ['soleil', 'lune', 'ascendant'].includes(p.id)).map((p) => signOf(p.sign)!.label)), 'Le 2', 'Le 11'];
-  return <section className="ritual-card form-stack"><p className="ritual-label">Mes citations inspirantes</p>
+  return <section className="ritual-card form-stack"><SectionLabel>Mes citations inspirantes</SectionLabel>
     <p className="muted">Ajoute une citation, un verset ou un hadith avec sa source exacte : il apparaîtra avec ta clé du jour.</p>
     {list.map((c) => <div key={c.id} className="astro-citation-row"><blockquote className="astro-citation">« {String(c.data.texte)} »<small className="muted">{String(c.data.source)}{c.data.lien ? ' · ' + String(c.data.lien) : ''}</small></blockquote>
       <button className="link-btn small" onClick={() => void onRemove(c)}>Retirer</button></div>)}
@@ -306,21 +306,21 @@ function Numerologie({ numero, chart }: { numero: MaNumerologie; chart: Chart })
   const blocs = [{ titre: 'Mon chiffre d’expression', n: numero.expression, fiche: ficheExpression }, { titre: 'Mon chiffre de vie affective', n: numero.affectif, fiche: ficheAffectif }];
   if (!numero.expression && !numero.affectif) return <p className="muted">Ta numérologie n’est pas encore enregistrée.</p>;
   return <div className="stack-8">{blocs.map((b) => b.n && <section key={b.titre} className="ritual-card">
-    <p className="ritual-label">{b.titre}</p>
+    <SectionLabel>{b.titre}</SectionLabel>
     <div className="astro-numero"><strong>{b.n.n}</strong>{b.n.maitre && <span>Nombre maître {b.n.maitre}</span>}</div>
     {[b.fiche(b.n.n), b.fiche(b.n.maitre)].filter((f): f is Fiche => Boolean(f)).map((f) => <details key={f.titre} className="soft-card" open={f === b.fiche(b.n!.n)}><summary className="ritual-label">{f.titre}</summary>
       {f.devise && <p className="astro-essentiel"><em>{f.devise}</em></p>}
       {f.reperes && <div className="astro-reperes">{f.reperes.map(([k, v]) => <span key={k}><small className="muted">{k}</small>{v}</span>)}</div>}
-      {f.sections.map((x) => <div key={x.titre} className="astro-detail"><p className="ritual-label">{x.titre}</p><p>{x.texte}</p></div>)}
-      {f.offrir && <><p className="ritual-label">Ce qui me touche comme cadeau</p><ul className="astro-list">{f.offrir.map((o) => <li key={o}>{o}</li>)}</ul></>}
+      {f.sections.map((x) => <div key={x.titre} className="astro-detail"><SectionLabel>{x.titre}</SectionLabel><p>{x.texte}</p></div>)}
+      {f.offrir && <><SectionLabel>Ce qui me touche comme cadeau</SectionLabel><ul className="astro-list">{f.offrir.map((o) => <li key={o}>{o}</li>)}</ul></>}
     </details>)}
   </section>)}
-    {chemin && <section className="ritual-card"><p className="ritual-label">Mon chemin de vie (calculé avec ma date de naissance)</p>
+    {chemin && <section className="ritual-card"><SectionLabel>Mon chemin de vie (calculé avec ma date de naissance)</SectionLabel>
       <div className="astro-numero"><strong>{chemin.n}</strong>{chemin.maitre && <span>Nombre maître {chemin.maitre}</span>}</div>
       <p className="astro-essentiel">{SENS_NOMBRES[chemin.maitre ?? chemin.n]}</p></section>}
     {ficheIslam(numero.expression?.n ?? numero.affectif?.n) && (() => { const f = ficheIslam(numero.expression?.n ?? numero.affectif?.n)!;
-      return <section className="ritual-card"><p className="ritual-label">Dans la tradition islamique</p><p className="astro-essentiel"><strong>{f.titre}</strong></p>
-        {f.sections.map((x) => <div key={x.titre} className="astro-detail"><p className="ritual-label">{x.titre}</p><p>{x.texte}</p></div>)}</section>; })()}
+      return <section className="ritual-card"><SectionLabel>Dans la tradition islamique</SectionLabel><p className="astro-essentiel"><strong>{f.titre}</strong></p>
+        {f.sections.map((x) => <div key={x.titre} className="astro-detail"><SectionLabel>{x.titre}</SectionLabel><p>{x.texte}</p></div>)}</section>; })()}
   </div>;
 }
 
@@ -330,8 +330,8 @@ function Lunes({ chart, entries, onWrite, onCreate, onGo }: { chart: Chart; entr
   const list = useMemo(() => lunaisons(new Date(Date.now() - 86_400_000), 8, chart), [chart]);
   const [added, setAdded] = useState<string[]>([]);
   return <div className="stack-8"><p className="muted">Dates calculées par l’app (calcul astronomique), à l’heure de ton téléphone. La nouvelle lune invite à poser une intention, la pleine lune à faire le bilan et à lâcher.</p>
-    <section className="ritual-card"><p className="ritual-label">Aujourd’hui : {PHASE_LABEL[now.phase].toLowerCase()} ({now.eclat} % éclairée)</p>
-      <p className="ritual-label">Mon humeur selon la Lune</p>
+    <section className="ritual-card"><SectionLabel>Aujourd’hui : {PHASE_LABEL[now.phase].toLowerCase()} ({now.eclat} % éclairée)</SectionLabel>
+      <SectionLabel>Mon humeur selon la Lune</SectionLabel>
       {bilan.total < 8 ? <p className="muted">Note ton humeur dans Mon jour : dès une dizaine de jours, tu verras ici si certaines phases te réussissent mieux.</p>
         : bilan.rows.map((r) => <div key={r.phase} className="habit-rate"><span>{r.label}</span><Bar value={(r.moyenne ?? 0) / 5} tone="sauge" /><small>{r.moyenne === null ? '·' : r.moyenne + '/5'} · {r.n} j</small></div>)}
       {bilan.total >= 8 && <p className="fineprint">Moyenne de tes humeurs notées (1 = épuisée, 5 = rayonnante) selon la phase de la Lune ce jour-là.</p>}</section>
@@ -370,7 +370,7 @@ function Proches({ chart, entries, onCreate, onUpdate, onRemove }: { chart: Char
     {list.map(({ entry, nom, chart: c }) => { const s = synastry(chart, c);
       return <details key={entry.id} className="soft-card"><summary className="astro-sum"><span className="astro-abbr">{nom.slice(0, 2)}</span><span className="workout-title"><strong>{nom}</strong><small>{syntheseOf(c).trio} · {s.score}/{s.pairs.length} affinités d’éléments</small></span></summary>
         {s.pairs.map((p) => <p key={p.id} className="astro-essentiel">{ELEM[p.id]} : toi en {signOf(p.a.sign)!.label}, {nom} en {signOf(p.b.sign)!.label}, {p.accord ? 'des éléments qui s’entendent (' + signOf(p.a.sign)!.element + ' et ' + signOf(p.b.sign)!.element + ').' : 'des éléments différents, à apprivoiser (' + signOf(p.a.sign)!.element + ' et ' + signOf(p.b.sign)!.element + ').'}</p>)}
-        {s.aspects.length > 0 && <><p className="ritual-label">Vos liens les plus forts</p><ul className="astro-list">{s.aspects.slice(0, 6).map((x) => <li key={x.a.id + x.b.id}>Ton {planetOf(x.a.id)!.label} {x.type.label.toLowerCase()} son {planetOf(x.b.id)!.label} ({x.power} %) : {x.type.sens.charAt(0).toLowerCase() + x.type.sens.slice(1)}</li>)}</ul></>}
+        {s.aspects.length > 0 && <><SectionLabel>Vos liens les plus forts</SectionLabel><ul className="astro-list">{s.aspects.slice(0, 6).map((x) => <li key={x.a.id + x.b.id}>Ton {planetOf(x.a.id)!.label} {x.type.label.toLowerCase()} son {planetOf(x.b.id)!.label} ({x.power} %) : {x.type.sens.charAt(0).toLowerCase() + x.type.sens.slice(1)}</li>)}</ul></>}
         <ProcheNumero entry={entry} nom={nom} onUpdate={onUpdate} />
         <button className="link-btn small" onClick={() => void onRemove(entry)}>Retirer ce thème</button>
       </details>; })}
@@ -387,7 +387,7 @@ function ProcheNumero({ entry, nom, onUpdate }: { entry: Entry; nom: string; onU
   const [full, setFull] = useState(saved.nom ?? ''), [date, setDate] = useState(saved.date ?? '');
   const n = saved.nom ? nombresDuNom(saved.nom) : null, chemin = saved.date ? cheminDeVie(saved.date) : null;
   const line = (label: string, x?: Numero | null) => x && <div key={label} className="astro-def"><strong>{label} : {x.n}{x.maitre ? ' / ' + x.maitre : ''}</strong><p>{SENS_NOMBRES[x.maitre ?? x.n]}</p></div>;
-  return <div className="form-stack astro-proche-num"><p className="ritual-label">Numérologie de {nom}</p>
+  return <div className="form-stack astro-proche-num"><SectionLabel>Numérologie de {nom}</SectionLabel>
     {line('Chiffre d’expression', n?.expression)}{line('Nombre intime', n?.intime)}{line('Chemin de vie', chemin)}
     <label>Nom complet (prénoms et nom de naissance)<input value={full} maxLength={120} onChange={(e) => setFull(e.target.value)} /></label>
     <label>Date de naissance<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -406,7 +406,7 @@ function PrintChart({ chart, numero, onDone }: { chart: Chart; numero: MaNumerol
   const s = syntheseOf(chart);
   const lectures = chart.placements.flatMap((p) => [lectureSigne(p), lectureMaison(p)]).filter((l): l is Lecture => Boolean(l));
   return createPortal(<div className="print-area">
-    <h1>Mon thème astral</h1><p>{s.trio} · {chart.naissance}</p>
+    <h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>{s.trio} · {chart.naissance}</p>
     <h2>Positions</h2><p>{chart.placements.map((p) => planetOf(p.id)!.label + ' en ' + signOf(p.sign)!.label + ' ' + degLabel(p.deg) + (p.house ? ' (maison ' + ROMAN[p.house] + ')' : '')).join(' · ')}</p>
     <h2>Aspects principaux</h2><p>{aspectsOf(chart).slice(0, 12).map((x) => planetOf(x.a.id)!.label + ' ' + x.type.label.toLowerCase() + ' ' + planetOf(x.b.id)!.label + ' (' + x.power + ' %)').join(' · ')}</p>
     {lectures.map((l) => <article key={l.titre}><h2>{l.titre}</h2><p>{l.essentiel}</p>{l.details?.map((d) => <p key={d.titre}><b>{d.titre} :</b> {d.texte}</p>)}<p><b>Conseil :</b> {l.conseil}</p></article>)}

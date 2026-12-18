@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const disciplines = ['Tennis', 'Padel', 'Pilates', 'Yoga', 'Workout', 'Mobilité', 'Autre'];
 
@@ -18,7 +19,7 @@ export function SportProgress({ entries }: { entries: Entry[] }) {
     return { byDiscipline, recent };
   }, [entries]);
   return <section className="tool-card">
-    <h3>Mon carnet de progression</h3>
+    <h3 className="with-icon"><SectionIcon text="Mon carnet de progression" />Mon carnet de progression</h3>
     {stats.byDiscipline.length ? <div className="sport-stats">{stats.byDiscipline.map((s) =>
       <div className="stat-card" key={s.discipline}><span className="eyebrow">{s.discipline}</span>
         <strong>{s.count} séance(s)</strong><span className="fineprint">{s.minutes} minutes notées</span></div>)}</div>

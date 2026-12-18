@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const exercises: Record<string, { prompt: string; reflection: string }> = {
   'Anxiété': { prompt: 'Observe cinq éléments autour de toi, puis écris ce que tu peux faire aujourd’hui, à ton rythme.', reflection: 'Qu’est-ce qui t’a aidée à retrouver un peu de calme ?' },
@@ -30,7 +31,7 @@ export function EquilibriumInsights({ entries }: { entries: Entry[] }) {
         <span className="pill sage" key={emotion}>{emotion} · {count} note(s)</span>)}</div>
         : <p className="muted">Tu pourras voir ici les émotions que tu as choisi de noter.</p>}
         </>}</div>
-    <div className="tool-card"><h3>Mes pistes de développement personnel</h3>
+    <div className="tool-card"><h3 className="with-icon"><SectionIcon text="Mes pistes de développement personnel" />Mes pistes de développement personnel</h3>
       <p className="muted">Des exercices facultatifs à adapter selon ton humeur et tes besoins.</p>
       <div className="lesson-grid">{Object.entries(exercises).map(([axis, item]) =>
         <article key={axis} className="lesson-card"><h3>{axis}</h3><p>{item.prompt}</p>

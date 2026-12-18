@@ -5,7 +5,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
 import { EXPENSE_CATEGORIES } from '../modules';
 import { fmt, mainCurrency } from '../lib/money';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -35,8 +35,7 @@ export function Wishes({ entries, onCreate, onUpdate, onRemove, onEdit }: { entr
   };
 
   return <div className="screen wishes">
-    <header className="tab-head"><h1>Mes envies</h1><p>{open.length ? open.length + ' envie' + (open.length > 1 ? 's' : '') + (totalLeft ? ' · encore ' + fmt(totalLeft, currency) + ' à mettre de côté' : '') : 'Ce que j’ai envie de m’offrir'}</p></header>
-    <img className="screen-cover" src="/modules/envies.webp" alt="Sac, parfum et vêtements" loading="lazy" />
+    <header className="tab-head"><h1><TitleIcon text="Mes envies" />Mes envies</h1><p>{open.length ? open.length + ' envie' + (open.length > 1 ? 's' : '') + (totalLeft ? ' · encore ' + fmt(totalLeft, currency) + ' à mettre de côté' : '') : 'Ce que j’ai envie de m’offrir'}</p></header>
     <div className="stack-8">{open.map((e) => {
       const p = Number(e.data.price) || 0, s = Number(e.data.saved) || 0, cur = String(e.data.currency || 'XOF'), url = safeLink(e.data.link);
       return <SwipeRow key={e.id} className="card-swipe" actions={[
@@ -57,7 +56,7 @@ export function Wishes({ entries, onCreate, onUpdate, onRemove, onEdit }: { entr
       </article></SwipeRow>; })}</div>
 
     {adding ? <section className="ritual-card form-stack">
-      <p className="ritual-label">Nouvelle envie</p>
+      <SectionLabel>Nouvelle envie</SectionLabel>
       <label>Quoi ?<input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Un sac, un week-end à Saly, des cours de padel…" /></label>
       <div className="two-inputs">
         <label>Prix<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''))} /></label>

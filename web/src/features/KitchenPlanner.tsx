@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { X } from 'lucide-react';
+import { SectionIcon } from '../ui/kit';
 
 const iso = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 const startOfWeek = (date: Date) => {
@@ -37,7 +38,7 @@ export function KitchenPlanner({ entries, onCreate, onRemove }: {
     } catch { setMessage('Impossible de planifier ce repas.'); } finally { setBusy(false); }
   };
   return <section className="tool-card">
-    <div className="section-row"><h3>Mes repas de la semaine</h3>
+    <div className="section-row"><h3 className="with-icon"><SectionIcon text="Mes repas de la semaine" />Mes repas de la semaine</h3>
       <div className="button-group"><button className="button ghost" onClick={() => setWeek(iso(add(new Date(week + 'T12:00:00'), -7)))}>‹</button>
         <button className="button ghost" onClick={() => setWeek(iso(startOfWeek(new Date())))}>Cette semaine</button>
         <button className="button ghost" onClick={() => setWeek(iso(add(new Date(week + 'T12:00:00'), 7)))}>›</button></div>
