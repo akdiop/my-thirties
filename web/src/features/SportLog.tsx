@@ -8,12 +8,15 @@ import { ACTIVITIES, clampMinutes, INTENSITIES, sportWeek, type Activity } from 
 const ICONS: Record<Activity, LucideIcon> = { Renforcement: Dumbbell, Cardio: HeartPulse, Pilates: PersonStanding, Yoga: Flower2, Marche: Footprints, Tennis: Volleyball, Padel: Volleyball,
   Étirements: StretchHorizontal, Danse: Music2, Vélo: Bike, Natation: Waves, Autre: Pulse };
 const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const TINTS = ['sauge', 'rose', 'lilas', 'or'] as const;
+const tintOf = (a: string) => TINTS[Math.max(0, ACTIVITIES.indexOf(a as Activity)) % 4];
 
 /** Ma semaine sport et « Noter une séance » : activité, durée, intensité, note. */
 export function SportLog({ entries, onCreate }: { entries: Entry[]; onCreate: (input: EntryInput) => Promise<void> }) {
   const today = todayIso();
   const days = weekDays(mondayOf(today));
   const week = sportWeek(entries, days);
+  const active = week.days.filter(Boolean).length;
   const [open, setOpen] = useState(false);
   const [activity, setActivity] = useState<Activity>('Renforcement');
   const [minutes, setMinutes] = useState(30);
@@ -31,16 +34,25 @@ export function SportLog({ entries, onCreate }: { entries: Entry[]; onCreate: (i
   };
   return <div className="sport-log">
     <section className="soft-card sport-week">
-      <div><p className="ritual-label">Ma semaine</p>
-        <p className="sport-week-figures"><strong>{week.count}</strong> séance{week.count > 1 ? 's' : ''} · <strong>{week.minutes}</strong> min</p></div>
+      <div className="sport-week-head"><h3 className="sport-title">Ma semaine</h3><small>{week.count} séance{week.count > 1 ? 's' : ''} · {week.minutes} min</small></div>
+      <div className="sport-week-body">
+        <div className="sport-ring" role="img" aria-label={active + ' jours actifs sur 7'}>
+          <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" /><circle cx="40" cy="40" r="34" className="fill" strokeDasharray={(active / 7) * 213.6 + ' 213.6'} /></svg>
+          <span><strong>{active}/7</strong><small>jours</small></span>
+        </div>
+        <ul className="sport-week-list">{week.sessions.length ? week.sessions.slice(0, 4).map((x) => { const Icon = ICONS[x.activity as Activity] ?? Pulse; return <li key={x.id}>
+          <span className="sport-badge" data-tint={tintOf(x.activity)}><Icon size={13} strokeWidth={1.8} /></span><span>{x.activity}</span><small>{x.minutes} min</small><Check size={14} className="sport-ok" /></li>; })
+          : <li className="sport-empty">Aucune séance pour l’instant</li>}</ul>
+      </div>
       <div className="sport-week-days">{days.map((d, i) => <span key={d} className={(week.days[i] ? 'on ' : '') + (d === today ? 'today' : '')}><small>{LETTERS[i]}</small><i /></span>)}</div>
-      {!open && <button className="button dark" onClick={() => { setOpen(true); setSaved(''); }}><Plus size={16} /> Noter une séance</button>}
+      {!open && <button className="sport-add" onClick={() => { setOpen(true); setSaved(''); }}><Plus size={15} /> Noter une séance</button>}
       {saved && !open && <p className="sport-saved" role="status"><Check size={14} /> {saved}</p>}
     </section>
     {open && <section className="soft-card sport-form">
+      <h3 className="sport-title">Noter une séance</h3>
       <p className="ritual-label">Type d’activité</p>
       <div className="sport-tiles">{ACTIVITIES.map((a) => { const Icon = ICONS[a]; return <button key={a} className={'sport-tile' + (activity === a ? ' on' : '')} aria-pressed={activity === a} onClick={() => setActivity(a)}>
-        <Icon size={20} strokeWidth={1.7} /><span>{a}</span></button>; })}</div>
+        <span className="sport-badge" data-tint={tintOf(a)}><Icon size={15} strokeWidth={1.8} /></span><span>{a}</span></button>; })}</div>
       <p className="ritual-label">Durée</p>
       <div className="sport-stepper">
         <button className="round-btn" aria-label="Moins 5 minutes" onClick={() => setMinutes(clampMinutes(minutes - 5))}><Minus size={18} /></button>

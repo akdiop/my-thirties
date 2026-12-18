@@ -174,10 +174,12 @@ export function SportHub({ entries, challengeEntries, onCreate, onGoChallenges }
     <HeroPhoto slot={'sport-' + active.toLowerCase()} tone={sport.tone} label={active} compact>
       <div className="hero-title"><h2>{active}</h2><span>{sport.tagline}</span></div>
     </HeroPhoto>
-    <div className="sport-grid">{rows.map(({ id, label, icon: Icon }) =>
-      <button key={id} className={'sport-cell' + (open === id ? ' open' : '')} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
-        <span className="sport-cell-icon"><Icon size={20} strokeWidth={1.7} /></span><span>{label}</span></button>)}</div>
-    {open && <div className="soft-card sport-panel">{panel[open]}</div>}
+    <div className="soft-card sport-menu-card"><h3 className="sport-title">Pour aller plus loin</h3>
+      {rows.map(({ id, label, icon: Icon }, i) => <div key={id} className="sport-line-wrap">
+        <button className={'sport-line' + (open === id ? ' open' : '')} aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
+          <span className="sport-badge" data-tint={['sauge', 'rose', 'lilas', 'or'][i % 4]}><Icon size={14} strokeWidth={1.8} /></span><span>{label}</span><ChevronRight size={16} className="chev" /></button>
+        {open === id && <div className="sport-panel">{panel[id]}</div>}</div>)}
+    </div>
   </section>;
 }
 
