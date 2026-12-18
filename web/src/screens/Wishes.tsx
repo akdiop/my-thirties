@@ -5,7 +5,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
 import { EXPENSE_CATEGORIES } from '../modules';
 import { fmt, mainCurrency } from '../lib/money';
-import { Bar, SectionLabel } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -35,7 +35,7 @@ export function Wishes({ entries, onCreate, onUpdate, onRemove, onEdit }: { entr
   };
 
   return <div className="screen wishes">
-    <header className="tab-head"><h1>Mes envies</h1><p>{open.length ? open.length + ' envie' + (open.length > 1 ? 's' : '') + (totalLeft ? ' · encore ' + fmt(totalLeft, currency) + ' à mettre de côté' : '') : 'Ce que j’ai envie de m’offrir'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes envies" />Mes envies</h1><p>{open.length ? open.length + ' envie' + (open.length > 1 ? 's' : '') + (totalLeft ? ' · encore ' + fmt(totalLeft, currency) + ' à mettre de côté' : '') : 'Ce que j’ai envie de m’offrir'}</p></header>
     <div className="stack-8">{open.map((e) => {
       const p = Number(e.data.price) || 0, s = Number(e.data.saved) || 0, cur = String(e.data.currency || 'XOF'), url = safeLink(e.data.link);
       return <SwipeRow key={e.id} className="card-swipe" actions={[

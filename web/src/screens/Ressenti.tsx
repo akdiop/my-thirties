@@ -5,7 +5,7 @@ import { askAssistant, type Turn } from '../lib/assistant';
 import { useIntegrationPrefs } from '../lib/integrations';
 import { bilanRessentis, coachContext, RESSENTI_KIND, RESSENTIS, ressentiOf, type Cible, type RessentiData } from '../lib/ressenti';
 import { isoOf } from '../lib/rituals';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onGo: (c: Cible) => void };
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -37,7 +37,7 @@ export function Ressenti({ entries, onCreate, onGo }: Props) {
   };
 
   if (!r) return <div className="screen ressenti">
-    <header className="tab-head"><h1>Je me sens…</h1><p>Mettre un mot dessus, c’est déjà un premier pas.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Je me sens…" />Je me sens…</h1><p>Mettre un mot dessus, c’est déjà un premier pas.</p></header>
     <div className="ress-grid">{RESSENTIS.map((x) => <button key={x.id} className="ress-btn" onClick={() => setEmotion(x.id)}>{x.label}</button>)}</div>
     {bilan.list.length > 0 && <section className="soft-card">
       <SectionLabel>Mes derniers ressentis</SectionLabel>

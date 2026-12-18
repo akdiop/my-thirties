@@ -8,7 +8,7 @@ import { DUAS } from '../lib/duas';
 import { isoOf, MOODS } from '../lib/rituals';
 import { Glyph } from '../ui/Glyph';
 import { Dictate } from '../ui/Dictate';
-import { Bar, Segmented, SectionLabel } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -25,7 +25,7 @@ export function Carnet({ entries, onCreate, onUpdate, onRemove, signFirst }: Pro
   const win = carnetWindow(entries, today), now = inWindow(win, today);
 
   return <div className="screen carnet">
-    <header className="tab-head row"><div><h1>Mon carnet</h1><p>{now ? 'Ta page du mois t’attend' : 'Prochaine page : ' + frDay(win.start)}</p></div>
+    <header className="tab-head row"><div><h1><TitleIcon text="Mon carnet" />Mon carnet</h1><p>{now ? 'Ta page du mois t’attend' : 'Prochaine page : ' + frDay(win.start)}</p></div>
       <button className="icon-btn" aria-label="Réglages du carnet" onClick={() => setSettings(!settings)}><Settings2 size={20} /></button></header>
     {settings && <WindowSettings entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {open.length > 0 && <button className="button soft wide" onClick={() => setSign(true)}><Eye size={16} /> J’ai vu un signe</button>}
@@ -194,7 +194,7 @@ function PrintCarnet({ entries, year, onDone }: { entries: Entry[]; year: string
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const months = pathByMonth(entries, year).reverse();
   return createPortal(<div className="print-area">
-    <h1>Mon carnet de vœux · {year}</h1>
+    <h1><TitleIcon text="Mon carnet" />Mon carnet de vœux · {year}</h1>
     {months.map((m) => <article key={m.month}>
       <h2>{monthLabel(m.month)}{m.page?.data.word ? ' · ' + String(m.page.data.word) : ''}</h2>
       {m.page?.data.thoughts ? <p className="print-body">{String(m.page.data.thoughts)}</p> : null}

@@ -5,7 +5,7 @@ import type { Entry, EntryInput, ModuleId } from '../lib/cloud';
 import { str, todayIso } from '../lib/day';
 import { dayNumber, templateById } from '../lib/challenges';
 import { cycleInfo, prayerDay } from '../lib/wellbeing';
-import { SectionTitle } from '../ui/kit';
+import { SectionTitle, TitleIcon } from '../ui/kit';
 
 const MOODS = [
   { value: 'Sereine', icon: Smile }, { value: 'Joyeuse', icon: CloudSun }, { value: 'Fatiguée', icon: Meh }, { value: 'Stressée', icon: Frown },
@@ -34,7 +34,7 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
   };
 
   return <div className="screen">
-    <header className="tab-head"><h1>Bien-être</h1><p>Votre corps et votre esprit, aujourd’hui</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Bien-être" />Bien-être</h1><p>Votre corps et votre esprit, aujourd’hui</p></header>
     <div className="tool-chips">
       {([['mediter', 'Méditer', Flower2], ['sommeil', 'Sommeil', Moon], ['complements', 'Compléments', Pill], ['focus', 'Focus', Timer], ['boussole', 'Ma boussole', Compass]] as const).map(([id, label, Icon]) =>
         <button key={id} className="tool-chip" onClick={() => onGo(id)}><Icon size={16} /> {label}</button>)}

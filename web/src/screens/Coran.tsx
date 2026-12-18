@@ -4,7 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { CORAN_KIND, CORAN_SOURCE, coranOf, loadRechercheCoran, loadSourate, loadSourates, SOURATES, versetDuJourRef, type CoranState, type Sourate, type SourateIndex } from '../lib/coran';
 import { chercher } from '../lib/jardin';
 import { isoOf } from '../lib/rituals';
-import { Bar, SectionLabel } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; start?: [number, number] };
@@ -33,7 +33,7 @@ export function Coran({ entries, onCreate, onUpdate, start }: Props) {
   const done = state.lus.length >= SOURATES;
   const vendredi = new Date().getDay() === 5;
   return <div className="screen jardin">
-    <header className="tab-head"><h1>Le Coran</h1><p>Le texte entier, en français</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Le Coran" />Le Coran</h1><p>Le texte entier, en français</p></header>
     {error && <p className="fineprint" role="alert">{error}</p>}
     <VersetDuJour index={index} fav={fav} onOpen={(s, v) => setOpen({ s, v })} />
     {state.marque && <button className="soft-card jardin-resume" onClick={() => setOpen({ s: state.marque![0], v: state.marque![1] })}><Bookmark size={18} />

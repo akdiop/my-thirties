@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sectionGlyph } from '../../ui/Glyph';
+import { screenGlyph, sectionGlyph } from '../../ui/Glyph';
 
 describe('icônes des titres de section', () => {
   it('choisit une icône d’après les mots du titre, sans tenir compte des accents', () => {
@@ -14,5 +14,11 @@ describe('icônes des titres de section', () => {
     expect(sectionGlyph('Durée')).toBeNull();
     expect(sectionGlyph('Intensité')).toBeNull();
     expect(sectionGlyph('')).toBeNull();
+  });
+  it('donne une icône aux grands titres d’écran', () => {
+    expect(screenGlyph('Sommeil')).toBe('moon');
+    expect(screenGlyph('Ma skincare')).toBe('drop');
+    expect(screenGlyph('Mes finances')).toBe('wallet');
+    expect(screenGlyph('Agenda')).toBe('calendar');
   });
 });

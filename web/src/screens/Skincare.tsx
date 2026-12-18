@@ -6,7 +6,7 @@ import { mondayOf, weekDays } from '../lib/planner';
 import { addDays } from '../lib/rituals';
 import { monthOf, RESTOCK_KIND, restockData, restockLists } from '../lib/restock';
 import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinDay, SKIN_FEELS, skinFeelsOf, SKIN_LOG_KIND, skinLogOf, skinProducts, usedOn, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
-import { Segmented, SectionLabel } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { SwipeRow } from '../ui/SwipeRow';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -19,7 +19,7 @@ export function Skincare({ entries, onCreate, onUpdate, onRemove, onOpenRestock 
   const [tab, setTab] = useState<'routine' | 'produits'>(skinProducts(entries).length ? 'routine' : 'produits');
   const [moment, setMoment] = useState<SkinMoment>(new Date().getHours() >= 15 ? 'Soir' : 'Matin');
   return <div className="screen skincare">
-    <header className="tab-head"><h1>Ma skincare</h1><p>Mes produits et mes routines, simplement.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Ma skincare" />Ma skincare</h1><p>Mes produits et mes routines, simplement.</p></header>
     <Segmented label="Skincare" value={tab} onChange={setTab} options={[{ value: 'routine', label: 'Ma routine' }, { value: 'produits', label: 'Mes produits' }]} />
     {tab === 'routine' ? <Routine entries={entries} today={today} moment={moment} setMoment={setMoment} onCreate={onCreate} onUpdate={onUpdate} onAdd={() => setTab('produits')} />
       : <Products entries={entries} today={today} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} onOpenRestock={onOpenRestock} />}

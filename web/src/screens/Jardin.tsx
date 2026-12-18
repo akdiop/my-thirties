@@ -5,7 +5,7 @@ import { chercher, hadithDuJourRef, JARDIN_KIND, JARDIN_SOURCE, jardinOf, loadCh
 import { isoOf } from '../lib/rituals';
 import { FICHES_SPI } from '../lib/fichesSpirituelles';
 import { refCoran } from '../lib/coran';
-import { Bar, SectionLabel } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -28,7 +28,7 @@ export function Jardin({ entries, onCreate, onUpdate, start, onCoran }: Props) {
     onOpen={(c) => setOpen({ c })} onRead={(c, lu) => void save({ lus: lu ? [...new Set([...state.lus, c])] : state.lus.filter((x) => x !== c) })}
     onBack={() => setOpen(null)} onCoran={onCoran} onMount={(c) => { if (state.dernier !== c) void save({ dernier: c }); }} />;
   return <div className="screen jardin">
-    <header className="tab-head"><h1>Le Jardin des vertueux</h1><p>Riyâd as-Sâlihîn de l’imam an-Nawawî</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Le Jardin des vertueux" />Le Jardin des vertueux</h1><p>Riyâd as-Sâlihîn de l’imam an-Nawawî</p></header>
     {error && <p className="fineprint" role="alert">{error}</p>}
     <HadithDuJour index={index} isFav={fav} onFav={toggleFav} onOpen={(c, h) => setOpen({ c, h })} />
     {state.dernier && <button className="soft-card jardin-resume" onClick={() => setOpen({ c: state.dernier! })}><BookOpen size={18} />

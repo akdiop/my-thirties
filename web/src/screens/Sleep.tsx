@@ -10,7 +10,7 @@ import { pendingNight, SleepNight, SleepReport } from '../features/SleepNight';
 import { HealthLink, HealthReport } from '../features/HealthLink';
 import type { HealthNight } from '../../supabase/functions/health-import/sleep';
 import type { NightAnalysis } from '../lib/sleepAnalysis';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 export const SLEEP_KIND = 'sommeil';
@@ -80,7 +80,7 @@ export function Sleep({ entries, onCreate, onUpdate, onRemove }: { entries: Entr
   </div>;
 
   return <div className="screen sleep">
-    <header className="tab-head"><h1>Sommeil</h1><p>{stats.avg ? 'Moyenne sur 30 jours : ' + fmtH(stats.avg) : 'Prépare-toi à bien dormir'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Sommeil" />Sommeil</h1><p>{stats.avg ? 'Moyenne sur 30 jours : ' + fmtH(stats.avg) : 'Prépare-toi à bien dormir'}</p></header>
 
     <section className="ritual-card">
       <p className="ritual-label"><Moon size={16} /> Ma routine du soir</p>

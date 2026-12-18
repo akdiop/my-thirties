@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, Plus, Sparkles, Trophy } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
-import { Bar, Check22, SectionLabel } from '../ui/kit';
+import { Bar, Check22, SectionLabel, TitleIcon } from '../ui/kit';
 import {
   checklistShare, DAYS, DEFAULT_FOCUS, DEFAULT_MONTH_GOALS, DEFAULT_WEEK, DONT_FORGET, endOf, GOLDEN_RULE, LIFESTYLE, milestones, MONTH_HABITS,
   monthsOf, PILLARS, PLAN, progressOf, SESSIONS, SLOTS, TRANSFO_KIND, WHY, type Link, type Section, type TransfoData,
@@ -27,7 +27,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
   const toggle = (id: string) => void save({ checks: { ...(d.checks ?? {}), [id]: !d.checks?.[id] } });
 
   if (!entry || !d.start) return <div className="screen transfo">
-    <header className="tab-head"><h1>Ma meilleure version</h1><p>Changer ma vie en 3 mois</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Ma meilleure version" />Ma meilleure version</h1><p>Changer ma vie en 3 mois</p></header>
     <section className="soft-card transfo-intro">
       <p>Un programme de 90 jours pour avancer sur 7 piliers : environnement, état d’esprit, image personnelle, développement personnel, santé, finances et vision.</p>
       <ul className="how-list"><li>Des listes à cocher, pilier par pilier</li><li>Un objectif chiffré avec ses paliers et mon pourquoi</li>
@@ -45,7 +45,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
   const all = checklistShare(d, [...PILLARS, ...PLAN]);
 
   return <div className="screen transfo">
-    <header className="tab-head"><h1>Ma meilleure version</h1>
+    <header className="tab-head"><h1><TitleIcon text="Ma meilleure version" />Ma meilleure version</h1>
       <p>{!p.started ? 'Départ le ' + fmtDate(d.start) : p.done ? 'Programme terminé, bravo !' : 'Jour ' + p.day + ' sur ' + p.total + ' · mois ' + p.month + ' · semaine ' + p.week}</p></header>
     <section className="transfo-hero">
       <div className="transfo-ring" style={{ background: `conic-gradient(#5E7553 ${Math.round(all.share * 360)}deg, #E2E0DB 0)` }}><div><strong>{Math.round(all.share * 100)} %</strong><span>accompli</span></div></div>

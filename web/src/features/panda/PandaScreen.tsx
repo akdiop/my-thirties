@@ -3,7 +3,7 @@ import { Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lu
 import type { Entry, EntryInput } from '../../lib/cloud';
 import { readProfile } from '../../lib/profile';
 import { moodOn } from '../../screens/Review';
-import { Bar, Segmented, SectionLabel } from '../../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../../ui/kit';
 import { usePanda } from './PandaWidget';
 import { DAILY_CAP, DOMAIN_BANNER, DOMAINS, ITEMS, LEVELS, MESSAGES, OUTFITS, PANDA_KIND, pick, RULES_VERSION, type Item } from './data';
 import { addCare, booksOnShelf, foodsUnlocked, isGift, trim } from './engine';
@@ -50,7 +50,7 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
   useEffect(() => { wake(); return () => { window.clearTimeout(timer.current); window.clearTimeout(idle.current); }; }, []);
 
   if (!entry) return <div className="screen panda-screen">
-    <header className="tab-head"><h1>Mon Panda</h1><p>Un compagnon doux qui grandit avec toi, à ton rythme.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon Panda" />Mon Panda</h1><p>Un compagnon doux qui grandit avec toi, à ton rythme.</p></header>
     <div className="panda-adopt"><PandaCharacter mood="happy" size={190} level={1} /></div>
     <section className="ritual-card form-stack">
       <p>Ton bébé panda mange, dort, joue et aménage son cocon. Ce que tu fais dans My Thirties l’aide à grandir.</p>

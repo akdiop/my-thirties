@@ -4,6 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { GOAL_KIND } from '../lib/growth';
 import { IDEA_CATEGORIES, IDEA_KIND, IDEA_STATUSES, ideasByStatus, type IdeaStatus } from '../lib/ideas';
+import { TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 
@@ -24,7 +25,7 @@ export function Ideas({ entries, onCreate, onUpdate }: { entries: Entry[]; onCre
     setProject(null);
   };
   return <div className="screen ideas">
-    <header className="tab-head"><h1>Mon parking à idées</h1><p>Je la note, je la laisse mûrir. Rien ne m’oblige à la commencer.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon parking à idées" />Mon parking à idées</h1><p>Je la note, je la laisse mûrir. Rien ne m’oblige à la commencer.</p></header>
     <form className="tq-add" onSubmit={(e) => { e.preventDefault(); add(); }}>
       <input value={title} maxLength={120} placeholder="Une nouvelle idée…" aria-label="Nouvelle idée" onChange={(e) => setTitle(e.target.value)} />
       <button className="tq-plus" type="submit" disabled={!title.trim()} aria-label="Garder l’idée"><Plus size={20} /></button>

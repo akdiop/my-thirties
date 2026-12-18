@@ -3,7 +3,7 @@ import { Bell, Check, Pill, Plus, Trash2, Pencil } from 'lucide-react';
 import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { addDays, isoOf } from '../lib/rituals';
-import { Bar, SectionLabel } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 import { suppStatus } from '../../supabase/functions/push-reminders/supplements';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
@@ -43,7 +43,7 @@ export function Supplements({ entries, onCreate, onUpdate, onRemove, onEdit }: {
   };
 
   return <div className="screen supplements">
-    <header className="tab-head"><h1>Mes compléments</h1><p>{todays.length ? takenToday + ' sur ' + todays.length + ' pris aujourd’hui' : active.length ? 'Rien à prendre aujourd’hui' : 'Vitamines, cures et rappels'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes compléments" />Mes compléments</h1><p>{todays.length ? takenToday + ' sur ' + todays.length + ' pris aujourd’hui' : active.length ? 'Rien à prendre aujourd’hui' : 'Vitamines, cures et rappels'}</p></header>
     {todays.length > 0 && <Bar value={takenToday / todays.length} tone="caramel" />}
     <div className="stack-8">{active.sort((a, b) => order(a).localeCompare(order(b))).map((e) => {
       const done = (e.data.done && typeof e.data.done === 'object' ? e.data.done : {}) as Record<string, boolean>;

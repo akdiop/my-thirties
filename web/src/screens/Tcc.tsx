@@ -3,7 +3,7 @@ import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { DISTORSIONS, echelleOf, EMOTIONS, exercices, FICHES, OUTILS, progres, PSYCHO_POSITIVE, QUESTIONS_SOCRATIQUES, TCC_ECHELLE, TCC_KIND, type Force, type Marche, type Outil } from '../lib/tcc';
 import { isoOf } from '../lib/rituals';
-import { Segmented, SectionLabel } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { QuatreAccords } from '../features/QuatreAccords';
 import { OUTILS_ACCORDS } from '../lib/quatreAccords';
 
@@ -22,7 +22,7 @@ export function Tcc({ entries, onCreate, onUpdate, onRemove }: Props) {
       else await onCreate({ module: 'equilibre', kind: TCC_KIND, title: open.outil.nom, entry_date: isoOf(new Date()), data: { outil: open.outil.id, values } }); setOpen(null); }}
     onRemove={open.entry ? async () => { await onRemove(open.entry!); setOpen(null); } : undefined} /></div>;
   return <div className="screen tcc">
-    <header className="tab-head"><h1>Mes outils TCC</h1><p>Comprendre ce qui se passe, et s’entraîner à faire autrement</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes outils TCC" />Mes outils TCC</h1><p>Comprendre ce qui se passe, et s’entraîner à faire autrement</p></header>
     <Segmented label="TCC" value={tab} onChange={setTab} options={[{ value: 'outils', label: 'Exercices' }, { value: 'comprendre', label: 'Comprendre' }, { value: 'echelle', label: 'Mon échelle' }, { value: 'journal', label: 'Mon suivi' }]} />
     {tab === 'outils' && <div className="stack-8">{OUTILS.map((o) => <button key={o.id} className="med-row" onClick={() => setOpen({ outil: o })}>
       <span className="workout-title"><strong>{o.nom}</strong><small>{o.but}</small></span><ChevronRight size={16} /></button>)}

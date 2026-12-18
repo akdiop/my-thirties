@@ -13,7 +13,7 @@ import { VISION_KIND } from '../lib/growth';
 import { exercicesHsp, progresHsp } from '../lib/hypersensibilite';
 import { hijriLabel, hijriOf, spiritualDay } from '../lib/hijri';
 import { cheminDeVie, ficheAffectif, ficheExpression, ficheIslam, nombresDuNom, numerologieOf, SENS_NOMBRES, type Numero, type Fiche, type MaNumerologie } from '../lib/numerologie';
-import { Bar, SectionLabel } from '../ui/kit';
+import { Bar, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -38,13 +38,13 @@ export function Astro({ entries, profile, onCreate, onUpdate, onRemove, onGo, on
     setImporting(false);
   };
   if (!saved || importing) return <div className="screen astro">
-    <header className="tab-head"><h1>Mon thème astral</h1><p>Mon ciel de naissance, pour mieux me connaître</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>Mon ciel de naissance, pour mieux me connaître</p></header>
     <ImportChart onSave={store} onCancel={saved ? () => setImporting(false) : undefined} />
   </div>;
   const chart = saved.chart, numero = numerologieOf(saved.entry.data);
   const TABS: [Tab, string][] = [['theme', 'Thème'], ['portrait', 'Portrait'], ['ciel', 'Ciel du jour'], ['planetes', 'Planètes'], ['maisons', 'Maisons'], ['aspects', 'Aspects'], ['numero', 'Numérologie'], ['lunes', 'Lunes'], ['proches', 'Proches'], ['pistes', 'Pistes'], ['comprendre', 'Repères']];
   return <div className="screen astro">
-    <header className="tab-head"><h1>Mon thème astral</h1><p>{syntheseOf(chart).trio}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>{syntheseOf(chart).trio}</p></header>
     <div className="gchips small astro-tabs" role="tablist" aria-label="Thème astral">{TABS.map(([v, l]) =>
       <button key={v} type="button" role="tab" aria-selected={tab === v} className={'gchip' + (tab === v ? ' on' : '')} onClick={() => setTab(v)}>{l}</button>)}</div>
     {tab === 'portrait' && <Portrait chart={chart} numero={numero} entries={entries} profile={profile} onCreate={onCreate} onRemove={onRemove} />}
@@ -406,7 +406,7 @@ function PrintChart({ chart, numero, onDone }: { chart: Chart; numero: MaNumerol
   const s = syntheseOf(chart);
   const lectures = chart.placements.flatMap((p) => [lectureSigne(p), lectureMaison(p)]).filter((l): l is Lecture => Boolean(l));
   return createPortal(<div className="print-area">
-    <h1>Mon thème astral</h1><p>{s.trio} · {chart.naissance}</p>
+    <h1><TitleIcon text="Mon thème astral" />Mon thème astral</h1><p>{s.trio} · {chart.naissance}</p>
     <h2>Positions</h2><p>{chart.placements.map((p) => planetOf(p.id)!.label + ' en ' + signOf(p.sign)!.label + ' ' + degLabel(p.deg) + (p.house ? ' (maison ' + ROMAN[p.house] + ')' : '')).join(' · ')}</p>
     <h2>Aspects principaux</h2><p>{aspectsOf(chart).slice(0, 12).map((x) => planetOf(x.a.id)!.label + ' ' + x.type.label.toLowerCase() + ' ' + planetOf(x.b.id)!.label + ' (' + x.power + ' %)').join(' · ')}</p>
     {lectures.map((l) => <article key={l.titre}><h2>{l.titre}</h2><p>{l.essentiel}</p>{l.details?.map((d) => <p key={d.titre}><b>{d.titre} :</b> {d.texte}</p>)}<p><b>Conseil :</b> {l.conseil}</p></article>)}

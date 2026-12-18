@@ -5,7 +5,7 @@ import { BASICS, BREATHS, GUIDED, MEDITATION_KIND } from '../lib/meditation';
 import { isoOf } from '../lib/rituals';
 import { unlockSound } from '../lib/sound';
 import { BreathPlayer, GuidedPlayer, TimerPlayer } from '../features/MeditationPlayers';
-import { Segmented } from '../ui/kit';
+import { Segmented, TitleIcon } from '../ui/kit';
 import { Frequences } from '../features/Frequences';
 
 type Tab = 'bases' | 'respirer' | 'guidees' | 'frequences' | 'minuteur';
@@ -41,7 +41,7 @@ export function Meditate({ entries, onCreate }: { entries: Entry[]; onCreate: (i
   }
 
   return <div className="screen meditate">
-    <header className="tab-head"><h1>Méditer</h1><p>{weekMinutes ? weekMinutes + ' min cette semaine' : 'Quelques minutes suffisent'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Méditer" />Méditer</h1><p>{weekMinutes ? weekMinutes + ' min cette semaine' : 'Quelques minutes suffisent'}</p></header>
     <Segmented label="Méditer" value={tab} onChange={setTab} options={[{ value: 'bases', label: 'Les bases' }, { value: 'respirer', label: 'Respirer' }, { value: 'guidees', label: 'Guidées' }, { value: 'frequences', label: 'Fréquences' }, { value: 'minuteur', label: 'Minuteur' }]} />
     {tab === 'frequences' && <Frequences entries={entries} onCreate={onCreate} />}
     {tab === 'bases' && <div className="stack-8">

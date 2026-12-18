@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Search } from 'lucide-react';
 import type { Entry, ModuleId } from '../lib/cloud';
 import { modules } from '../modules';
-import { ModuleTile } from '../ui/kit';
+import { ModuleTile, TitleIcon } from '../ui/kit';
 import { searchEntries } from '../lib/search';
 
 export function Spaces({ entries, onGo, onOpen }: { entries: Entry[]; onGo: (s: ModuleId | 'assistant') => void; onOpen: (e: Entry) => void }) {
@@ -14,7 +14,7 @@ export function Spaces({ entries, onGo, onOpen }: { entries: Entry[]; onGo: (s: 
   const shown = modules.filter((m) => !ids.has('space:' + m.id));
   const hiddenCount = modules.length - shown.length;
   return <div className="screen">
-    <header className="tab-head"><h1>Mes espaces</h1><p>{shown.length} espace{shown.length > 1 ? 's' : ''}, une seule vie</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes espaces" />Mes espaces</h1><p>{shown.length} espace{shown.length > 1 ? 's' : ''}, une seule vie</p></header>
     <label className="search-box"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher partout (titres et textes)" /></label>
     {q.trim() ? <div className="stack-8">{found.length ? found.map(({ e, snippet }) => <button key={e.id} className="row-plain search-hit" onClick={() => onOpen(e)}><span>{e.title}</span><small>{modules.find((m) => m.id === e.module)?.name}</small><span className="snippet">{snippet}</span></button>) : <p className="muted">Aucun résultat.</p>}</div>
       : edit ? <div className="soft-card space-edit"><strong>Mes espaces affichés</strong>

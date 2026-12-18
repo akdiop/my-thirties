@@ -10,7 +10,7 @@ import { isoOf } from '../lib/rituals';
 import { DaySwitch } from '../features/DaySwitch';
 import { NoteMedia } from '../features/NoteMedia';
 import { RELATIVE_KIND } from './Relatives';
-import { Segmented, SectionLabel } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenProches?: () => void };
@@ -36,7 +36,7 @@ export function Gratitude({ entries, onCreate, onUpdate, onOpenProches }: Props)
   const relatives = entries.filter((e) => e.kind === RELATIVE_KIND);
 
   return <div className="screen gratitude">
-    <header className="tab-head"><h1>Ma gratitude</h1>
+    <header className="tab-head"><h1><TitleIcon text="Ma gratitude" />Ma gratitude</h1>
       <p>{streak > 1 ? streak + ' jours de suite' : all.length ? 'Une journée manquée n’efface rien.' : 'Trois choses précises, quelques minutes au calme.'}</p></header>
     <Segmented label="Gratitude" value={tab} onChange={setTab} options={[{ value: 'matin', label: 'Matin' }, { value: 'soir', label: 'Soir' }, { value: 'sept', label: '7 jours' }, { value: 'relire', label: 'Relire' }]} />
     {tab !== 'relire' && <DaySwitch day={day} onChange={setDay} />}

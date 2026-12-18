@@ -21,7 +21,7 @@ import { Home as HomeScreen } from './screens/Home';
 import { HomeMood } from './features/HomeMood';
 import { wordOfMonth } from './lib/carnet';
 import type { CuisineTab, EquilibreTab, SpiritTab } from './screens/ModuleTops';
-import { ScreenHeader, SectionTitle, Segmented, SectionIcon } from './ui/kit';
+import { ScreenHeader, SectionTitle, Segmented, SectionIcon, TitleIcon } from './ui/kit';
 import { GuidedField } from './ui/fields';
 import { HIDDEN_KIND, HiddenProvider, readHidden, useHidden, type Hidden } from './lib/hidden';
 import { activeHabits, RITUAL_KINDS } from './lib/rituals';
@@ -752,7 +752,7 @@ export default function App() {
       {screen === 'jardin' && <><ScreenHeader title="" onBack={() => go('home')} /><Jardin key={jardinStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={jardinStart.c} onCoran={(s, v) => { setCoranStart((c) => ({ at: [s, v], k: c.k + 1 })); go('coran'); }} /></>}
       {screen === 'coran' && <><ScreenHeader title="" onBack={() => go('home')} /><Coran key={coranStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={coranStart.at} /></>}
       {screen === 'astro' && <><ScreenHeader title="" onBack={() => go('home')} /><Astro entries={ritualEntries} profile={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onGo={(s) => go(s)} onJardin={(c) => { setJardinStart((j) => ({ c, k: j.k + 1 })); go('jardin'); }} /></>}
-      {screen === 'culture' && <><ScreenHeader title="" onBack={() => go('home')} /><div className="screen culture"><header className="tab-head"><h1>Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
+      {screen === 'culture' && <><ScreenHeader title="" onBack={() => go('home')} /><div className="screen culture"><header className="tab-head"><h1><TitleIcon text="Ma culture" />Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
         <Segmented label="Culture" value={cultureTab} onChange={setCultureTab} options={[{ value: 'lectures', label: 'Lectures' }, { value: 'series', label: 'Séries et films' }]} />
         {cultureTab === 'lectures' ? <Reading entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} />
           : <SeriesTracker entries={entries.filter((e) => e.module === 'passions')} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} onAdd={() => addIn('passions', 'series', { status: 'À voir', seasons: '1', episodes: '10' })} />}</div></>}

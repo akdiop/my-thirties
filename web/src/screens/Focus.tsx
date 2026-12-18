@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { addDays, isoOf, weekStartOf } from '../lib/rituals';
 import { bell, unlockSound } from '../lib/sound';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 export const FOCUS_KIND = 'focus';
 const DURATIONS = [5, 15, 25, 45];
@@ -62,7 +62,7 @@ export function Focus({ entries, onCreate, onUpdate }: { entries: Entry[]; onCre
   const max = Math.max(60, ...perDay);
 
   return <div className="screen focus">
-    <header className="tab-head"><h1>Focus</h1><p>Un objectif, un résultat suffisant, puis une pause.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Focus" />Focus</h1><p>Un objectif, un résultat suffisant, puis une pause.</p></header>
     <div className="focus-stage">
       <Plant progress={progress} />
       {running ? <><p className="focus-time">{String(Math.floor(left / 60000)).padStart(2, '0')}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}</p>

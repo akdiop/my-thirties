@@ -5,7 +5,7 @@ import { exercicesHsp, FICHES_HSP, HSP_KIND, OUTILS_HSP, PHRASES, progresHsp, SO
 import { isoOf } from '../lib/rituals';
 import type { Outil } from '../lib/tcc';
 import { Worksheet } from './Tcc';
-import { Segmented, SectionLabel } from '../ui/kit';
+import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; onBreathe?: () => void };
@@ -23,7 +23,7 @@ export function Hypersensibilite({ entries, onCreate, onUpdate, onRemove, onBrea
     onRemove={open.entry ? async () => { await onRemove(open.entry!); setOpen(null); } : undefined} /></div>;
   const start = (id: string) => setOpen({ outil: OUTILS_HSP.find((o) => o.id === id)! });
   return <div className="screen hsp">
-    <header className="tab-head"><h1>Mon hypersensibilité</h1><p>Comprendre, protéger et honorer ma sensibilité</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon hypersensibilité" />Mon hypersensibilité</h1><p>Comprendre, protéger et honorer ma sensibilité</p></header>
     <Segmented label="Hypersensibilité" value={tab} onChange={setTab} options={[{ value: 'sos', label: 'SOS' }, { value: 'exercices', label: 'Exercices' }, { value: 'comprendre', label: 'Comprendre' }, { value: 'phrases', label: 'Phrases' }, { value: 'suivi', label: 'Suivi' }]} />
     {tab === 'sos' && <div className="stack-8">
       <p className="calm-sub">Tu es en surcharge. Ce n’est pas grave, ça va redescendre.</p>

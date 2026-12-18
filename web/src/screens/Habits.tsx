@@ -8,7 +8,7 @@ import { PRAYER_LINKS } from '../../supabase/functions/push-reminders/habits';
 import { prayerDay } from '../lib/wellbeing';
 import { askAssistant } from '../lib/assistant';
 import { useIntegrationPrefs } from '../lib/integrations';
-import { Bar, Segmented, SectionLabel } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { bilanDay } from '../lib/day';
 import { DaySwitch, dayName } from '../features/DaySwitch';
 import { badgesOf, nextBadge } from '../lib/growth';
@@ -78,7 +78,7 @@ export function Habits({ entries, onCreate, onUpdate, onRemove, onEdit, focusNow
       {archived.length > 0 && <Archived items={archived} onUpdate={onUpdate} onRemove={onRemove} />}
       {sleeping.length > 0 && <Sleeping items={sleeping} />}
     </div> : <>
-      <header className="tab-head"><h1>Habitudes</h1><p>{dueToday ? doneToday + ' sur ' + mine.length + ' ' + dayName(day) : 'Ton suivi de la semaine'}</p></header>
+      <header className="tab-head"><h1><TitleIcon text="Habitudes" />Habitudes</h1><p>{dueToday ? doneToday + ' sur ' + mine.length + ' ' + dayName(day) : 'Ton suivi de la semaine'}</p></header>
       <Segmented label="Habitudes" value={tab} onChange={setTab} options={[{ value: 'today', label: 'Aujourd’hui' }, { value: 'parcours', label: 'Parcours' }, { value: 'stats', label: 'Statistiques' }]} />
       {tab === 'parcours' && <Journeys entries={entries} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} />}
       {tab === 'stats' && <HabitStats habits={mine} ctx={ctx} onUpdate={onUpdate} />}
@@ -257,7 +257,7 @@ function Library({ mine, onAdd, onClose }: { mine: Entry[]; onAdd: (t: HabitTemp
   const [busy, setBusy] = useState('');
   const taken = new Set(mine.map((e) => String(e.data.templateId)));
   return <div className="screen habits">
-    <header className="screen-header"><button className="icon-btn back" onClick={onClose} aria-label="Retour"><X size={22} /></button><h1>Bibliothèque d’habitudes</h1></header>
+    <header className="screen-header"><button className="icon-btn back" onClick={onClose} aria-label="Retour"><X size={22} /></button><h1><TitleIcon text="Bibliothèque d’habitudes" />Bibliothèque d’habitudes</h1></header>
     {HABIT_GROUPS.map((g) => <section key={g}><h2 className="habit-group">{g}</h2>
       {HABIT_LIBRARY.filter((t) => t.group === g).map((t) => <article key={t.id} className="habit-lib">
         <Glyph name={t.icon} tint={t.tint} size={20} badge={42} />

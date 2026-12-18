@@ -11,7 +11,7 @@ import { isDoneOn } from '../lib/day';
 import { amountOf, currencyOf, fmt } from '../lib/money';
 import { activeHabits, addDays, DAILY_KIND, habitDone, habitRule, isoOf, MOODS, NOTE_KIND, weekStartOf, weekTarget } from '../lib/rituals';
 import { getIntegrationPrefs } from '../lib/integrations';
-import { Bar, Segmented, SectionLabel } from '../ui/kit';
+import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { yearStats, yearWindow } from '../lib/yearStats';
 import { fmtH, sleepHours } from './Sleep';
 
@@ -32,7 +32,7 @@ export function moodOn(entries: Entry[], day: string) {
 export function Review({ entries, birthDate = '' }: { entries: Entry[]; birthDate?: string }) {
   const [tab, setTab] = useState<'semaine' | 'humeurs' | 'annee'>('semaine');
   return <div className="screen review">
-    <header className="tab-head"><h1>Mon bilan</h1><p>{tab === 'annee' ? 'Ma trentaine en chiffres' : 'Ta semaine, en un coup d’œil'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mon bilan" />Mon bilan</h1><p>{tab === 'annee' ? 'Ma trentaine en chiffres' : 'Ta semaine, en un coup d’œil'}</p></header>
     <Segmented label="Bilan" value={tab} onChange={setTab} options={[{ value: 'semaine', label: 'Semaine' }, { value: 'humeurs', label: 'Humeurs' }, { value: 'annee', label: 'Mon année' }]} />
     {tab === 'semaine' ? <Week entries={entries} /> : tab === 'humeurs' ? <MoodCalendar entries={entries} /> : <YearInNumbers entries={entries} birthDate={birthDate} />}
   </div>;

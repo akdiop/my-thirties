@@ -4,7 +4,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ModuleId } from '../lib/cloud';
-import { Glyph, sectionGlyph } from './Glyph';
+import { Glyph, screenGlyph, sectionGlyph } from './Glyph';
 
 export type Tone = 'sable' | 'sauge' | 'creme';
 export const TILE: Record<Tone, { bg: string; fg: string }> = {
@@ -32,7 +32,7 @@ export const MODULE_LOOK: Record<ModuleId | 'assistant', { icon: LucideIcon; ton
 export function ScreenHeader({ title, subtitle, onBack, right }: { title: string; subtitle?: string; onBack?: () => void; right?: ReactNode }) {
   return <header className="screen-header">
     {onBack && <button className="icon-btn back" onClick={onBack} aria-label="Retour"><ArrowLeft size={22} /></button>}
-    <div className="screen-title"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
+    <div className="screen-title"><h1>{title && <TitleIcon text={title} />}{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
     {right && <div className="screen-actions">{right}</div>}
   </header>;
 }
@@ -49,6 +49,12 @@ const textOf = (children: ReactNode) => Children.toArray(children).filter((c) =>
 export function SectionIcon({ children, text }: { children?: ReactNode; text?: string }) {
   const name = sectionGlyph(text ?? textOf(children));
   return name ? <span className="section-icon"><Glyph name={name} tint="sauge" size={16} /></span> : null;
+}
+
+/** Grande icône fine devant un titre d'écran. */
+export function TitleIcon({ text }: { text: string }) {
+  const name = screenGlyph(text);
+  return name ? <span className="title-icon"><Glyph name={name} tint="sauge" size={26} /></span> : null;
 }
 
 /** Titre de carte (ritual-label) précédé de son icône. */

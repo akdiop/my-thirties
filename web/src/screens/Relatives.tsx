@@ -4,7 +4,7 @@ import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
 import { VISION_KIND as VISION_KIND_ALIAS } from '../lib/growth';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
@@ -55,7 +55,7 @@ export function Relatives({ entries, onCreate, onUpdate, onEdit, onRemove }: { e
   };
 
   return <div className="screen relatives">
-    <header className="tab-head"><h1>Mes proches</h1><p>{list.length ? (list[0]!.days === 0 ? 'C’est l’anniversaire de ' + list[0]!.e.title + ' aujourd’hui !' : 'Prochain : ' + list[0]!.e.title + ' dans ' + list[0]!.days + ' jour' + (list[0]!.days > 1 ? 's' : '')) : 'Anniversaires et idées de cadeaux'}</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Mes proches" />Mes proches</h1><p>{list.length ? (list[0]!.days === 0 ? 'C’est l’anniversaire de ' + list[0]!.e.title + ' aujourd’hui !' : 'Prochain : ' + list[0]!.e.title + ' dans ' + list[0]!.days + ' jour' + (list[0]!.days > 1 ? 's' : '')) : 'Anniversaires et idées de cadeaux'}</p></header>
     {groups.map((g) => <section key={g.key} className="relatives-month">
       <p className="relatives-month-title">{g.label}<small>{g.items.length}</small></p>
       <div className="relatives-list">{g.items.map(({ e, days, age, date }) => {

@@ -12,7 +12,7 @@ import { cloud } from '../lib/cloud';
 import { getIntegrationPrefs } from '../lib/integrations';
 import { askAssistant, parseSteps } from '../lib/assistant';
 import { Sparkles } from 'lucide-react';
-import { Bar, RowLink, Segmented, SectionLabel } from '../ui/kit';
+import { Bar, RowLink, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { Feather } from 'lucide-react';
 import { AddTomorrow, CoachCard, coachMessage, type Coach } from '../features/EveningCoach';
 
@@ -26,7 +26,7 @@ export function Compass({ entries, profileEntry, onCreate, onUpdate, onRemove, o
 }) {
   const [tab, setTab] = useState<Tab>('vision');
   return <div className="screen compass">
-    <header className="tab-head"><h1>Ma boussole</h1><p>Qui je veux devenir, et le chemin parcouru</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Ma boussole" />Ma boussole</h1><p>Qui je veux devenir, et le chemin parcouru</p></header>
     <Segmented label="Boussole" value={tab} onChange={setTab} options={[
       { value: 'vision', label: 'Vision' }, { value: 'objectifs', label: 'Objectifs' }, { value: 'roue', label: 'Roue' }, { value: 'retro', label: 'Rétro' }, { value: 'coach', label: 'Coach' }]} />
     {tab === 'vision' && onOpenCarnet && <RowLink icon={Feather} title="Mon carnet de vœux" sub="Page du mois, souhaits, signes et chemin parcouru" onClick={onOpenCarnet} />}

@@ -2546,3 +2546,5 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .prayer-hero span,.prayer-hero small{color:#8A867E}
 .prayer-hero .prayer-done-btn{background:#8DAA7F;color:#fff}
 .template-body>strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;color:#363A33;letter-spacing:0}
+.title-icon{display:inline-flex;align-items:center;margin-right:10px;vertical-align:-3px}
+.title-icon svg{width:.82em;height:.82em}

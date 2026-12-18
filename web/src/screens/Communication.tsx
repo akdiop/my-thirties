@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { COMMUNICATION_EXERCISES, COMMUNICATION_KIND, COMMUNICATION_SCENES, exerciseOf } from '../lib/booster';
-import { Check22, SectionLabel } from '../ui/kit';
+import { Check22, SectionLabel, TitleIcon } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void> };
 
@@ -18,7 +18,7 @@ export function Communication({ entries, onCreate, onUpdate }: Props) {
   };
   const [picked, setPicked] = useState<Record<string, number>>({});
   return <div className="screen communication">
-    <header className="tab-head"><h1>Ma communication</h1><p>Plus posée, plus claire, à mon rythme.</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Ma communication" />Ma communication</h1><p>Plus posée, plus claire, à mon rythme.</p></header>
     <section className="ritual-card accent"><SectionLabel>L’exercice du jour · {ex.label}</SectionLabel><p>{ex.practice}</p>
       <div className="planner-item"><Check22 checked={Boolean(tried[today])} label="Je l’ai essayé aujourd’hui" onChange={(v) => void setTried(v)} /><span>Je l’ai essayé aujourd’hui</span></div></section>
     <SectionLabel>S’entraîner sur une situation</SectionLabel>

@@ -8,7 +8,7 @@ import { isDoneOn, toggledData } from '../lib/day';
 import { activeHabits, addDays, affirmationOf, DAILY_KIND, habitDone, isoOf, MOODS, toggleData } from '../lib/rituals';
 import { saveLabel, useAutosave } from '../lib/autosave';
 import { eveningQuestion } from '../lib/growth';
-import { Check22, Segmented, SectionLabel } from '../ui/kit';
+import { Check22, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { EveningCoach, RELANCES, type Coach } from '../features/EveningCoach';
 import { ACCORD_REPONSES, accordDeLaSemaine } from '../lib/quatreAccords';
 
@@ -28,7 +28,7 @@ export function MyDay({ entries, initialDate, initialPart, onCreate, onUpdate }:
   const entry = entries.find((e) => e.kind === DAILY_KIND && e.entry_date === date);
   return <div className="screen myday">
     <header className="tab-head myday-head">
-      <div><h1>Mon jour</h1><p className="cap">{frDay(date)}</p></div>
+      <div><h1><TitleIcon text="Mon jour" />Mon jour</h1><p className="cap">{frDay(date)}</p></div>
       <div className="day-nav">
         <button className="icon-btn" aria-label="Jour précédent" onClick={() => setDate(addDays(date, -1))}><ChevronLeft size={20} /></button>
         <button className="icon-btn" aria-label="Jour suivant" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight size={20} /></button>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { FONCTION_KIND, PROFILE_SECTIONS, personalizationOn, profileItems } from '../lib/booster';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onEdit: (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>; onRemove: (e: Entry) => Promise<void> };
@@ -15,7 +15,7 @@ export function Fonctionnement({ entries, onCreate, onUpdate, onEdit, onRemove }
   const setPersonalize = (on: boolean) => cfg ? void onUpdate(cfg, { ...cfg.data, personalize: on })
     : void onCreate({ module: 'quotidien', kind: 'cap_reglages', title: 'Mon cap du jour', entry_date: null, data: { personalize: on } });
   return <div className="screen fonctionnement">
-    <header className="tab-head"><h1>Comprendre mon fonctionnement</h1>
+    <header className="tab-head"><h1><TitleIcon text="Comprendre mon fonctionnement" />Comprendre mon fonctionnement</h1>
       <p>Ce que j’ai observé chez moi, à ajuster quand je veux. Ce ne sont ni des diagnostics, ni des vérités figées.</p></header>
     <section className="soft-card"><div className="toggle-row"><span><strong>Personnaliser l’app avec mon profil</strong>
       <small>Suggestions de « Mon cap du jour ». Rien n’est envoyé à l’assistant sans que tu le demandes.</small></span>

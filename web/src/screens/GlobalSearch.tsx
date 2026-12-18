@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import type { Entry } from '../lib/cloud';
 import { searchEntries } from '../lib/search';
 import { modules } from '../modules';
-import { SectionLabel } from '../ui/kit';
+import { SectionLabel, TitleIcon } from '../ui/kit';
 
 export type SearchTarget = { screen: string; entry?: Entry; day?: string };
 /** Où ouvrir une entrée trouvée : l'écran qui la montre, sinon la fiche de son espace. */
@@ -29,7 +29,7 @@ export function GlobalSearch({ entries, onOpen }: { entries: Entry[]; onOpen: (t
   const used = new Set<string>();
   const groups = GROUPS.map(([name, test]) => ({ name, items: found.filter((f) => !used.has(f.e.id) && test(f.e) && used.add(f.e.id)) })).filter((g) => g.items.length);
   return <div className="screen search-screen">
-    <header className="tab-head"><h1>Rechercher</h1><p>Dans tout ton journal, tes tâches et tes listes</p></header>
+    <header className="tab-head"><h1><TitleIcon text="Rechercher" />Rechercher</h1><p>Dans tout ton journal, tes tâches et tes listes</p></header>
     <label className="search-box"><Search size={18} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un mot, un nom, une idée…" /></label>
     {q.trim().length >= 2 && !found.length && <p className="muted">Rien trouvé pour « {q.trim()} ».</p>}
     {groups.map((g) => <section key={g.name} className="stack-8"><SectionLabel>{g.name} · {g.items.length}</SectionLabel>
