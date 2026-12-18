@@ -25,6 +25,7 @@ export const SPACE_SCREENS: Partial<Record<ModuleId, SpaceScreen[]>> = {
     { id: 'carnet', label: 'Mon carnet', sub: 'Souhaits, signes, chemin' },
     { id: 'mediter', label: 'Méditer', sub: 'Respirations, guidées, minuteur' },
     { id: 'bienetre', label: 'Bien-être', sub: 'Humeur, cycle, prière' },
+    { id: 'soin', label: 'Prendre soin de moi', sub: 'Ma checklist du jour et mon guide' },
     { id: 'skincare', label: 'Ma skincare', sub: 'Mes produits et mes routines' },
     { id: 'astro', label: 'Mon thème astral', sub: 'Planètes, maisons, aspects' },
   ],
