@@ -21,6 +21,7 @@ import { Home as HomeScreen } from './screens/Home';
 import { HomeMood } from './features/HomeMood';
 import { wordOfMonth } from './lib/carnet';
 import type { CuisineTab, EquilibreTab, SpiritTab } from './screens/ModuleTops';
+import { challengeDays } from './lib/challenges';
 import { ScreenHeader, SectionTitle, Segmented, SectionIcon, TitleIcon } from './ui/kit';
 import { GuidedField } from './ui/fields';
 import { HIDDEN_KIND, HiddenProvider, readHidden, useHidden, type Hidden } from './lib/hidden';
@@ -224,7 +225,7 @@ function Editor({ module, initial, preset, entries, onSave, onCancel, onDelete, 
 }
 
 function ChallengeCalendar({ entry, onUpdate }: { entry: Entry; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void> }) {
-  const days = Math.min(30, Math.max(7, Number(entry.data.days) || 30));
+  const days = challengeDays(entry.data);
   const [selected, setSelected] = useState(1);
   const [notes, setNotes] = useState('');
   const progress = (entry.data.progress && typeof entry.data.progress === 'object' ? entry.data.progress : {}) as Record<string, { status: string; notes?: string }>;

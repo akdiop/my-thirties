@@ -4,7 +4,7 @@ import type { LangCourse, Triple } from './langCourses/types';
 import { LESSONS } from './lessons';
 import { ALLAH_NAMES } from './asmaUlHusna';
 import { QURAN_PAGES } from './ramadan';
-import { dayNumber, templateById } from './challenges';
+import { challengeDays, dayNumber, templateById } from './challenges';
 
 export const QURAN_KIND = 'lecture_coran';
 
@@ -57,7 +57,7 @@ export type ChallengeToday = { entry: Entry; day: number; days: number; action: 
 export function challengesToday(entries: Entry[], today: string): ChallengeToday[] {
   return entries.filter((e) => e.kind === 'challenge').flatMap((entry) => {
     const t = templateById(entry.data.template);
-    const days = Math.min(30, Math.max(7, Number(entry.data.days) || 30));
+    const days = challengeDays(entry.data);
     const day = dayNumber(String(entry.data.start || entry.entry_date || today), today);
     if (day < 1 || day > days) return [];
     const progress = (entry.data.progress && typeof entry.data.progress === 'object' ? entry.data.progress : {}) as Record<string, { status?: string }>;

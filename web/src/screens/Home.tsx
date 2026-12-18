@@ -4,7 +4,7 @@ export type HomeSlot = 'pills' | 'top' | 'learning' | 'micro' | 'shortcuts';
 import type { Entry, ModuleId } from '../lib/cloud';
 import { longDate, priorities, str, timeline, todayIso } from '../lib/day';
 import { fmt, mainCurrency, monthReport } from '../lib/money';
-import { dayNumber } from '../lib/challenges';
+import { challengeDays as challengeLength, dayNumber } from '../lib/challenges';
 import { readProfile } from '../lib/profile';
 import { ProfileAvatar } from '../features/PersonalProfile';
 import { Bar, SectionLabel } from '../ui/kit';
@@ -26,7 +26,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
   const challenge = entries.find((e) => e.kind === 'challenge');
   const cur = mainCurrency(entries);
   const report = monthReport(entries, day.slice(0, 7), cur);
-  const challengeDays = challenge ? Math.min(30, Math.max(7, Number(challenge.data.days) || 30)) : 30;
+  const challengeDays = challenge ? challengeLength(challenge.data) : 30;
   const challengeDone = challenge && challenge.data.progress && typeof challenge.data.progress === 'object'
     ? Object.values(challenge.data.progress as Record<string, { status: string }>).filter((p) => p.status === 'done').length : 0;
   const challengeDay = challenge ? dayNumber(str(challenge, 'start') || challenge.entry_date || day, day) : 0;

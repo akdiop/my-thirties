@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronRight, Eye, LogOut, X } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
-import { CATEGORIES, dayNumber, templateById, templateLength, TEMPLATES, type ChallengeCategory, type ChallengeTemplate } from '../lib/challenges';
+import { CATEGORIES, challengeDays, dayNumber, templateById, templateLength, TEMPLATES, type ChallengeCategory, type ChallengeTemplate } from '../lib/challenges';
 import { STAY_ON_TRACK } from '../lib/challengePrograms';
 import { WorkoutTimer } from './WorkoutTimer';
 import { planFromText } from '../lib/workoutTimer';
@@ -116,7 +116,7 @@ function ExerciseLibrary() {
 
 function ActiveChallenge({ entry, onUpdate, onQuit }: { entry: Entry; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>; onQuit: (entry: Entry) => Promise<void> }) {
   const t = templateById(entry.data.template);
-  const days = Math.min(30, Math.max(7, Number(entry.data.days) || 30));
+  const days = challengeDays(entry.data);
   const startDate = typeof entry.data.start === 'string' ? entry.data.start : entry.entry_date ?? today();
   const current = Math.min(days, dayNumber(startDate, today()));
   const progress = progressOf(entry);
