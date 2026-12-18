@@ -6,7 +6,7 @@ export const currencyOf = (e: Entry) => (typeof e.data.currency === 'string' && 
 export const fmt = (n: number, c: string) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: c === 'XOF' ? 0 : 2 }).format(n).replace(/ | /g, ' ') + ' ' + c;
 export const XOF_PER_EUR = 655.957;
 
-export const CATEGORY_COLORS = ['#5E7553', '#A9B8A2', '#C9A867', '#C7C0B0', '#5F7A59', '#C3BEB4', '#363A33'];
+export const CATEGORY_COLORS = ['#667553', '#AEB8A2', '#C6A16A', '#CCBFAB', '#6C7A59', '#CCBFAB', '#363A33'];
 
 /** Bilan du mois dans une devise : dépenses par catégorie, revenus, budget prévu et reste. */
 export function monthReport(entries: Entry[], month: string, currency: string) {

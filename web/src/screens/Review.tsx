@@ -18,8 +18,8 @@ import { sportWeek } from '../lib/sportLog';
 import { challengeDaysOn } from '../lib/challenges';
 
 const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const MOOD_COLOR: Record<string, string> = { 'Épuisée': '#BEBAB1', 'Fatiguée': '#D6D1C5', Neutre: '#E3E1DC', Bien: '#C8D3C2', Rayonnante: '#98AB8F',
-  Stressée: '#BEBAB1', Sereine: '#C8D3C2', Joyeuse: '#98AB8F' };
+const MOOD_COLOR: Record<string, string> = { 'Épuisée': '#BEBAB1', 'Fatiguée': '#DAD0C1', Neutre: '#E3E1DC', Bien: '#CCD3C2', Rayonnante: '#9FAB8F',
+  Stressée: '#BEBAB1', Sereine: '#CCD3C2', Joyeuse: '#9FAB8F' };
 const short = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 /** Humeur d'un jour : celle de « Mon jour », sinon celle notée dans Bien-être. */
@@ -137,7 +137,7 @@ function Week({ entries, onPlanWeek }: { entries: Entry[]; onPlanWeek?: () => vo
       <button className="icon-btn" aria-label="Semaine suivante" disabled={days[6]! >= today} onClick={() => { setStart(addDays(start, 7)); setAi(''); }}><ChevronRight size={20} /></button>
     </div>
     <section className="ritual-card"><SectionLabel>Mes humeurs</SectionLabel>
-      <div className="mood-week">{days.map((d, i) => <div key={d}><span className="mood-pill" style={{ background: MOOD_COLOR[s.moods[i]!] ?? '#EFEDE9' }}><MoodIcon mood={s.moods[i]} size={18} /></span><small>{LETTERS[i]}</small></div>)}</div>
+      <div className="mood-week">{days.map((d, i) => <div key={d}><span className="mood-pill" style={{ background: MOOD_COLOR[s.moods[i]!] ?? '#EFEEE9' }}><MoodIcon mood={s.moods[i]} size={18} /></span><small>{LETTERS[i]}</small></div>)}</div>
       <MoodCurve moods={s.moods} /></section>
     <div className="stat-row">
       <div><strong>{s.dailies.length}/7</strong><small>jours notés</small></div>

@@ -63,8 +63,8 @@ const DAY_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 function Ring({ value, label }: { value: number; label: string }) {
   const r = 30, c = 2 * Math.PI * r;
   return <svg className="selfcare-ring" width="76" height="76" viewBox="0 0 76 76" role="img" aria-label={label + ' aujourd’hui'}>
-    <circle cx="38" cy="38" r={r} fill="none" stroke="#E4E0D8" strokeWidth="7" />
-    <circle cx="38" cy="38" r={r} fill="none" stroke="#5F7A59" strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, value))} transform="rotate(-90 38 38)" />
+    <circle cx="38" cy="38" r={r} fill="none" stroke="#E4E1D8" strokeWidth="7" />
+    <circle cx="38" cy="38" r={r} fill="none" stroke="#6C7A59" strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, value))} transform="rotate(-90 38 38)" />
     <text x="38" y="43" textAnchor="middle">{label}</text>
   </svg>;
 }

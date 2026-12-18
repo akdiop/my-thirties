@@ -48,7 +48,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
     <header className="tab-head"><h1><TitleIcon text="Ma meilleure version" />Ma meilleure version</h1>
       <p>{!p.started ? 'Départ le ' + fmtDate(d.start) : p.done ? 'Programme terminé, bravo !' : 'Jour ' + p.day + ' sur ' + p.total + ' · mois ' + p.month + ' · semaine ' + p.week}</p></header>
     <section className="transfo-hero">
-      <div className="transfo-ring" style={{ background: `conic-gradient(#5E7553 ${Math.round(all.share * 360)}deg, #E2E0DB 0)` }}><div><strong>{Math.round(all.share * 100)} %</strong><span>accompli</span></div></div>
+      <div className="transfo-ring" style={{ background: `conic-gradient(#667553 ${Math.round(all.share * 360)}deg, #E2E0DB 0)` }}><div><strong>{Math.round(all.share * 100)} %</strong><span>accompli</span></div></div>
       <div className="transfo-hero-text">
         <strong>{all.done} sur {all.total} engagements</strong>
         <span>Du {fmtDate(d.start)} au {fmtDate(end)}</span>
@@ -179,5 +179,5 @@ function Objective({ d, save, toggle, onGo, today }: { d: TransfoData; save: (p:
 function Sparkline({ values }: { values: number[] }) {
   const min = Math.min(...values), max = Math.max(...values), W = 300, H = 60;
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * W},${max === min ? H / 2 : H - ((v - min) / (max - min)) * (H - 8) - 4}`).join(' ');
-  return <svg className="transfo-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution de mes mesures"><polyline points={pts} fill="none" stroke="#5E7553" strokeWidth="2" strokeLinejoin="round" /></svg>;
+  return <svg className="transfo-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution de mes mesures"><polyline points={pts} fill="none" stroke="#667553" strokeWidth="2" strokeLinejoin="round" /></svg>;
 }
