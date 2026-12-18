@@ -5,6 +5,7 @@ import { BESOINS, ecoutes, FREQUENCES, mesFrequences, METHODE, RESSENTIS, type F
 import { MEDITATION_KIND } from '../lib/meditation';
 import { isoOf } from '../lib/rituals';
 import { bell, tone, unlockSound } from '../lib/sound';
+import { SectionLabel } from '../ui/kit';
 
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
@@ -20,13 +21,13 @@ export function Frequences({ entries, onCreate }: { entries: Entry[]; onCreate: 
     title: 'Fréquence · ' + session.f.hz + ' Hz', entry_date: isoOf(new Date()), data: { date: isoOf(new Date()), type: 'frequence', name: session.f.hz + ' Hz · ' + session.f.titre, hz: session.f.hz, ...d } })} />;
   return <div className="stack-8">
     <details className="soft-card"><summary className="ritual-label">Comment écouter</summary><ol className="freq-steps">{METHODE.map((m) => <li key={m}>{m}</li>)}</ol></details>
-    <div><p className="ritual-label">De quoi ai-je besoin ?</p><div className="chip-row">{BESOINS.map((b) => <button key={b.label} className={'chip' + (besoin === b.label ? ' on' : '')} aria-pressed={besoin === b.label}
+    <div><SectionLabel>De quoi ai-je besoin ?</SectionLabel><div className="chip-row">{BESOINS.map((b) => <button key={b.label} className={'chip' + (besoin === b.label ? ' on' : '')} aria-pressed={besoin === b.label}
       onClick={() => setBesoin(besoin === b.label ? null : b.label)}>{b.label}</button>)}</div></div>
     <div className="soft-card form-stack"><div className="chip-row">{[5, 10, 15, 20, 30].map((m) => <button key={m} className={'chip' + (minutes === m ? ' on' : '')} onClick={() => setMinutes(m)}>{m} min</button>)}</div>
       <label className="freq-check"><input type="checkbox" checked={breathe} onChange={(e) => setBreathe(e.target.checked)} /> Commencer par 2 minutes de respiration</label></div>
     {list.map((f) => <button key={f.hz} className="med-row" onClick={() => { unlockSound(); setSession({ f, minutes, breathe }); }}>
       <span className="pill freq-hz">{f.hz} Hz</span><span className="workout-title"><strong>{f.titre}</strong><small>{f.texte}</small></span><Play size={16} /></button>)}
-    {journal.length > 0 && <div className="soft-card"><p className="ritual-label">Mon journal d’écoute</p>
+    {journal.length > 0 && <div className="soft-card"><SectionLabel>Mon journal d’écoute</SectionLabel>
       {mine.slice(0, 3).map((m) => <p key={m.hz} className="fiche-pt"><strong>{m.hz} Hz</strong> · {m.fois} écoute{m.fois > 1 ? 's' : ''}, {m.minutes} min{m.ressenti ? ' · souvent ' + m.ressenti.toLowerCase() : ''}</p>)}
       {journal.slice(0, 10).map((x, i) => <p key={i} className="muted small">{frDay(x.date)} · {x.hz} Hz{x.ressentis.length ? ' · ' + x.ressentis.join(', ').toLowerCase() : ''}{x.note ? ' · « ' + x.note + ' »' : ''}</p>)}</div>}
   </div>;
@@ -46,7 +47,7 @@ function Listening({ f, minutes, breathe, intention, onClose, onSave }: { f: Fre
   const stop = () => { handle.current?.stop(); handle.current = null; setDone(true); };
   const listened = Math.max(1, Math.round(Math.max(0, Math.min(t, warm + total) - warm) / 60));
   if (done) return <section className="soft-card form-stack">
-    <p className="ritual-label">Après la séance · {f.hz} Hz</p><p>Qu’as-tu ressenti ?</p>
+    <SectionLabel>Après la séance · {f.hz} Hz</SectionLabel><p>Qu’as-tu ressenti ?</p>
     <div className="chip-row">{RESSENTIS.map((r) => <button key={r} className={'chip' + (res.includes(r) ? ' on' : '')} aria-pressed={res.includes(r)} onClick={() => setRes(res.includes(r) ? res.filter((x) => x !== r) : [...res, r])}>{r}</button>)}</div>
     <label>Ce que la fréquence a fait dans mon corps<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
     <div className="button-group"><button className="button primary" onClick={() => void onSave({ minutes: listened, ressentis: res, note: note.trim(), intention }).then(onClose)}>Noter dans mon journal</button>

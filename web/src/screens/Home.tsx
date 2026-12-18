@@ -7,7 +7,7 @@ import { fmt, mainCurrency, monthReport } from '../lib/money';
 import { dayNumber } from '../lib/challenges';
 import { readProfile } from '../lib/profile';
 import { ProfileAvatar } from '../features/PersonalProfile';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 import { ProtectionSheet } from '../features/ProtectionSheet';
 import { HOME_EXTRAS } from '../lib/spaceScreens';
 
@@ -90,7 +90,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
       <span className="sc-label">{cards[id]!.title}</span>
       <button className="icon-btn" aria-label={'Monter ' + cards[id]!.title} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={16} /></button>
       <button className="icon-btn" aria-label={'Descendre ' + cards[id]!.title} disabled={i === order.length - 1} onClick={() => move(i, 1)}><ChevronDown size={16} /></button></div>)}
-      <p className="ritual-label">Cartes en plus</p>
+      <SectionLabel>Cartes en plus</SectionLabel>
       {HOME_EXTRAS.map((x) => { const on = extras.includes(x.id);
         return <div key={x.id} className={'sc-row' + (on ? '' : ' off')}><button className={'switch' + (on ? ' on' : '')} role="switch" aria-checked={on} aria-label={'Afficher ' + x.title} onClick={() => toggleExtra(x.id)}><span /></button><span className="sc-label">{x.title}</span></div>; })}
       <p className="muted small">Les autres écrans sont rangés dans leur espace. Tu peux aussi replier une carte en touchant son titre.</p></div>}

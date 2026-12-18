@@ -3,7 +3,7 @@ import { Bell, Check, Pill, Plus, Trash2, Pencil } from 'lucide-react';
 import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { addDays, isoOf } from '../lib/rituals';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 import { suppStatus } from '../../supabase/functions/push-reminders/supplements';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
@@ -77,7 +77,7 @@ export function Supplements({ entries, onCreate, onUpdate, onRemove, onEdit }: {
       </article></SwipeRow>; })}</div>
 
     {adding ? <section className="ritual-card form-stack">
-      <p className="ritual-label">Nouveau complément</p>
+      <SectionLabel>Nouveau complément</SectionLabel>
       <label>Nom<input list="supp-list" value={name} maxLength={80} placeholder="Vitamine D, Forcapil…" onChange={(e) => setName(e.target.value)} /></label>
       <datalist id="supp-list">{SUGGESTIONS.map((s) => <option key={s} value={s} />)}</datalist>
       <div className="chip-row">{SUGGESTIONS.slice(0, 8).map((s) => <button key={s} className={'chip' + (name === s ? ' on' : '')} onClick={() => setName(s)}>{s}</button>)}</div>

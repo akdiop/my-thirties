@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Plus, Quote, Star, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isoOf } from '../lib/rituals';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 export const READING_KIND = 'lecture';
@@ -53,7 +53,7 @@ export function Reading({ entries, onCreate, onUpdate, onRemove }: { entries: En
       {!shown.length && <p className="muted">{tab === 'en_cours' ? 'Aucun livre en cours.' : tab === 'a_lire' ? 'Ta pile à lire est vide.' : 'Pas encore de livre terminé.'}</p>}
     </div>
     <section className="ritual-card form-stack">
-      <p className="ritual-label">Ajouter un livre ({STATUS.find((s) => s.value === tab)!.label.toLowerCase()})</p>
+      <SectionLabel>Ajouter un livre ({STATUS.find((s) => s.value === tab)!.label.toLowerCase()})</SectionLabel>
       <label>Titre<input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>Auteur·e<input value={author} maxLength={80} onChange={(e) => setAuthor(e.target.value)} /></label>
       <button className="button primary" disabled={!title.trim()} onClick={() => void add()}>Ajouter</button>

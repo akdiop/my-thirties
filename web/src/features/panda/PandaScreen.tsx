@@ -3,7 +3,7 @@ import { Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lu
 import type { Entry, EntryInput } from '../../lib/cloud';
 import { readProfile } from '../../lib/profile';
 import { moodOn } from '../../screens/Review';
-import { Bar, Segmented } from '../../ui/kit';
+import { Bar, Segmented, SectionLabel } from '../../ui/kit';
 import { usePanda } from './PandaWidget';
 import { DAILY_CAP, DOMAIN_BANNER, DOMAINS, ITEMS, LEVELS, MESSAGES, OUTFITS, PANDA_KIND, pick, RULES_VERSION, type Item } from './data';
 import { addCare, booksOnShelf, foodsUnlocked, isGift, trim } from './engine';
@@ -134,7 +134,7 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
         <PandaBanner name={DOMAIN_BANNER[latest.domain]} alt={s.name + ' ' + latestDomain!.reaction} />
         <p><strong>{latest.date === today ? 'Aujourd’hui' : 'Dernièrement'}, {s.name} {latestDomain!.reaction}</strong><small className="muted"> grâce à {latestDomain!.module.toLowerCase()}</small></p>
       </section>}
-      <section className="ritual-card"><p className="ritual-label">Son garde-manger</p><div className="chip-row">{foods.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+      <section className="ritual-card"><SectionLabel>Son garde-manger</SectionLabel><div className="chip-row">{foods.map((f) => <span key={f} className="chip">{f}</span>)}</div>
         </section>
     </>}
 
@@ -142,13 +142,13 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
       <ol className="panda-levels">{LEVELS.map((l) => <li key={l.n} className={l.n < pr.level.n ? 'done' : l.n === pr.level.n ? 'now' : ''}>
         <span className="lvl-dot">{l.n < pr.level.n ? <Check size={14} /> : l.n}</span>
         <div><strong>{l.name}</strong> <small className="muted">· {l.stage} · {l.from} XP</small><p className="muted small">{l.unlock}</p></div></li>)}</ol>
-      <section className="ritual-card"><p className="ritual-label">Ce qui l’a fait grandir</p>
+      <section className="ritual-card"><SectionLabel>Ce qui l’a fait grandir</SectionLabel>
         {!s.prefs.linkPersonalActivities && <p className="muted small">Le lien avec tes modules est désactivé : il grandit seulement grâce à vos moments ensemble.</p>}
         <div className="skill-grid">{DOMAINS.map((d) => <div key={d.id} className="skill"><PandaBanner name={DOMAIN_BANNER[d.id]} alt={d.module} /><strong>{d.module}</strong><small>{pr.counts[d.id]} activité{pr.counts[d.id] > 1 ? 's' : ''} · il {d.reaction}</small><small className="muted">Récompense : {d.reward}</small></div>)}</div>
       </section>
       <section className="ritual-card"><p className="ritual-label"><Sparkles size={14} /> Nos souvenirs</p>
         {[...s.memories].reverse().map((m, i) => <p key={i} className="memory"><small className="muted">{new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</small> {m.text}</p>)}</section>
-      <section className="ritual-card form-stack"><p className="ritual-label">Réglages et confidentialité</p>
+      <section className="ritual-card form-stack"><SectionLabel>Réglages et confidentialité</SectionLabel>
         <label className="checklist-item"><input type="checkbox" checked={s.prefs.linkPersonalActivities} onChange={() => void save({ prefs: { ...s.prefs, linkPersonalActivities: !s.prefs.linkPersonalActivities } })} /> Relier mes activités</label>
         <label className="checklist-item"><input type="checkbox" checked={s.prefs.useMoodContext} onChange={() => void save({ prefs: { ...s.prefs, useMoodContext: !s.prefs.useMoodContext } })} /> Adapter ses messages à mon humeur déclarée du jour</label>
         <label className="checklist-item"><input type="checkbox" checked={s.prefs.animationsEnabled} onChange={() => void save({ prefs: { ...s.prefs, animationsEnabled: !s.prefs.animationsEnabled } })} /> Animations</label>
@@ -158,10 +158,10 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
 
     {tab === 'deco' && <>
       <p className="muted">Tu as <strong>{pr.bamboo} bambous</strong>.</p>
-      <section className="ritual-card"><p className="ritual-label">Maison et jardin</p>
+      <section className="ritual-card"><SectionLabel>Maison et jardin</SectionLabel>
         <div className="shop-grid">{ITEMS.map((it) => <ShopItem key={it.id} it={it} level={pr.level.n} gift={isGift(it, pr.counts)} owned={unlocked.has(it.id)} on={equipped.has(it.id)} bamboo={pr.bamboo}
           onUnlock={(free) => unlock(it.id, free ? 0 : it.price)} onToggle={() => void save({ equipped: equipped.has(it.id) ? s.equipped.filter((x) => x !== it.id) : [...s.equipped, it.id] })} />)}</div></section>
-      <section className="ritual-card"><p className="ritual-label">Tenues</p>
+      <section className="ritual-card"><SectionLabel>Tenues</SectionLabel>
         <div className="shop-grid">{OUTFITS.map((o) => { const has = o.price === 0 || unlocked.has('tenue:' + o.id), locked = pr.level.n < o.level;
           return <div key={o.id} className={'shop-item' + (has ? ' owned' : '') + (locked && !has ? ' locked' : '')}>{OUTFIT_ICON[o.id] && assetUrl('icon_' + OUTFIT_ICON[o.id]) && <img className="shop-icon" src={assetUrl('icon_' + OUTFIT_ICON[o.id])} alt="" loading="lazy" />}<strong>{o.name}</strong>
             {has ? <button className={'link-btn small' + (s.outfit === o.id ? ' on' : '')} onClick={() => void save({ outfit: o.id })}>{s.outfit === o.id ? 'Portée' : 'La porter'}</button>

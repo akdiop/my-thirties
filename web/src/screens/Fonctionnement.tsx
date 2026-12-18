@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { FONCTION_KIND, PROFILE_SECTIONS, personalizationOn, profileItems } from '../lib/booster';
+import { SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onEdit: (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>; onRemove: (e: Entry) => Promise<void> };
@@ -30,7 +31,7 @@ function Section({ label, items, onAdd, onEdit, onUpdate, onRemove }: { id: stri
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   return <section className="soft-card planner-card">
-    <p className="ritual-label">{label}</p>
+    <SectionLabel>{label}</SectionLabel>
     {items.map((e) => { const on = e.data.active !== false, value = String(e.data.text ?? e.title);
       return editing === e.id
         ? <form key={e.id} className="tq-add" onSubmit={(ev) => { ev.preventDefault(); const t = draft.trim(); if (t) void onEdit(e.id, { title: t.slice(0, 120), data: { ...e.data, text: t } }); setEditing(null); }}>

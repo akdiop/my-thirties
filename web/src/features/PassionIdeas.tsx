@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { PASSION_IDEAS, THAT_GIRL } from '../lib/passionIdeas';
+import { SectionLabel } from '../ui/kit';
 
 /** 100 passions à explorer : un toucher ajoute l'idée à mes hobbies (onglet Hobby libre). */
 export function PassionIdeas({ entries, onCreate }: { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void> }) {
@@ -19,7 +20,7 @@ export function PassionIdeas({ entries, onCreate }: { entries: Entry[]; onCreate
     <div className="idea-grid">{current.items.map((t) => { const has = mine.has(t.toLowerCase());
       return <button key={t} className={'idea-chip' + (has ? ' on' : '')} disabled={has || busy === t} onClick={() => void add(t)}>{has ? <Check size={15} /> : <Plus size={15} />} {t}</button>; })}</div>
     <div className="soft-card">
-      <p className="ritual-label">La liste « That girl »</p>
+      <SectionLabel>La liste « That girl »</SectionLabel>
       <p className="muted small">Un équilibre entre plaisir, bien-être et épanouissement.</p>
       <ol className="how-list">{THAT_GIRL.map((t) => <li key={t}>{t}</li>)}</ol>
     </div>

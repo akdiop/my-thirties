@@ -4,6 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { mondayOf, weekDays } from '../lib/planner';
 import { ACTIVITIES, clampMinutes, INTENSITIES, sportWeek, type Activity } from '../lib/sportLog';
+import { SectionLabel } from '../ui/kit';
 
 const ICONS: Record<Activity, LucideIcon> = { Renforcement: Dumbbell, Cardio: HeartPulse, Pilates: PersonStanding, Yoga: Flower2, Marche: Footprints, Tennis: Volleyball, Padel: Volleyball,
   Étirements: StretchHorizontal, Danse: Music2, Vélo: Bike, Natation: Waves, Autre: Pulse };
@@ -50,16 +51,16 @@ export function SportLog({ entries, onCreate }: { entries: Entry[]; onCreate: (i
     </section>
     {open && <section className="soft-card sport-form">
       <h3 className="sport-title">Noter une séance</h3>
-      <p className="ritual-label">Type d’activité</p>
+      <SectionLabel>Type d’activité</SectionLabel>
       <div className="sport-tiles">{ACTIVITIES.map((a) => { const Icon = ICONS[a]; return <button key={a} className={'sport-tile' + (activity === a ? ' on' : '')} aria-pressed={activity === a} onClick={() => setActivity(a)}>
         <span className="sport-badge" data-tint={tintOf(a)}><Icon size={15} strokeWidth={1.8} /></span><span>{a}</span></button>; })}</div>
-      <p className="ritual-label">Durée</p>
+      <SectionLabel>Durée</SectionLabel>
       <div className="sport-stepper">
         <button className="round-btn" aria-label="Moins 5 minutes" onClick={() => setMinutes(clampMinutes(minutes - 5))}><Minus size={18} /></button>
         <strong>{minutes} <small>min</small></strong>
         <button className="round-btn" aria-label="Plus 5 minutes" onClick={() => setMinutes(clampMinutes(minutes + 5))}><Plus size={18} /></button>
       </div>
-      <p className="ritual-label">Intensité</p>
+      <SectionLabel>Intensité</SectionLabel>
       <div className="sport-intensity">{INTENSITIES.map((x, i) => <button key={x} className={intensity === x ? 'on' : ''} aria-pressed={intensity === x} onClick={() => setIntensity(x)}>
         <span className="sport-bars" aria-hidden="true">{INTENSITIES.map((_, j) => <i key={j} className={j <= i ? 'f' : ''} />)}</span><small>{x}</small></button>)}</div>
       <label className="planner-field"><span>Note (facultatif)</span><textarea rows={2} maxLength={600} value={note} placeholder="Comment ça s’est passé ?" onChange={(e) => setNote(e.target.value)} /></label>

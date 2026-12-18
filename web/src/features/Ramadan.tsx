@@ -4,7 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { computeTimes, readSettings } from '../lib/prayertimes';
 import { fastingSummary, QURAN_PAGES, RAMADAN_KIND, ramadanStatus, targetPage, type RamadanData } from '../lib/ramadan';
 import { isoOf } from '../lib/rituals';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 import { ouvrirCoran } from '../ui/CoranLien';
 
 const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -71,7 +71,7 @@ export function Ramadan({ entries, onCreate, onUpdate }: { entries: Entry[]; onC
     </section>}
 
     <section className="soft-card">
-      <p className="ritual-label">Jours à rattraper</p>
+      <SectionLabel>Jours à rattraper</SectionLabel>
       {totalToMakeUp > 0 && lastWithDebt ? <div className="ramadan-makeup">
         <strong>{totalToMakeUp}</strong><span>jour{totalToMakeUp > 1 ? 's' : ''} à rattraper{!st.active ? ' avant le prochain Ramadan' : ''}</span>
         <button className="icon-btn" aria-label="Annuler un rattrapage" disabled={!Number(lastWithDebt.data.madeUp)} onClick={() => void onUpdate(lastWithDebt, { ...lastWithDebt.data, madeUp: Math.max(0, (Number(lastWithDebt.data.madeUp) || 0) - 1) })}><Minus size={16} /></button>

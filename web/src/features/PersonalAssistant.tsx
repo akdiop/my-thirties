@@ -9,6 +9,7 @@ import { GOAL_KIND, goalProgress, goalSteps, VISION_KIND } from '../lib/growth';
 import { fmt, mainCurrency, monthReport } from '../lib/money';
 import { moodOn } from '../screens/Review';
 import { sleepHours } from '../screens/Sleep';
+import { SectionLabel } from '../ui/kit';
 
 type Source = 'agenda' | 'habits' | 'goals' | 'mood' | 'money' | 'kitchen' | 'supplements';
 type Action = { type: 'task' | 'event' | 'habit' | 'expense'; title: string; date?: string; time?: string; amount?: number; currency?: string; category?: string };
@@ -181,7 +182,7 @@ export function PersonalAssistant({ entries, onCreate, initialIdea }: { entries:
     {thread.map((t, ti) => <div key={ti} className="ai-turn">
       <p className="ai-q">{t.q}</p>
       <div className="ai-answer" role="status"><p>{t.text}</p>
-        {t.actions.length > 0 && <div className="assistant-actions"><p className="ritual-label">Ajouts proposés</p>
+        {t.actions.length > 0 && <div className="assistant-actions"><SectionLabel>Ajouts proposés</SectionLabel>
           {t.actions.map((a, i) => { const key = ti + '-' + i; return <div key={key} className="assistant-action"><div><strong>{a.title}</strong><small>{describe(a)}</small></div>
             {added.has(key) ? <span className="added"><Check size={16} /> Ajouté</span>
               : <button className="button secondary small" onClick={() => void add(a, key)}><Plus size={14} /> Ajouter</button>}</div>; })}

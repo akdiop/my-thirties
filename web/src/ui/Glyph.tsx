@@ -2,7 +2,7 @@ import { moodOf } from '../lib/rituals';
 import {
   Apple, BatteryLow, Bed, Beef, BookHeart, BookOpen, BookOpenText, Brain, Brush, Building2, Cake, CalendarCheck, Carrot, Citrus, ClipboardList,
   Cloud, CloudRain, Coffee, Coins, Compass, CookingPot, Cookie, Croissant, CupSoda, Drumstick, Droplet, Dumbbell, Egg, EggFried, Feather, FileText, Fish,
-  Flame, Folder, Footprints, Gem, GlassWater, HandHeart, Headphones, Heart, History, IceCreamCone, Landmark, Languages, Leaf, Lightbulb, Mail,
+  Flame, Folder, Gift, LineChart, Search, Settings2, Footprints, Gem, GlassWater, HandHeart, Headphones, Heart, History, IceCreamCone, Landmark, Languages, Leaf, Lightbulb, Mail,
   Meh, Milk, Moon, Mountain, Music, NotebookPen, Palette, PersonStanding, Phone, PhoneOff, Pizza, Popcorn, Salad, Sandwich, Smile, Soup, Sparkle,
   Sparkles, Sprout, Star, Sun, Sunrise, Target, TreePalm, Trees, Trophy, Users, Utensils, Wallet, Waves, Wheat,
 } from 'lucide-react';
@@ -17,9 +17,59 @@ export const GLYPHS = {
   languages: Languages, leaf: Leaf, idea: Lightbulb, mail: Mail, meh: Meh, milk: Milk, moon: Moon, mountain: Mountain, music: Music, notebook: NotebookPen,
   palette: Palette, stretch: PersonStanding, phone: Phone, phoneOff: PhoneOff, pizza: Pizza, popcorn: Popcorn, salad: Salad, sandwich: Sandwich,
   smile: Smile, soup: Soup, sparkle: Sparkle, sparkles: Sparkles, sprout: Sprout, star: Star, sun: Sun, sunrise: Sunrise, target: Target, palm: TreePalm,
-  trees: Trees, trophy: Trophy, users: Users, utensils: Utensils, wallet: Wallet, waves: Waves, wheat: Wheat,
+  trees: Trees, trophy: Trophy, gift: Gift, chart: LineChart, search: Search, settings: Settings2, users: Users, utensils: Utensils, wallet: Wallet, waves: Waves, wheat: Wheat,
 } as const;
 export type GlyphName = keyof typeof GLYPHS;
+
+const FIELD_LABELS = ['duree', 'intensite', 'categorie', 'type d', 'repeter le', 'si possible', 'tenues'];
+const SECTION_GLYPHS: [string[], GlyphName][] = [
+  [['chercher'], 'search'],
+  [['voyage', 'valise'], 'palm'],
+  [['abonnement', 'epargne', 'budgets'], 'coins'],
+  [['sauvegarde', 'integration', 'protection', 'compte personnel', 'consentement', 'notification'], 'settings'],
+  [['repas', 'courses'], 'utensils'],
+  [['video', 'mouvement'], 'stretch'],
+  [['progression', 'carnet technique', 'parcours', 'apprentissage', 'developpement'], 'sprout'],
+  [['historique', 'version'], 'history'],
+  [['sante'], 'heart'],
+  [['apercu'], 'sun'],
+  [['reglage', 'confidential'], 'settings'],
+  [['coran', 'verset', 'sourate', 'voyelle', 'lettres'], 'book'],
+  [['hadith', 'chapitre', 'livre', 'lecture', 'livret'], 'bookText'],
+  [['invocation', 'islam', 'spiritu', 'apres ', 'actes', 'bienfait', 'nom de la semaine'], 'handHeart'],
+  [['astr', 'theme', 'planete', 'signe', 'maison', 'lune', 'transit', 'aspect', 'element', 'solaire', 'numerolog'], 'star'],
+  [['nuit', 'soir', 'sommeil', 'demain', 'depose'], 'moon'],
+  [['gratitude', 'merci', 'reconnaissante', 'garde', 'grandir'], 'heart'],
+  [['humeur', 'ressenti', 'sens', 'sensibilit', 'besoin'], 'smile'],
+  [['meteo'], 'cloud'],
+  [['victoire', 'reussite', 'atteint', 'meilleur', 'tenues'], 'trophy'],
+  [['objectif', 'priorit', 'action', 'focus', 'concentration', 'vigilance', 'to-do', 'oublier'], 'target'],
+  [['budget', 'depense', 'operation'], 'wallet'],
+  [['habitude', 'routine', 'rituel', 'geste', 'selfcare', 'that girl', 'transition'], 'leaf'],
+  [['chemin', 'boussole', 'vision', 'valeur', 'qui je suis', 'compte pour moi', 'intention'], 'compass'],
+  [['proche', 'liens', 'personne', 'anniversaire'], 'users'],
+  [['cadeau'], 'gift'],
+  [['sport', 'seance'], 'dumbbell'],
+  [['ingredient', 'garde-manger', 'preparation'], 'pot'],
+  [['pause', 'calme', 'respir', 'ecoute'], 'waves'],
+  [['favori', 'prefere'], 'star'],
+  [['souhait', 'envie'], 'gem'],
+  [['energie'], 'flame'],
+  [['force'], 'sprout'],
+  [['mesure', 'evolution', 'taux', 'par categorie'], 'chart'],
+  [['pensee', 'piege', 'bloque', 'question', 'reflexion', 'comprendre', 'pourquoi', 'idee', 'transit'], 'idea'],
+  [['accord', 'phrase', 'mot de', 'citation', 'regle'], 'feather'],
+  [['journal', 'synthese', 'relecture', 'notes', 'page', 'fiche'], 'notebook'],
+  [['matin', 'jour', 'aujourd', 'en ce moment', 'tout de suite'], 'sun'],
+  [['mois', 'semaine', 'planning', 'rendez-vous', 'planner', 'annee', 'calendrier'], 'calendar'],
+];
+
+/** Icône d'un titre de section, choisie d'après ses mots ; rien pour les petits libellés de champ. */
+export function sectionGlyph(text: string): GlyphName | null {
+  const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase().trim();
+  if (!t || FIELD_LABELS.some((f) => t.startsWith(f))) return null;
+  return SECTION_GLYPHS.find(([keys]) => keys.some((k) => t.includes(k)))?.[1] ?? 'sparkle';
+}
 
 /** Teintes de la palette : fond doux + trait. */
 export const TINTS = {

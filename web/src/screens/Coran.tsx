@@ -4,7 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { CORAN_KIND, CORAN_SOURCE, coranOf, loadRechercheCoran, loadSourate, loadSourates, SOURATES, versetDuJourRef, type CoranState, type Sourate, type SourateIndex } from '../lib/coran';
 import { chercher } from '../lib/jardin';
 import { isoOf } from '../lib/rituals';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; start?: [number, number] };
@@ -43,7 +43,7 @@ export function Coran({ entries, onCreate, onUpdate, start }: Props) {
     <LuJour on={luJour} onToggle={toggleJour} />
     <div className="habit-rate"><span>Sourates lues</span><Bar value={state.lus.length / SOURATES} tone="sauge" /><small>{state.lus.length}/{SOURATES}</small></div>
     {state.khatm > 0 && <p className="muted small">{state.khatm} lecture{state.khatm > 1 ? 's' : ''} complète{state.khatm > 1 ? 's' : ''} du Coran</p>}
-    {done && <section className="ritual-card"><p className="ritual-label">Lecture complète</p><p>Tu as lu les 114 sourates. Al-hamdulillah.</p>
+    {done && <section className="ritual-card"><SectionLabel>Lecture complète</SectionLabel><p>Tu as lu les 114 sourates. Al-hamdulillah.</p>
       <button className="button secondary" onClick={() => void save({ khatm: state.khatm + 1, lus: [], marque: [1, 1] })}>Commencer une nouvelle lecture</button></section>}
     <Recherche index={index} onOpen={(s, v) => setOpen({ s, v })} />
     {state.favoris.length > 0 && <Favoris favoris={state.favoris} onOpen={(s, v) => setOpen({ s, v })} />}
@@ -57,7 +57,7 @@ function VersetDuJour({ index, fav, onOpen }: { index: SourateIndex[]; fav: Fav;
   const [t, setT] = useState('');
   useEffect(() => { let alive = true; loadSourate(s).then((x) => { if (alive) setT(x.v[v - 1] ?? ''); }).catch(() => undefined); return () => { alive = false; }; }, [s, v]);
   if (!t) return null;
-  return <section className="ritual-card jardin-jour"><p className="ritual-label">Le verset du jour</p>
+  return <section className="ritual-card jardin-jour"><SectionLabel>Le verset du jour</SectionLabel>
     <p className="jardin-texte">{t}</p>
     <small className="muted">Sourate {s} · {nom(index, s)} · verset {v}</small>
     <div className="button-group"><button className="button secondary small" onClick={() => onOpen(s, v)}>Lire la sourate</button>
@@ -68,7 +68,7 @@ function VersetDuJour({ index, fav, onOpen }: { index: SourateIndex[]; fav: Fav;
 function Recherche({ index, onOpen }: { index: SourateIndex[]; onOpen: (s: number, v: number) => void }) {
   const [q, setQ] = useState(''), [busy, setBusy] = useState(false), [res, setRes] = useState<ReturnType<typeof chercher> | null>(null);
   const run = async () => { if (!q.trim()) return; setBusy(true); try { setRes(chercher(await loadRechercheCoran(), q)); } catch { setRes([]); } finally { setBusy(false); } };
-  return <section className="ritual-card form-stack"><p className="ritual-label">Chercher dans le Coran</p>
+  return <section className="ritual-card form-stack"><SectionLabel>Chercher dans le Coran</SectionLabel>
     <div className="jardin-search"><input value={q} placeholder="patience, miséricorde, parents…" aria-label="Chercher dans le Coran" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void run(); }} />
       <button className="icon-btn" aria-label="Chercher" onClick={() => void run()}><Search size={18} /></button></div>
     {busy && <p className="muted">Recherche dans les 114 sourates…</p>}
@@ -114,7 +114,7 @@ function Lecteur({ s, highlight, index, state, fav, luJour, onJour, onOpen, onBa
   const marked = (v: number) => state.marque?.[0] === s && state.marque[1] === v;
   return <div className="screen jardin">
     <button className="link-btn small jardin-back" onClick={onBack}><ChevronLeft size={16} /> Le Coran</button>
-    <header className="tab-head"><p className="ritual-label">Sourate {s}{so ? ' · ' + so.v.length + ' versets' : ''}</p><h1 className="jardin-titre">{so?.t ?? nom(index, s)}</h1></header>
+    <header className="tab-head"><SectionLabel>Sourate {s}{so ? ' · ' + so.v.length + ' versets' : ''}</SectionLabel><h1 className="jardin-titre">{so?.t ?? nom(index, s)}</h1></header>
     {error && <p className="fineprint" role="alert">{error}</p>}
     {so && s !== 1 && s !== 9 && <p className="coran-basmala">Au nom d’Allah, le Tout Miséricordieux, le Très Miséricordieux.</p>}
     {so && <section className="soft-card coran-texte">{so.v.map((t, i) => { const v = i + 1;

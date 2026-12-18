@@ -2527,3 +2527,22 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .home-search{background:#FFFEFC;border:1px solid #ECE6DC;border-radius:14px;box-shadow:none}
 .screen h2,.screen h3,.soft-card h2,.soft-card h3,.ritual-card h3{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:0;color:#363A33}
 .fold-head{color:#8A867E}
+.ritual-label{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:1.02rem;letter-spacing:0}
+.section-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:2px}
+.section-title h2{display:flex;align-items:center;gap:8px}
+.sport-form .ritual-label,.cuisine-row-body .ritual-label,.planner-head .ritual-label,.planner-day .ritual-label{font-family:Calibri,'Carlito',system-ui,sans-serif}
+.sport-form .section-icon,.cuisine-row-body .section-icon,.planner-head .section-icon,.planner-day .section-icon{display:none}
+.planner-head h1,.habits-empty h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;color:#363A33;letter-spacing:0}
+.module-tile:not(.illustrated):not(.has-photo){background:#FFFEFC;border:1px solid #ECE6DC;box-shadow:0 2px 10px rgba(80,70,50,.05)}
+.module-tile-badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.session-card .session-icon{width:84px;flex:none;display:grid;place-items:center}
+.with-icon{display:flex;align-items:center;gap:8px}
+.hero-photo.plain .hero-title h2{color:#363A33}
+.soft-card>.fold-head strong,.soft-card>.fold-head small{text-transform:none;letter-spacing:0}
+.soft-card>.fold-head strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:1.02rem;color:#363A33}
+.prayer-hero{background:#FFFEFC;background-image:none;color:#363A33;border:1px solid #ECE6DC;box-shadow:0 2px 10px rgba(80,70,50,.05)}
+.prayer-hero .eyebrow.light{color:#6F8C63}
+.prayer-hero strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:2rem;color:#363A33}
+.prayer-hero span,.prayer-hero small{color:#8A867E}
+.prayer-hero .prayer-done-btn{background:#8DAA7F;color:#fff}
+.template-body>strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;color:#363A33;letter-spacing:0}

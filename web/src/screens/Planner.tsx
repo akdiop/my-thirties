@@ -5,7 +5,7 @@ import { iso, isDoneOn, occursOn, parseDay, plusDays, todayIso, toggledData } fr
 import { GOAL_KIND, goalProgress } from '../lib/growth';
 import { fmt, mainCurrency, monthReport } from '../lib/money';
 import { MONTH_NAMES, MONTH_PAUSES, MONTH_QUOTES, PLANNER_DOMAINS, PLANNER_KIND, PLANNER_YEAR, QUARTER_QUESTIONS, SELFCARE_IDEAS, mondayOf, plannerDate, plannerEntry, plannerKey, plannerMonth, quarterOf, startMonth, textList, weekDays, type PlannerScope } from '../lib/planner';
-import { Bar, Check22, Segmented } from '../ui/kit';
+import { Bar, Check22, Segmented, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenCompass: () => void; onOpenNewYear?: () => void; initialView?: View };
@@ -50,7 +50,7 @@ export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewY
   const [monday, setMonday] = useState(mondayOf(today));
   const [quarter, setQuarter] = useState(quarterOf(startMonth(today)));
   return <div className="screen planner">
-    <header className="planner-head"><p className="ritual-label">Mon planner</p><h1>{PLANNER_YEAR}</h1><p className="muted">Poser mes intentions, organiser sans m’épuiser, ajuster sans culpabiliser.</p></header>
+    <header className="planner-head"><SectionLabel>Mon planner</SectionLabel><h1>{PLANNER_YEAR}</h1><p className="muted">Poser mes intentions, organiser sans m’épuiser, ajuster sans culpabiliser.</p></header>
     <Segmented label="Vue du planner" value={view} onChange={setView} options={[{ value: 'annee', label: 'Année' }, { value: 'mois', label: 'Mois' }, { value: 'semaine', label: 'Semaine' }, { value: 'bilans', label: 'Bilans' }]} />
     {view === 'annee' && <>{onOpenNewYear && <button className="link-btn" onClick={onOpenNewYear}>Fermer 2026, ouvrir 2027 : mon rituel de fin d’année ›</button>}<Year entries={entries} onCreate={onCreate} onUpdate={onUpdate} onOpenCompass={onOpenCompass} /></>}
     {view === 'mois' && <Month key={month} month={month} setMonth={setMonth} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
@@ -70,10 +70,10 @@ function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCom
       <Line label="Mon mot de l’année" value={String(doc.data.word ?? '')} placeholder="Un mot qui donne le ton" onSave={(word) => doc.set({ word })} />
       <Line label="Ma vision pour 2027" rows={4} value={String(doc.data.vision ?? '')} placeholder="À la fin de l’année, je me vois…" onSave={(vision) => doc.set({ vision })} />
     </section>
-    <section className="soft-card planner-card"><p className="ritual-label">Mes intentions par domaine</p>
+    <section className="soft-card planner-card"><SectionLabel>Mes intentions par domaine</SectionLabel>
       {PLANNER_DOMAINS.map((d) => <Line key={d} label={d} value={intents[d] ?? ''} placeholder="Une intention, simple et douce" onSave={(v) => doc.set({ intentions: { ...intents, [d]: v } })} />)}
     </section>
-    <section className="soft-card planner-card"><p className="ritual-label">Mes objectifs de Ma boussole</p>
+    <section className="soft-card planner-card"><SectionLabel>Mes objectifs de Ma boussole</SectionLabel>
       {goals.length ? goals.map((g) => <div key={g.id} className="planner-goal"><span>{g.title}</span><Bar value={goalProgress(g)} /></div>)
         : <p className="muted small">Aucun objectif pour l’instant.</p>}
       <button className="link-btn" onClick={onOpenCompass}>Ouvrir Ma boussole ›</button>
@@ -91,25 +91,25 @@ function Month({ month, setMonth, entries, onCreate, onUpdate }: Part & { month:
   const events = entries.filter((e) => e.module === 'quotidien' && e.kind === 'event' && String(e.data.date ?? e.entry_date ?? '').startsWith(key));
   return <div className="planner-stack">
     <Stepper label={MONTH_NAMES[month] + ' ' + PLANNER_YEAR} onPrev={() => setMonth(month - 1)} onNext={() => setMonth(month + 1)} prevOff={month === 0} nextOff={month === 11} />
-    <section className="ritual-card accent planner-quote"><p className="ritual-label">La phrase du mois</p><p className="planner-quote-text">« {MONTH_QUOTES[month]} »</p></section>
+    <section className="ritual-card accent planner-quote"><SectionLabel>La phrase du mois</SectionLabel><p className="planner-quote-text">« {MONTH_QUOTES[month]} »</p></section>
     <section className="soft-card planner-card">
       <Line label="Mon intention du mois" value={String(doc.data.intention ?? '')} placeholder="Ce mois-ci, je veux…" onSave={(intention) => doc.set({ intention })} />
-      <p className="ritual-label">Mes 3 objectifs du mois</p>
+      <SectionLabel>Mes 3 objectifs du mois</SectionLabel>
       {goals.map((g, i) => <Line key={i} label={'Objectif ' + (i + 1)} value={g} onSave={(v) => doc.set({ goals: goals.map((x, j) => (j === i ? v : x)) })} />)}
     </section>
-    <section className="soft-card planner-card"><p className="ritual-label">Mon budget du mois</p>
+    <section className="soft-card planner-card"><SectionLabel>Mon budget du mois</SectionLabel>
       <label className="planner-field"><span>Budget prévu ({cur})</span>
         <input type="number" inputMode="numeric" min={0} step={1000} defaultValue={budget || ''} key={budget} onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== budget) doc.set({ budget: n }); }} /></label>
       <p className="small">{fmt(report.spent, cur)} dépensés{budget ? ' sur ' + fmt(budget, cur) : ''}</p>
       {budget > 0 && <Bar value={Math.min(1, report.spent / budget)} tone="caramel" />}
     </section>
-    <section className="soft-card planner-card"><p className="ritual-label">Mon selfcare du mois</p>
+    <section className="soft-card planner-card"><SectionLabel>Mon selfcare du mois</SectionLabel>
       <div className="chip-row">{SELFCARE_IDEAS.map((c) => { const on = care.includes(c);
         return <button key={c} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => doc.set({ selfcare: on ? care.filter((x) => x !== c) : [...care, c] })}>{c}</button>; })}</div>
-      <p className="ritual-label">Mon rituel de pause</p><p className="small">{MONTH_PAUSES[month]}</p>
+      <SectionLabel>Mon rituel de pause</SectionLabel><p className="small">{MONTH_PAUSES[month]}</p>
       <div className="planner-item"><Check22 checked={doc.data.pauseDone === true} label="Rituel de pause vécu" onChange={(v) => doc.set({ pauseDone: v })} /><span>Vécu ce mois-ci</span></div>
     </section>
-    <section className="soft-card planner-card"><p className="ritual-label">Mes rendez-vous du mois</p>
+    <section className="soft-card planner-card"><SectionLabel>Mes rendez-vous du mois</SectionLabel>
       {events.length ? events.sort((a, b) => String(a.data.date).localeCompare(String(b.data.date))).slice(0, 12).map((e) =>
         <p key={e.id} className="small">{parseDay(String(e.data.date ?? e.entry_date)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} · {e.title}</p>)
         : <p className="muted small">Rien de noté pour l’instant.</p>}
@@ -142,7 +142,7 @@ function DayRow({ day, today, entries, onCreate, onUpdate }: Part & { day: strin
     .sort((a, b) => String(a.data.time ?? '99').localeCompare(String(b.data.time ?? '99')));
   const add = () => { const t = text.trim(); if (!t) return; setText(''); void onCreate({ module: 'quotidien', kind: 'task', title: t.slice(0, 120), entry_date: day, data: { date: day, priority: 'Normale' } }); };
   return <section className={'soft-card planner-day' + (day === today ? ' today' : '')}>
-    <p className="ritual-label">{date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</p>
+    <SectionLabel>{date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</SectionLabel>
     {items.map((e) => <div key={e.id} className="planner-item">
       {e.kind === 'task' ? <Check22 checked={isDoneOn(e, day)} label={e.title} onChange={(v) => void onUpdate(e, toggledData(e, day, v))} /> : <span className="planner-dot" />}
       <span>{e.data.time ? String(e.data.time) + ' · ' : ''}{e.title}</span></div>)}

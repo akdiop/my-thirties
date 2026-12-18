@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const num = (v: unknown) => typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN;
 const currency = (e: Entry) => typeof e.data.currency === 'string' ? e.data.currency : 'XOF';
@@ -35,24 +36,24 @@ export function FinanceInsights({ entries }: { entries: Entry[] }) {
       <div><span>Dépenses</span><strong>{format(summary.spending, selectedCurrency)}</strong></div>
       <div><span>Solde du mois</span><strong>{format(summary.income - summary.spending, selectedCurrency)}</strong></div>
     </div>
-    {summary.categories.length > 0 && <div className="tool-card"><h3>Répartition des dépenses</h3>
+    {summary.categories.length > 0 && <div className="tool-card"><h3 className="with-icon"><SectionIcon text="Répartition des dépenses" />Répartition des dépenses</h3>
       {summary.categories.map(([category, amount]) => <div key={category} className="finance-category">
         <div><span>{category}</span><strong>{format(amount, selectedCurrency)}</strong></div>
         <div className="progress-track"><div style={{ width: (summary.spending ? 100 * amount / summary.spending : 0) + '%' }} /></div>
       </div>)}</div>}
-    {summary.budgets.length > 0 && <div className="tool-card"><h3>Mes budgets</h3>
+    {summary.budgets.length > 0 && <div className="tool-card"><h3 className="with-icon"><SectionIcon text="Mes budgets" />Mes budgets</h3>
       {summary.budgets.map((e) => {
         const cap = num(e.data.amount), cat = String(e.data.category || '').trim();
         const used = cat ? summary.categories.find(([key]) => key.toLowerCase() === cat.toLowerCase())?.[1] ?? 0 : summary.spending;
         return <div key={e.id} className="finance-category"><div><span>{e.title}</span><strong>{format(used, selectedCurrency)} / {format(cap, selectedCurrency)}</strong></div>
           <div className="progress-track"><div style={{ width: Math.min(100, cap > 0 ? used / cap * 100 : 0) + '%' }} /></div></div>;
       })}</div>}
-    {summary.goals.length > 0 && <div className="tool-card"><h3>Objectifs d'épargne</h3>{summary.goals.map((e) => {
+    {summary.goals.length > 0 && <div className="tool-card"><h3 className="with-icon"><SectionIcon text="Objectifs d'épargne" />Objectifs d'épargne</h3>{summary.goals.map((e) => {
       const target = num(e.data.amount), saved = num(e.data.saved);
       return <div key={e.id} className="finance-category"><div><span>{e.title}</span><strong>{format(Number.isFinite(saved) ? saved : 0, selectedCurrency)} / {format(target, selectedCurrency)}</strong></div>
         <div className="progress-track"><div style={{ width: Math.min(100, target > 0 && Number.isFinite(saved) ? saved / target * 100 : 0) + '%' }} /></div></div>;
     })}</div>}
-    {summary.subscriptions.length > 0 && <div className="tool-card"><h3>Abonnements</h3>{summary.subscriptions.map((e) =>
+    {summary.subscriptions.length > 0 && <div className="tool-card"><h3 className="with-icon"><SectionIcon text="Abonnements" />Abonnements</h3>{summary.subscriptions.map((e) =>
       <p key={e.id} className="subscription-row"><span>{e.title}</span><strong>{format(num(e.data.amount), selectedCurrency)} · {String(e.data.frequency || 'Période non définie')}</strong></p>)}</div>}
   </section>;
 }

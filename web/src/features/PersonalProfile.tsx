@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Camera, Plus, Save, Trash2, X } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { birthdayLine, EMPTY_PROFILE, PROFILE_KIND, readProfile, shrinkPhoto, SITUATIONS, type ProfileData } from '../lib/profile';
+import { SectionIcon } from '../ui/kit';
 
 export function ProfileAvatar({ profile, size = 72 }: { profile: ProfileData; size?: number }) {
   const initial = profile.firstName.trim().charAt(0).toUpperCase() || 'M';
@@ -49,7 +50,7 @@ export function PersonalProfile({ entry, onSave }: { entry: Entry | undefined; o
   const line = birthdayLine(p.birthDate, new Date());
 
   return <section className="panel form-stack profile-panel">
-    <h2>Mon profil</h2>
+    <h2 className="with-icon"><SectionIcon text="Mon profil" />Mon profil</h2>
     <div className="profile-head">
       <ProfileAvatar profile={p} size={96} />
       <div className="profile-photo-actions">

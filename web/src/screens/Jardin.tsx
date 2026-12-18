@@ -5,7 +5,7 @@ import { chercher, hadithDuJourRef, JARDIN_KIND, JARDIN_SOURCE, jardinOf, loadCh
 import { isoOf } from '../lib/rituals';
 import { FICHES_SPI } from '../lib/fichesSpirituelles';
 import { refCoran } from '../lib/coran';
-import { Bar } from '../ui/kit';
+import { Bar, SectionLabel } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -34,16 +34,16 @@ export function Jardin({ entries, onCreate, onUpdate, start, onCoran }: Props) {
     {state.dernier && <button className="soft-card jardin-resume" onClick={() => setOpen({ c: state.dernier! })}><BookOpen size={18} />
       <span className="workout-title"><strong>Reprendre ma lecture</strong><small>Chapitre {state.dernier} · {index.find((x) => x[0] === state.dernier)?.[1] ?? ''}</small></span><ChevronRight size={16} /></button>}
     {index.length > 0 && <div className="habit-rate"><span>Chapitres lus</span><Bar value={state.lus.length / index.length} tone="sauge" /><small>{state.lus.length}/{index.length}</small></div>}
-    <section className="ritual-card"><p className="ritual-label">Pour moi</p>
+    <section className="ritual-card"><SectionLabel>Pour moi</SectionLabel>
       <div className="jardin-themes">{THEMES_JARDIN.map((t) => <button key={t.titre} className="jardin-theme" onClick={() => setOpen({ c: t.chapitres[0]! })}>
         <strong>{t.titre}</strong><small>{t.pour}</small></button>)}</div></section>
     <Recherche onOpen={(c, h) => setOpen({ c, h })} />
     {state.favoris.length > 0 && <Favoris favoris={state.favoris} onOpen={(c, h) => setOpen({ c, h })} />}
-    <section className="ritual-card"><p className="ritual-label">Fiches de spiritualité</p>
+    <section className="ritual-card"><SectionLabel>Fiches de spiritualité</SectionLabel>
       {FICHES_SPI.map((f) => <details key={f.id} className="astro-q"><summary><strong>{f.titre}</strong></summary>
         <p className="astro-essentiel">{f.intro}</p>
-        {f.sections.map((x) => <div key={x.titre} className="astro-detail"><p className="ritual-label">{x.titre}</p><ul className="astro-list">{x.points.map((p) => <li key={p}><AvecCoran texte={p} /></li>)}</ul></div>)}
-        <p className="ritual-label">Pour moi, aujourd’hui</p><ul className="astro-list">{f.questions.map((q) => <li key={q}>{q}</li>)}</ul>
+        {f.sections.map((x) => <div key={x.titre} className="astro-detail"><SectionLabel>{x.titre}</SectionLabel><ul className="astro-list">{x.points.map((p) => <li key={p}><AvecCoran texte={p} /></li>)}</ul></div>)}
+        <SectionLabel>Pour moi, aujourd’hui</SectionLabel><ul className="astro-list">{f.questions.map((q) => <li key={q}>{q}</li>)}</ul>
         <p className="fineprint">{f.source}. <a href={f.lien} target="_blank" rel="noreferrer">Lire l’article complet</a></p></details>)}
     </section>
     <details className="soft-card"><summary className="ritual-label">Tous les chapitres ({index.length})</summary><Chapitres index={index} lus={state.lus} onOpen={(c) => setOpen({ c })} /></details>
@@ -57,7 +57,7 @@ function HadithDuJour({ index, isFav, onFav, onOpen }: { index: ChapitreIndex[];
     loadCourts().then((courts) => { const ref = hadithDuJourRef(courts, isoOf(new Date())); if (!ref) return; return loadChapitre(ref[0]).then((ch) => { const x = ch.h.find(([n]) => n === ref[1]); if (alive && x) setH({ c: ref[0], n: x[0], t: x[1] }); }); }).catch(() => undefined);
     return () => { alive = false; }; }, []);
   if (!h) return null;
-  return <section className="ritual-card jardin-jour"><p className="ritual-label">Le hadith du jour</p>
+  return <section className="ritual-card jardin-jour"><SectionLabel>Le hadith du jour</SectionLabel>
     <p className="jardin-texte">{h.t}</p>
     <small className="muted">Hadith {h.n} · chapitre {h.c} · {index.find((x) => x[0] === h.c)?.[1] ?? ''}</small>
     <div className="button-group"><button className="button secondary small" onClick={() => onOpen(h.c, h.n)}>Lire le chapitre</button>
@@ -68,7 +68,7 @@ function HadithDuJour({ index, isFav, onFav, onOpen }: { index: ChapitreIndex[];
 function Recherche({ onOpen }: { onOpen: (c: number, h?: number) => void }) {
   const [q, setQ] = useState(''), [busy, setBusy] = useState(false), [res, setRes] = useState<ReturnType<typeof chercher> | null>(null);
   const run = async () => { if (!q.trim()) return; setBusy(true); try { setRes(chercher(await loadRecherche(), q)); } catch { setRes([]); } finally { setBusy(false); } };
-  return <section className="ritual-card form-stack"><p className="ritual-label">Chercher dans le livre</p>
+  return <section className="ritual-card form-stack"><SectionLabel>Chercher dans le livre</SectionLabel>
     <div className="jardin-search"><input value={q} placeholder="patience, sourire, parents…" aria-label="Chercher dans le livre" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void run(); }} />
       <button className="icon-btn" aria-label="Chercher" onClick={() => void run()}><Search size={18} /></button></div>
     {busy && <p className="muted">Recherche dans les 373 chapitres…</p>}
@@ -109,7 +109,7 @@ function Lecteur({ n, highlight, index, state, isFav, onFav, onOpen, onRead, onB
   const lu = state.lus.includes(n), max = index.length || 373;
   return <div className="screen jardin">
     <button className="link-btn small jardin-back" onClick={onBack}><ChevronLeft size={16} /> Le Jardin des vertueux</button>
-    <header className="tab-head"><p className="ritual-label">Chapitre {n}</p><h1 className="jardin-titre">{ch?.t ?? index.find((x) => x[0] === n)?.[1] ?? ''}</h1></header>
+    <header className="tab-head"><SectionLabel>Chapitre {n}</SectionLabel><h1 className="jardin-titre">{ch?.t ?? index.find((x) => x[0] === n)?.[1] ?? ''}</h1></header>
     {error && <p className="fineprint" role="alert">{error}</p>}
     {ch && ch.v.length > 0 && <section className="ritual-card jardin-versets">{ch.v.flatMap((v) => versets(v)).map((v, i) => { const r = onCoran ? refCoran(v.ref) : null;
       return <p key={i}>{v.ref && (r ? <button className="ritual-label jardin-ref" onClick={() => onCoran!(r[0], r[1])}>{v.ref}</button> : <small className="ritual-label">{v.ref}</small>)}{v.texte}</p>; })}</section>}

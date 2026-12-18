@@ -12,7 +12,7 @@ import { cloud } from '../lib/cloud';
 import { getIntegrationPrefs } from '../lib/integrations';
 import { askAssistant, parseSteps } from '../lib/assistant';
 import { Sparkles } from 'lucide-react';
-import { Bar, RowLink, Segmented } from '../ui/kit';
+import { Bar, RowLink, Segmented, SectionLabel } from '../ui/kit';
 import { Feather } from 'lucide-react';
 import { AddTomorrow, CoachCard, coachMessage, type Coach } from '../features/EveningCoach';
 
@@ -68,13 +68,13 @@ function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { 
 
   return <div className="compass-body">
     <section className="ritual-card">
-      <p className="ritual-label">Ce qui compte pour moi</p>
+      <SectionLabel>Ce qui compte pour moi</SectionLabel>
       {profile.values.length ? <div className="chip-row">{profile.values.map((v) => <span key={v} className="chip on static">{v}</span>)}</div>
         : <p className="muted">Choisis tes valeurs dans ton profil.</p>}
       <button className="link-btn" onClick={onEditProfile}>Modifier mes valeurs</button>
     </section>
     <section className="ritual-card life-path">
-      <p className="ritual-label">Mon chemin de vie</p>
+      <SectionLabel>Mon chemin de vie</SectionLabel>
       <p className="muted small">Résumé de ce que dit Life Purpose App, modifiable :</p>
       <textarea rows={14} value={lifePath} maxLength={6000} onChange={(e) => t(setLifePath)(e.target.value)} />
       <LifePathCalc people={people} onChange={(p) => t(setPeople)(p)} />
@@ -88,7 +88,7 @@ function Vision({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: { 
     <Field label="La femme que je deviens" hint="Ses habitudes, sa façon de parler, de prendre soin d’elle." value={who} onChange={t(setWho)} rows={3} />
     <Field label="Ce que je ne veux plus" hint="Ce que tu laisses derrière toi." value={notList} onChange={t(setNotList)} rows={2} />
     {VISION_MORE.map(({ k, label, hint }) => <Field key={k} label={label} hint={hint} value={more[k] ?? ''} onChange={t((v: string) => setMore((m) => ({ ...m, [k]: v })))} rows={2} />)}
-    {goals.length > 0 && <section className="ritual-card"><p className="ritual-label">Mes objectifs en cours</p>
+    {goals.length > 0 && <section className="ritual-card"><SectionLabel>Mes objectifs en cours</SectionLabel>
       {goals.map((g) => <div key={g.id} className="goal-mini"><span>{g.title}</span><Bar value={goalProgress(g)} tone="caramel" /></div>)}
     </section>}
     <p className="save-state" aria-live="polite">{saveLabel(state) || 'Tout s’enregistre automatiquement.'}</p>
@@ -103,7 +103,7 @@ function LifePathCalc({ people, onChange }: { people: Person[]; onChange: (p: Pe
   const all: Person[] = [{ name: 'Moi', date: '1992-01-17' }, ...people];
   const preview = birthNumber(date);
   return <div className="life-calc">
-    <p className="ritual-label">Calculer un chemin de vie</p>
+    <SectionLabel>Calculer un chemin de vie</SectionLabel>
     {all.map((p, i) => { const n = birthNumber(p.date); const digits = [...new Set(n.replace('/', '').split(''))];
       return <div key={p.name + p.date} className="life-row">
         <div><strong>{p.name}</strong><small className="muted"> · {new Date(p.date + 'T12:00:00').toLocaleDateString('fr-FR')}</small></div>
@@ -154,7 +154,7 @@ function Goals({ entries, onCreate, onUpdate, onRemove }: { entries: Entry[]; on
     {active.map((g) => <GoalCard key={g.id} goal={g} habits={habits} onUpdate={onUpdate} onRemove={onRemove} />)}
     {!goals.length && !creating && <p className="muted">Un objectif devient concret quand il est découpé en petites étapes. Commence par un seul.</p>}
     {creating ? <section className="ritual-card form-stack">
-      <p className="ritual-label">Nouvel objectif</p>
+      <SectionLabel>Nouvel objectif</SectionLabel>
       <label>Mon objectif<input value={title} maxLength={170} onChange={(e) => setTitle(e.target.value)} placeholder="Précis et daté : courir 10 km d’ici juin, épargner 500 000 XOF…" /></label>
       <label>Domaine<select value={domain} onChange={(e) => setDomain(e.target.value)}>{LIFE_DOMAINS.map((d) => <option key={d}>{d}</option>)}</select></label>
       <label>Pourquoi c’est important pour moi<textarea rows={2} value={why} maxLength={500} onChange={(e) => setWhy(e.target.value)} /></label>
@@ -210,7 +210,7 @@ function GoalCard({ goal, habits, onUpdate, onRemove }: { goal: Entry; habits: E
     {getIntegrationPrefs().assistant && !ideas && <button className="link-btn small" disabled={thinking} onClick={() => void propose()}><Sparkles size={14} /> {thinking ? 'L’assistant réfléchit…' : 'Proposer des étapes avec l’assistant'}</button>}
     {aiMsg && <p className="muted small">{aiMsg}</p>}
     {ideas && <div className="ai-steps">
-      <p className="ritual-label">Étapes proposées : garde celles qui te parlent</p>
+      <SectionLabel>Étapes proposées : garde celles qui te parlent</SectionLabel>
       {ideas.map((t, i) => <label key={i} className="checklist-item"><input type="checkbox" checked={picked.has(i)} onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n; })} />{t}</label>)}
       <div className="button-group">
         <button className="button primary" disabled={!picked.size} onClick={() => { void save({ steps: [...steps, ...ideas.filter((_, i) => picked.has(i)).map((t) => ({ id: uid(), text: t, done: false }))] }); setIdeas(null); }}>Ajouter {picked.size} étape{picked.size > 1 ? 's' : ''}</button>
@@ -218,7 +218,7 @@ function GoalCard({ goal, habits, onUpdate, onRemove }: { goal: Entry; habits: E
       </div>
     </div>}
     <div className="goal-habits">
-      <p className="ritual-label">Habitudes qui m’y mènent</p>
+      <SectionLabel>Habitudes qui m’y mènent</SectionLabel>
       {linked.length ? linked.map((id) => { const h = habits.find((x) => x.id === id); if (!h) return null; const done = habitDone(h);
         return <div key={id} className="goal-habit"><span>{h.title}</span><small>{week.filter((d) => done[d]).length} / 7 jours</small></div>; })
         : <p className="muted">Aucune habitude liée.</p>}
@@ -312,12 +312,12 @@ function Retro({ entries }: { entries: Entry[] }) {
       <div><b>{s.grats}</b><small>gratitudes</small></div>
       <div><b>{s.notes}</b><small>notes</small></div>
     </div>
-    <section className="ritual-card"><p className="ritual-label">Mes humeurs</p>
+    <section className="ritual-card"><SectionLabel>Mes humeurs</SectionLabel>
       {totalMoods ? <div className="mood-bars">{MOODS.map((m) => { const n = s.moods.get(m.value) ?? 0; return n ? <div key={m.value} className="mood-bar"><span>{m.value}</span><Bar value={n / totalMoods} /><small>{n} j</small></div> : null; })}</div>
         : <p className="muted">Aucune humeur notée sur cette période.</p>}</section>
-    {s.habits.length > 0 && <section className="ritual-card"><p className="ritual-label">Mes habitudes les plus tenues</p>
+    {s.habits.length > 0 && <section className="ritual-card"><SectionLabel>Mes habitudes les plus tenues</SectionLabel>
       {s.habits.slice(0, 6).map((h) => <div key={h.title} className="goal-habit"><span>{h.title}</span><small>{h.n} fois</small></div>)}</section>}
-    {s.goalsDone.length > 0 && <section className="ritual-card"><p className="ritual-label">Objectifs atteints</p>
+    {s.goalsDone.length > 0 && <section className="ritual-card"><SectionLabel>Objectifs atteints</SectionLabel>
       {s.goalsDone.map((g) => <div key={g.id} className="goal-done"><Trophy size={16} /> <span>{g.title}</span></div>)}</section>}
     <RetroAi label={range.label} facts={[
       'Période : ' + range.label,
@@ -328,7 +328,7 @@ function Retro({ entries }: { entries: Entry[] }) {
       'Victoires : ' + s.wins.slice(-12).map((w) => w.text.slice(0, 70)).join(' ; '),
     ].join('\n')} />
     <Insights entries={entries} />
-    <section className="ritual-card"><p className="ritual-label">Mes victoires</p>
+    <section className="ritual-card"><SectionLabel>Mes victoires</SectionLabel>
       {s.wins.length ? <ul className="retro-wins">{s.wins.slice(-30).map((w) => <li key={w.day + w.text}><small>{new Date(w.day + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small> {w.text}</li>)}</ul>
         : <p className="muted">Note ta victoire du jour dans le débriefing du soir : elles apparaîtront ici.</p>}</section>
   </div>;

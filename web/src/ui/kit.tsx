@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import {
   ArrowLeft, Brush, CalendarCheck, Check, ChevronRight, Compass, CookingPot, Dumbbell, Flower2, Heart, List, Moon, Sparkles, Trophy, Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import type { ModuleId } from '../lib/cloud';
+import { Glyph, sectionGlyph } from './Glyph';
 
 export type Tone = 'sable' | 'sauge' | 'creme';
 export const TILE: Record<Tone, { bg: string; fg: string }> = {
@@ -42,8 +43,21 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   </div>;
 }
 
+const textOf = (children: ReactNode) => Children.toArray(children).filter((c) => typeof c === 'string' || typeof c === 'number').join('');
+
+/** Petite icône fine devant un titre de section. */
+export function SectionIcon({ children, text }: { children?: ReactNode; text?: string }) {
+  const name = sectionGlyph(text ?? textOf(children));
+  return name ? <span className="section-icon"><Glyph name={name} tint="sauge" size={16} /></span> : null;
+}
+
+/** Titre de carte (ritual-label) précédé de son icône. */
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <p className="ritual-label"><SectionIcon>{children}</SectionIcon>{children}</p>;
+}
+
 export function SectionTitle({ children, action, onAction }: { children: ReactNode; action?: string; onAction?: () => void }) {
-  return <div className="section-title"><h2>{children}</h2>{action && <button className="link-btn" onClick={onAction}>{action}</button>}</div>;
+  return <div className="section-title"><h2><SectionIcon>{children}</SectionIcon>{children}</h2>{action && <button className="link-btn" onClick={onAction}>{action}</button>}</div>;
 }
 
 export function Bar({ value, tone = 'sauge' }: { value: number; tone?: 'sauge' | 'caramel' | 'olive' }) {
@@ -69,8 +83,8 @@ export function RowLink({ icon: Icon, title, sub, onClick, tone }: { icon: Lucid
 export function ModuleTile({ id, label, onClick }: { id: ModuleId | 'assistant'; label?: string; onClick: () => void }) {
   const look = MODULE_LOOK[id];
   const Icon = look.icon;
-  return <button className="module-tile" style={{ background: TILE[look.tone].bg }} onClick={onClick}>
-    <Icon size={26} color={TILE[look.tone].fg} strokeWidth={1.6} />
+  return <button className="module-tile" onClick={onClick}>
+    <span className="module-tile-badge" style={{ background: TILE[look.tone].bg }}><Icon size={22} color={TILE[look.tone].fg} strokeWidth={1.6} /></span>
     <span>{label ?? look.short}</span>
   </button>;
 }

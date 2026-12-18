@@ -21,7 +21,7 @@ import { Home as HomeScreen } from './screens/Home';
 import { HomeMood } from './features/HomeMood';
 import { wordOfMonth } from './lib/carnet';
 import type { CuisineTab, EquilibreTab, SpiritTab } from './screens/ModuleTops';
-import { ScreenHeader, SectionTitle, Segmented } from './ui/kit';
+import { ScreenHeader, SectionTitle, Segmented, SectionIcon } from './ui/kit';
 import { GuidedField } from './ui/fields';
 import { HIDDEN_KIND, HiddenProvider, readHidden, useHidden, type Hidden } from './lib/hidden';
 import { activeHabits, RITUAL_KINDS } from './lib/rituals';
@@ -295,7 +295,7 @@ function KitchenTools({ entries, onGenerate }: { entries: Entry[]; onGenerate: (
     setSelected([]);
   };
   return <div className="tool-card">
-    <h3>Ma liste de courses</h3><p className="muted">Sélectionne des recettes pour regrouper leurs ingrédients.</p>
+    <h3 className="with-icon"><SectionIcon text="Ma liste de courses" />Ma liste de courses</h3><p className="muted">Sélectionne des recettes pour regrouper leurs ingrédients.</p>
     {recipes.map((r) => <label className="checklist-item" key={r.id}><input type="checkbox" checked={selected.includes(r.id)}
       onChange={(e) => setSelected((v) => e.target.checked ? [...v, r.id] : v.filter((id) => id !== r.id))} />{r.title}</label>)}
     {recipes.filter((r) => selected.includes(r.id)).map((r) => <label key={r.id} className="serving-label">
@@ -415,7 +415,7 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     </details>
     <button className="settings-link" onClick={onSettings}><Settings size={20} /><span><strong>Paramètres</strong><small>Notifications, journal, calendriers, données, intégrations</small></span><ChevronRight size={18} /></button>
     <section className="panel form-stack">
-      <h2>Compte personnel</h2><p>{email}</p>
+      <h2 className="with-icon"><SectionIcon text="Compte personnel" />Compte personnel</h2><p>{email}</p>
       <button className="button secondary" onClick={() => void onLogout()}><LogOut size={16} /> Se déconnecter</button>
     </section>
   </div>;
@@ -432,14 +432,14 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     <HiddenSuggestions />
     <p className="sec">Compte</p>
     <section className="panel form-stack">
-      <h2>Compte personnel</h2><p>{email}</p>
+      <h2 className="with-icon"><SectionIcon text="Compte personnel" />Compte personnel</h2><p>{email}</p>
       <p className="muted">Tu restes connectée sur cet appareil jusqu’à ce que tu te déconnectes.</p>
       <button className="button secondary" onClick={() => void onLogout()}><LogOut size={16} /> Se déconnecter</button>
     </section>
     <p className="sec">Mes données</p>
     <MonthlyBackups entries={entries} />
     <section className="panel form-stack">
-      <h2>Sauvegarde chiffrée</h2><p>Un fichier AES-256-GCM, protégé par une phrase secrète, est généré sur ton appareil. Les données ne sont pas envoyées à un service d'export.</p>
+      <h2 className="with-icon"><SectionIcon text="Sauvegarde chiffrée" />Sauvegarde chiffrée</h2><p>Un fichier AES-256-GCM, protégé par une phrase secrète, est généré sur ton appareil. Les données ne sont pas envoyées à un service d'export.</p>
       <label>Phrase secrète (12 caractères minimum)<input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       <label>Confirmer la phrase secrète<input type="password" autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
       <button className="button primary" disabled={busy || password.length < 12 || password !== confirmation} onClick={() => void exportData()}><Download size={17} /> {busy ? 'Chiffrement…' : 'Exporter mes données'}</button>
@@ -451,7 +451,7 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     </section>
     <p className="sec">Intégrations et confidentialité</p>
     <PrivacyCenter />
-    <section className="panel"><h2>À propos de cette version</h2><p className="muted">Application privée. Les rappels arrivent même app fermée une fois les notifications activées sur cet appareil. L’assistant ne voit que ce que tu coches. Les sauvegardes chiffrées se restaurent sans doublons.</p></section>
+    <section className="panel"><h2 className="with-icon"><SectionIcon text="À propos de cette version" />À propos de cette version</h2><p className="muted">Application privée. Les rappels arrivent même app fermée une fois les notifications activées sur cet appareil. L’assistant ne voit que ce que tu coches. Les sauvegardes chiffrées se restaurent sans doublons.</p></section>
   </div>;
 }
 

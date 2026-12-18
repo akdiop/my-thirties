@@ -10,6 +10,7 @@ import { pendingNight, SleepNight, SleepReport } from '../features/SleepNight';
 import { HealthLink, HealthReport } from '../features/HealthLink';
 import type { HealthNight } from '../../supabase/functions/health-import/sleep';
 import type { NightAnalysis } from '../lib/sleepAnalysis';
+import { SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 export const SLEEP_KIND = 'sommeil';
@@ -80,7 +81,6 @@ export function Sleep({ entries, onCreate, onUpdate, onRemove }: { entries: Entr
 
   return <div className="screen sleep">
     <header className="tab-head"><h1>Sommeil</h1><p>{stats.avg ? 'Moyenne sur 30 jours : ' + fmtH(stats.avg) : 'Prépare-toi à bien dormir'}</p></header>
-    <img className="screen-cover" src="/modules/sommeil.webp" alt="Chambre douce et apaisante" loading="lazy" />
 
     <section className="ritual-card">
       <p className="ritual-label"><Moon size={16} /> Ma routine du soir</p>
@@ -109,7 +109,7 @@ export function Sleep({ entries, onCreate, onUpdate, onRemove }: { entries: Entr
     <HealthLink />
 
     <section className="ritual-card form-stack">
-      <p className="ritual-label">Ma nuit dernière</p>
+      <SectionLabel>Ma nuit dernière</SectionLabel>
       <div className="two-inputs">
         <label>Couchée à<input type="time" value={bed} onChange={(e) => setBed(e.target.value)} /></label>
         <label>Réveillée à<input type="time" value={wake} onChange={(e) => setWake(e.target.value)} /></label>
@@ -121,7 +121,7 @@ export function Sleep({ entries, onCreate, onUpdate, onRemove }: { entries: Entr
     </section>
 
     <section className="ritual-card">
-      <p className="ritual-label">Mes 14 dernières nuits</p>
+      <SectionLabel>Mes 14 dernières nuits</SectionLabel>
       <div className="focus-week sleep-bars">{last14.map((d) => { const e = byDay.get(d); const h = e ? sleepHours(e) : 0;
         return <div key={d} className="focus-col"><span className={h && h < 7 ? 'short' : ''} style={{ height: Math.min(100, Math.round(h / 10 * 100)) + '%' }} title={h ? fmtH(h) : ''} />
           <small>{new Date(d + 'T12:00:00').getDate()}</small></div>; })}</div>

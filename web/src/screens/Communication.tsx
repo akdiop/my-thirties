@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { COMMUNICATION_EXERCISES, COMMUNICATION_KIND, COMMUNICATION_SCENES, exerciseOf } from '../lib/booster';
-import { Check22 } from '../ui/kit';
+import { Check22, SectionLabel } from '../ui/kit';
 
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void> };
 
@@ -19,14 +19,14 @@ export function Communication({ entries, onCreate, onUpdate }: Props) {
   const [picked, setPicked] = useState<Record<string, number>>({});
   return <div className="screen communication">
     <header className="tab-head"><h1>Ma communication</h1><p>Plus posée, plus claire, à mon rythme.</p></header>
-    <section className="ritual-card accent"><p className="ritual-label">L’exercice du jour · {ex.label}</p><p>{ex.practice}</p>
+    <section className="ritual-card accent"><SectionLabel>L’exercice du jour · {ex.label}</SectionLabel><p>{ex.practice}</p>
       <div className="planner-item"><Check22 checked={Boolean(tried[today])} label="Je l’ai essayé aujourd’hui" onChange={(v) => void setTried(v)} /><span>Je l’ai essayé aujourd’hui</span></div></section>
-    <p className="ritual-label">S’entraîner sur une situation</p>
+    <SectionLabel>S’entraîner sur une situation</SectionLabel>
     {COMMUNICATION_SCENES.map((s) => { const p = picked[s.id];
       return <section key={s.id} className="soft-card planner-card"><p>{s.situation}</p>
         {s.options.map((o, i) => <button key={i} className={'scene-option' + (p === i ? ' on' : '')} aria-pressed={p === i} onClick={() => setPicked({ ...picked, [s.id]: i })}>{o.text}</button>)}
         {p !== undefined && <p className="small scene-feedback">{s.options[p]!.feedback}</p>}</section>; })}
-    <p className="ritual-label">Mes repères</p>
+    <SectionLabel>Mes repères</SectionLabel>
     {COMMUNICATION_EXERCISES.map((x) => <details key={x.id} className="soft-card recentrage-tool"><summary><strong>{x.label}</strong></summary><p className="small">{x.practice}</p></details>)}
   </div>;
 }

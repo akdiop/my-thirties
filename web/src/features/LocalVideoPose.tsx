@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIntegrationPrefs } from '../lib/integrations';
+import { SectionIcon } from '../ui/kit';
 
 type Point = { x: number; y: number; visibility?: number };
 const pairs = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]] as const;
@@ -82,7 +83,7 @@ export function LocalVideoPose() {
     setActive(false);
   };
   return <section className="tool-card">
-    <h3>Observation vidéo des mouvements</h3>
+    <h3 className="with-icon"><SectionIcon text="Observation vidéo des mouvements" />Observation vidéo des mouvements</h3>
     {!prefs.video && <p className="privacy-hint">Active l'analyse dans Profil pour charger le modèle.</p>}
     <p className="muted">Choisis une vidéo de tennis, de Pilates ou de yoga pour afficher les points de posture détectés par un modèle sur ton appareil. C'est un outil d'observation, pas encore une évaluation fiable de la technique.</p>
     <label>Vidéo personnelle<input ref={fileRef} type="file" accept="video/*" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ''; }} /></label>

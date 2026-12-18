@@ -5,7 +5,7 @@ import { exercicesHsp, FICHES_HSP, HSP_KIND, OUTILS_HSP, PHRASES, progresHsp, SO
 import { isoOf } from '../lib/rituals';
 import type { Outil } from '../lib/tcc';
 import { Worksheet } from './Tcc';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; onBreathe?: () => void };
@@ -52,7 +52,7 @@ function Phrases() {
 function Suivi({ list, onOpen }: { list: ReturnType<typeof exercicesHsp>; onOpen: (x: ReturnType<typeof exercicesHsp>[number]) => void }) {
   const p = progresHsp(list);
   if (!list.length) return <p className="muted">Remplis ta batterie du jour ou un journal de surcharge : tes déclencheurs et ce qui t’aide apparaîtront ici.</p>;
-  const tags = (title: string, items: { nom: string; n: number }[]) => items.length > 0 && <div><p className="ritual-label">{title}</p><div className="chip-row">{items.map((x) => <span key={x.nom} className="chip">{x.nom} · {x.n}</span>)}</div></div>;
+  const tags = (title: string, items: { nom: string; n: number }[]) => items.length > 0 && <div><SectionLabel>{title}</SectionLabel><div className="chip-row">{items.map((x) => <span key={x.nom} className="chip">{x.nom} · {x.n}</span>)}</div></div>;
   return <div className="stack-8">
     <div className="soft-card ar-stats"><div><strong>{p.total}</strong><small>fiches</small></div>
       <div><strong>{p.batterieSoir === null ? '·' : p.batterieSoir + '/10'}</strong><small>batterie du soir en moyenne</small></div>

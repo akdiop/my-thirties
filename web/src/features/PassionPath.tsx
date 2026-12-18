@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Entry } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 const numberOfMonths = (e: Entry) => String(e.data.duration || '').startsWith('12') ? 12 : 6;
 const stages = [
@@ -19,7 +20,7 @@ export function PassionPath({ entries, onUpdate }: {
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!hobbies.length) return <section className="tool-card"><h3>Mon parcours d'apprentissage</h3>
+  if (!hobbies.length) return <section className="tool-card"><h3 className="with-icon"><SectionIcon text="Mon parcours d'apprentissage" />Mon parcours d'apprentissage</h3>
     <p className="muted">Crée un hobby pour construire un parcours sur six ou douze mois.</p></section>;
   const entry = hobbies.find((e) => e.id === selected) ?? hobbies[0]!;
   const months = numberOfMonths(entry);
@@ -33,7 +34,7 @@ export function PassionPath({ entries, onUpdate }: {
     } }); } catch { setError('Modification impossible.'); } finally { setBusy(false); }
   };
   return <section className="tool-card">
-    <h3>Mon parcours d'apprentissage</h3>
+    <h3 className="with-icon"><SectionIcon text="Mon parcours d'apprentissage" />Mon parcours d'apprentissage</h3>
     <label>Mon hobby<select value={entry.id} onChange={(e) => { setSelected(e.target.value); }}>
       {hobbies.map((h) => <option key={h.id} value={h.id}>{h.title}</option>)}</select></label>
     <p className="muted">{months} mois · {completed} étape(s) cochée(s). Les étapes sont personnalisables.</p>

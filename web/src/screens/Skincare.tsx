@@ -6,7 +6,7 @@ import { mondayOf, weekDays } from '../lib/planner';
 import { addDays } from '../lib/rituals';
 import { monthOf, RESTOCK_KIND, restockData, restockLists } from '../lib/restock';
 import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinDay, SKIN_FEELS, skinFeelsOf, SKIN_LOG_KIND, skinLogOf, skinProducts, usedOn, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
-import { Segmented } from '../ui/kit';
+import { Segmented, SectionLabel } from '../ui/kit';
 import { SwipeRow } from '../ui/SwipeRow';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -115,7 +115,7 @@ function Products({ entries, today, onCreate, onUpdate, onRemove, onOpenRestock 
       </article></SwipeRow>; })}
     </section>}
     <section className="ritual-card form-stack">
-      <p className="ritual-label">Nouveau produit</p>
+      <SectionLabel>Nouveau produit</SectionLabel>
       <input className="soft-input" value={title} placeholder="Nom du produit" onChange={(e) => setTitle(e.target.value)} />
       <div className="chip-row">{SKIN_TYPES.map((t) => <button key={t} className={'chip' + (type === t ? ' on' : '')} aria-pressed={type === t} onClick={() => setType(t)}>{t}</button>)}</div>
       <div className="chip-row">{SKIN_MOMENTS.map((m) => { const on = moments.includes(m); return <button key={m} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setMoments(on ? moments.filter((x) => x !== m) : [...moments, m])}>{m}</button>; })}</div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Entry, EntryInput } from '../lib/cloud';
+import { SectionIcon } from '../ui/kit';
 
 export function SportNotebook({ entries, onCreate }: { entries: Entry[]; onCreate: (input: EntryInput) => Promise<void> }) {
   const [sport, setSport] = useState('Tennis');
@@ -24,7 +25,7 @@ export function SportNotebook({ entries, onCreate }: { entries: Entry[]; onCreat
     finally { setBusy(false); }
   };
   return <section className="tool-card">
-    <h3>Mon carnet technique</h3>
+    <h3 className="with-icon"><SectionIcon text="Mon carnet technique" />Mon carnet technique</h3>
     <p className="muted">Note tes observations sans score imposé et compare deux séances.</p>
     <div className="planner-form">
       <label>Discipline<select value={sport} onChange={(e) => setSport(e.target.value)}>

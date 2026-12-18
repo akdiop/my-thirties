@@ -1,10 +1,10 @@
+import { Glyph } from '../ui/Glyph';
 import { ChevronRight, CloudSun, Compass, Flower2, Frown, Smile, Meh, Moon, Pill, Timer, Zap } from 'lucide-react';
 import { useState } from 'react';
 import type { Entry, EntryInput, ModuleId } from '../lib/cloud';
 import { str, todayIso } from '../lib/day';
 import { dayNumber, templateById } from '../lib/challenges';
 import { cycleInfo, prayerDay } from '../lib/wellbeing';
-import { organicArt } from '../lib/organic';
 import { SectionTitle } from '../ui/kit';
 
 const MOODS = [
@@ -46,7 +46,7 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
     </section>
 
     <button className="session-card" onClick={() => onGo('sport')}>
-      <span className="session-photo" style={{ backgroundImage: organicArt('sport-pilates') }} />
+      <span className="session-icon"><Glyph name="dumbbell" tint="sauge" size={22} badge={46} /></span>
       <span className="session-body">
         {session ? <><small>Séance prévue · {session.entry_date === day ? (str(session, 'time') || 'aujourd’hui') : new Date(session.entry_date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' })}</small>
           <strong className="serif">{session.title}</strong><span>{[str(session, 'duration') && str(session, 'duration') + ' min', str(session, 'technique')].filter(Boolean).join(' · ')}</span></>

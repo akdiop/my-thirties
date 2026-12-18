@@ -7,6 +7,7 @@ import { HiddenNote, HideButton, useHidden } from '../lib/hidden';
 import { PERSONALIZED_RECIPES } from '../recipes/recipeIndex';
 import type { CuratedCategory } from '../recipes/types';
 import { CULINARY_STYLES, culinaryStyleLabel, recipeStyle, type CulinaryStyle } from '../recipes/recipeStyles';
+import { SectionLabel } from '../ui/kit';
 
 const categories: { id: CuratedCategory; label: string }[] = [
   { id: 'petit-dejeuner', label: 'Petit-déjeuner' },
@@ -94,9 +95,9 @@ export function RecipeIdeas({ entries, onCreate }: { entries: Entry[]; onCreate:
           <ChevronDown size={18} className="chev" />
         </button>
         {isOpen && <div className="cuisine-row-body">
-          <p className="ritual-label">Ingrédients</p>
+          <SectionLabel>Ingrédients</SectionLabel>
           <ul className="cuisine-ingredients">{recipe.ingredients.split(';').map((x) => x.trim()).filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul>
-          <p className="ritual-label">Préparation</p>
+          <SectionLabel>Préparation</SectionLabel>
           <ol className="cuisine-steps">{recipe.steps.map((step, k) => <li key={k}>{step}</li>)}</ol>
           <div className="button-group">
             <button className="button dark" disabled={Boolean(busy)} onClick={() => setPlanning(planning === recipe.id ? '' : recipe.id)}>Planifier</button>

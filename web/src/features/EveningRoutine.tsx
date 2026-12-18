@@ -3,7 +3,7 @@ import { Settings2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { iso, occursOn, parseDay, plusDays } from '../lib/day';
 import { EVENING_STEPS, eveningSteps } from '../lib/booster';
-import { Check22 } from '../ui/kit';
+import { Check22, SectionLabel } from '../ui/kit';
 
 /** Ma transition du soir : quelques gestes courts pour passer du travail au repos. Le repos ne se mérite pas. */
 export function EveningRoutine({ date, entries, checks, onCheck, onCreate, onUpdate }: {
@@ -19,7 +19,7 @@ export function EveningRoutine({ date, entries, checks, onCheck, onCreate, onUpd
   const agenda = entries.filter((e) => e.module === 'quotidien' && e.kind === 'event' && occursOn(e, tomorrow))
     .sort((a, b) => String(a.data.time ?? '').localeCompare(String(b.data.time ?? '')));
   return <section className="ritual-card evening-routine">
-    <div className="shortcut-head"><p className="ritual-label">Ma transition du soir</p>
+    <div className="shortcut-head"><SectionLabel>Ma transition du soir</SectionLabel>
       <button className="link-btn small" onClick={() => setEditing(!editing)}><Settings2 size={14} /> {editing ? 'Terminé' : 'Choisir'}</button></div>
     {editing ? EVENING_STEPS.map((s) => { const on = steps.includes(s.id);
       return <div key={s.id} className={'sc-row' + (on ? '' : ' off')}><button className={'switch' + (on ? ' on' : '')} role="switch" aria-checked={on} aria-label={s.label}
