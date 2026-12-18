@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Check, Droplet, Droplets, Eye, Flower2, Leaf, Moon, Pipette, Plus, Sparkle, Sparkles, Sun, Trash2, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Check, Droplet, Droplets, Eye, Flower2, Leaf, Moon, PenLine, Pipette, Plus, Sparkle, Sparkles, Sun, Trash2, type LucideIcon } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { mondayOf, weekDays } from '../lib/planner';
 import { addDays } from '../lib/rituals';
 import { monthOf, RESTOCK_KIND, restockData, restockLists } from '../lib/restock';
-import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinDay, skinProducts, usedOn, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
+import { doneKey, isDoneSkin, momentsOf, PAO_OPTIONS, routineOf, SKIN_KIND, SKIN_MOMENTS, SKIN_TYPES, skinDay, SKIN_FEELS, skinFeelsOf, SKIN_LOG_KIND, skinLogOf, skinProducts, usedOn, useBy, useBySoon, type SkinMoment } from '../lib/skincare';
 import { Segmented } from '../ui/kit';
 import { SwipeRow } from '../ui/SwipeRow';
 
@@ -21,7 +21,7 @@ export function Skincare({ entries, onCreate, onUpdate, onRemove, onOpenRestock 
   return <div className="screen skincare">
     <header className="tab-head"><h1>Ma skincare</h1><p>Mes produits et mes routines, simplement.</p></header>
     <Segmented label="Skincare" value={tab} onChange={setTab} options={[{ value: 'routine', label: 'Ma routine' }, { value: 'produits', label: 'Mes produits' }]} />
-    {tab === 'routine' ? <Routine entries={entries} today={today} moment={moment} setMoment={setMoment} onUpdate={onUpdate} onAdd={() => setTab('produits')} />
+    {tab === 'routine' ? <Routine entries={entries} today={today} moment={moment} setMoment={setMoment} onCreate={onCreate} onUpdate={onUpdate} onAdd={() => setTab('produits')} />
       : <Products entries={entries} today={today} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} onOpenRestock={onOpenRestock} />}
   </div>;
 }
@@ -34,7 +34,25 @@ export function SkinBadge({ type }: { type: string }) {
   return <span className="sport-badge" data-tint={TINTS[Math.max(0, SKIN_TYPES.indexOf(type)) % 4]}><Icon size={14} strokeWidth={1.8} /></span>;
 }
 
-function Routine({ entries, today, moment, setMoment, onUpdate, onAdd }: { entries: Entry[]; today: string; moment: SkinMoment; setMoment: (m: SkinMoment) => void; onUpdate: Save; onAdd: () => void }) {
+const longDay = (d: string) => { const t = new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+function SkinCheckIn({ entries, today, onCreate, onUpdate }: { entries: Entry[]; today: string; onCreate: Props['onCreate']; onUpdate: Save }) {
+  const log = skinLogOf(entries, today);
+  const tags = skinFeelsOf(log);
+  const [note, setNote] = useState(String(log?.data.note ?? ''));
+  const save = (data: Record<string, unknown>) => log ? onUpdate(log, { ...log.data, ...data })
+    : onCreate({ module: 'equilibre', kind: SKIN_LOG_KIND, title: 'Ma peau · ' + today, entry_date: today, data: { date: today, tags, note, ...data } });
+  const toggle = (t: string) => void save({ tags: tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t] });
+  return <section className="soft-card skin-checkin">
+    <div className="skin-date"><CalendarDays size={20} strokeWidth={1.6} /><div><small>Check-in du jour</small><strong>{longDay(today)}</strong></div></div>
+    <p className="skin-ask">Comment est ma peau aujourd’hui ?</p>
+    <div className="skin-feels">{SKIN_FEELS.map((t, i) => <button key={t} data-tint={TINTS[i % 4]} className={tags.includes(t) ? 'on' : ''} aria-pressed={tags.includes(t)} onClick={() => toggle(t)}>{t}</button>)}</div>
+    <label className="skin-notes"><span><PenLine size={14} /> Notes</span>
+      <textarea rows={2} maxLength={600} value={note} placeholder="Ce que je remarque, ce que je garde…" onChange={(e) => setNote(e.target.value)} onBlur={() => { if (note !== String(log?.data.note ?? '')) void save({ note: note.trim() }); }} /></label>
+  </section>;
+}
+
+function Routine({ entries, today, moment, setMoment, onCreate, onUpdate, onAdd }: { entries: Entry[]; today: string; moment: SkinMoment; setMoment: (m: SkinMoment) => void; onCreate: Props['onCreate']; onUpdate: Save; onAdd: () => void }) {
   const steps = routineOf(entries, moment);
   const products = skinProducts(entries);
   const week = weekDays(mondayOf(today));
@@ -42,6 +60,7 @@ function Routine({ entries, today, moment, setMoment, onUpdate, onAdd }: { entri
   const done = steps.filter((e) => isDoneSkin(e, today, moment)).length;
   const toggle = (e: Entry) => { const d = { ...(e.data.done as Record<string, boolean> ?? {}) }, k = doneKey(today, moment); if (d[k]) delete d[k]; else d[k] = true; void onUpdate(e, { ...e.data, done: d }); };
   return <div className="skin-log">
+    <SkinCheckIn entries={entries} today={today} onCreate={onCreate} onUpdate={onUpdate} />
     <section className="soft-card skin-week" aria-label="Ma semaine">
       {week.map((d, i) => { const state = skinDay(entries, d); return <span key={d} className={'skin-day ' + (state === 'fait' ? 'full' : state === 'commencé' ? 'half' : '') + (d === today ? ' today' : '')}>
         <i>{state === 'fait' && <Check size={13} strokeWidth={3} />}</i><small>{LETTERS[i]}</small></span>; })}
@@ -83,14 +102,18 @@ function Products({ entries, today, onCreate, onUpdate, onRemove, onOpenRestock 
     await onUpdate(e, { ...e.data, low: true });
   };
   return <div className="stack-8">
-    {products.map((e) => { const u = useBy(e), soon = useBySoon(e, today); return <SwipeRow key={e.id} className="card-swipe" actions={[{ label: 'Supprimer', icon: <Trash2 size={18} />, tone: 'danger', onClick: () => void onRemove(e) }]}>
+    {products.length > 0 && <section className="soft-card skin-products"><p className="skin-cap">Mes produits</p>
+    {products.map((e, i) => { const u = useBy(e), soon = useBySoon(e, today); return <SwipeRow key={e.id} className="card-swipe" actions={[{ label: 'Supprimer', icon: <Trash2 size={18} />, tone: 'danger', onClick: () => void onRemove(e) }]}>
       <article className="skin-card">
-        <div className="goal-head"><div><strong>{e.title}</strong><small className="muted">{[String(e.data.type ?? ''), momentsOf(e).join(' et ')].filter(Boolean).join(' · ')}</small></div>
-          <button className="icon-btn" aria-label={'Supprimer ' + e.title} onClick={() => void onRemove(e)}><Trash2 size={16} /></button></div>
+        <div className="skin-prod"><span className="skin-letter" data-tint={TINTS[i % 4]}>{e.title.trim().charAt(0).toUpperCase()}</span>
+          <div className="skin-prod-text"><strong>{e.title}</strong><small>{String(e.data.type ?? '')}</small></div>
+          {momentsOf(e).length > 0 && <span className="skin-when">{momentsOf(e).join(' · ')}</span>}
+          <button className="icon-btn" aria-label={'Supprimer ' + e.title} onClick={() => void onRemove(e)}><Trash2 size={15} /></button></div>
         {u && <small className={soon ? 'skin-soon' : 'muted'}>{u < today ? 'À remplacer depuis le ' : 'À utiliser jusqu’au '}{short(u)}</small>}
         {e.data.low || listed.has(e.title.toLowerCase()) ? <button className="link-btn small" onClick={onOpenRestock}>Dans ma liste À racheter ›</button>
-          : <button className="button ghost small" onClick={() => void almostEmpty(e)}>Presque fini : à racheter</button>}
+          : <button className="link-btn small skin-low" onClick={() => void almostEmpty(e)}>Presque fini : à racheter</button>}
       </article></SwipeRow>; })}
+    </section>}
     <section className="ritual-card form-stack">
       <p className="ritual-label">Nouveau produit</p>
       <input className="soft-input" value={title} placeholder="Nom du produit" onChange={(e) => setTitle(e.target.value)} />

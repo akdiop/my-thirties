@@ -36,3 +36,8 @@ export function skinDay(entries: Entry[], day: string): 'fait' | 'commencé' | '
 }
 /** Jours où le produit a été coché (matin ou soir). */
 export const usedOn = (e: Entry, days: string[]) => days.map((d) => SKIN_MOMENTS.some((m) => isDoneSkin(e, d, m)));
+
+export const SKIN_LOG_KIND = 'peau_jour';
+export const SKIN_FEELS = ['Calme', 'Hydratée', 'Éclatante', 'Sèche', 'Tiraillements', 'Rougeurs', 'Imperfections', 'Brillante'];
+export const skinLogOf = (entries: Entry[], day: string) => entries.find((e) => e.kind === SKIN_LOG_KIND && e.entry_date === day);
+export const skinFeelsOf = (e: Entry | undefined) => (Array.isArray(e?.data.tags) ? e!.data.tags as string[] : []);
