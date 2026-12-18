@@ -3,6 +3,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { todayIso } from '../lib/day';
 import { PLANNER_YEAR, plannerKey } from '../lib/planner';
 import { almostFinished, FEELINGS, KEEP_PROMPTS, LETGO_CHOICES, memoriesOf, NEWYEAR_FROM, NEWYEAR_KIND, NEWYEAR_TO, newYearEntry, WEEK_QUESTIONS, weekQuestionDay, type LetGoChoice } from '../lib/newYear';
+import { Habits2027 } from '../features/Habits2027';
 import { Segmented, SectionLabel } from '../ui/kit';
 import { Line, useDoc } from './Planner';
 
@@ -86,6 +87,10 @@ function Ritual({ entries, data, set, onCreate, onUpdate, onEdit }: { entries: E
         <div className="chip-row">{FIRST_DAYS.map((d) => <button key={d} className={'chip' + (firstDay === d ? ' on' : '')} aria-pressed={firstDay === d} onClick={() => setFirstDay(d)}>{dayLabel(d)}</button>)}</div>
         <button className="button dark" disabled={!first.trim()} onClick={() => void plan()}>Ajouter à mes tâches</button>
       </>}
+    </section>
+    <section className="soft-card planner-card"><SectionLabel>8 · Mes habitudes pour {NEWYEAR_TO}</SectionLabel>
+      <p className="muted small">Elles s’affichent aussi dans mon planner.</p>
+      <Habits2027 entries={entries} doc={year} onCreate={onCreate} />
     </section>
   </div>;
 }

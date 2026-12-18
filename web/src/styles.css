@@ -2337,6 +2337,31 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .skin-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#FFFEFC;border:1px solid #ECE6DC}
 .skin-soon{color:#5E7553;font-weight:600}
 .skin-card .goal-head>div{display:flex;flex-direction:column;min-width:0}
+.habits2027-item{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid rgba(126,114,84,.12)}
+.habits2027-item .goal-head>div{display:flex;flex-direction:column;min-width:0}
+.habits2027-added{display:inline-flex;align-items:center;gap:4px;color:#5F7A59}
+.selfcare-lines{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.95rem;color:#3A3833}
+.selfcare-summary{display:flex;align-items:center;gap:16px;padding:16px 18px}
+.selfcare-summary .ritual-label{margin:0 0 4px}
+.selfcare-summary .muted{margin:0}
+.selfcare-ring{flex:none}
+.selfcare-ring text{font-size:17px;font-weight:700;fill:#3A3833;font-family:inherit}
+.selfcare-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.selfcare-group-head .ritual-label{margin:0}
+.selfcare-days{display:grid;grid-template-columns:repeat(7,10px);gap:5px;flex:none;justify-items:center}
+.selfcare-days span{font-size:.68rem;color:#928e86;line-height:1}
+.selfcare-days span.today{color:#5F7A59;font-weight:700}
+.selfcare-days.dots span{width:9px;height:9px;border-radius:50%;background:#E4E0D8}
+.selfcare-days.dots span.on{background:#5F7A59}
+.selfcare-days.dots span.today{box-shadow:0 0 0 1.5px #5F7A59;background:#fff}
+.selfcare-days.dots span.today.on{background:#5F7A59}
+.selfcare-days.dots span.later{opacity:.45}
+.selfcare-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(126,114,84,.1)}
+.selfcare-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font-size:.95rem;color:#3A3833}
+.selfcare-toggle>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.selfcare-toggle .tick{width:22px;height:22px;border-radius:7px;border:1.5px solid #bebab1;display:grid;place-items:center;flex:none}
+.selfcare-row.on .tick{background:#5F7A59;border-color:#5F7A59;color:#fff}
+.selfcare-toggle:disabled{opacity:1}
 
 /* Sport : ma semaine, noter une séance, menu en tuiles */
 .sport-log{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}

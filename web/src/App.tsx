@@ -91,6 +91,7 @@ const Planner = lazy(() => import('./screens/Planner').then((m) => ({ default: m
 const Ideas = lazy(() => import('./screens/Ideas').then((m) => ({ default: m.Ideas })));
 const Restock = lazy(() => import('./screens/Restock').then((m) => ({ default: m.Restock })));
 const Skincare = lazy(() => import('./screens/Skincare').then((m) => ({ default: m.Skincare })));
+const SelfCare = lazy(() => import('./screens/SelfCare').then((m) => ({ default: m.SelfCare })));
 const NewYear = lazy(() => import('./screens/NewYear').then((m) => ({ default: m.NewYear })));
 const Fonctionnement = lazy(() => import('./screens/Fonctionnement').then((m) => ({ default: m.Fonctionnement })));
 const Recentrage = lazy(() => import('./screens/Recentrage').then((m) => ({ default: m.Recentrage })));
@@ -116,7 +117,7 @@ const NotificationSettings = lazy(() => import('./features/Notifications').then(
 const JournalSettings = lazy(() => import('./features/JournalSettings').then((m) => ({ default: m.JournalSettings })));
 const IphoneCalendar = lazy(() => import('./features/IphoneCalendar').then((m) => ({ default: m.IphoneCalendar })));
 
-type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | 'idees' | 'fonctionnement' | 'recentrage' | 'communication' | ModuleId | 'nouvelan' | 'achats' | 'skincare';
+type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | 'idees' | 'fonctionnement' | 'recentrage' | 'communication' | ModuleId | 'nouvelan' | 'achats' | 'skincare' | 'soin';
 type DataValue = string | Record<string, string> | { id: string; text: string; checked: boolean }[];
 const today = () => new Date().toLocaleDateString('en-CA');
 const value = (obj: Record<string, unknown>, key: string) => typeof obj[key] === 'string' ? obj[key] as string : '';
@@ -494,7 +495,7 @@ export default function App() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), target = q.get('ecran');
     if (!target) return;
-    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner', 'nouvelan', 'achats', 'skincare', 'idees', 'fonctionnement', 'recentrage', 'communication'].includes(target)) {
+    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner', 'nouvelan', 'achats', 'skincare', 'soin', 'idees', 'fonctionnement', 'recentrage', 'communication'].includes(target)) {
       if (target === 'planner') setPlannerView(q.get('vue') === 'semaine' ? 'semaine' : 'mois');
       if (target === 'nouvelan') setNewYearView(q.get('vue') === 'semaine' ? 'semaine' : 'rituel');
       if (target === 'myday') setDayTarget((t) => ({ part: q.get('moment') === 'soir' ? 'soir' : 'matin', n: t.n + 1 }));
@@ -764,6 +765,7 @@ export default function App() {
       {screen === 'carnet' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Carnet key={carnetSign} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} signFirst={carnetSign > 0} /></LockGate>}
       {screen === 'transformation' && <><ScreenHeader title="" onBack={() => go('home')} /><Transformation entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onGo={(t) => go(t as Screen)} /></>}
       {screen === 'achats' && <><ScreenHeader title="" onBack={() => go('listes')} /><Restock entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></>}
+      {screen === 'soin' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><SelfCare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
       {screen === 'skincare' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Skincare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onOpenRestock={() => go('achats')} /></>}
       {screen === 'envies' && <><ScreenHeader title="" onBack={() => go('home')} /><Wishes entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
       {screen === 'mediter' && <><ScreenHeader title="" onBack={() => go('home')} /><Meditate entries={ritualEntries} onCreate={createFromTool} /></>}
