@@ -2405,26 +2405,36 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .sport-hub .hero-photo.compact{border-radius:20px;margin-top:12px}
 
 /* Cuisine : recherche, catégories en pastilles, recettes en lignes compactes */
-.cuisine-library{display:flex;flex-direction:column;gap:12px;margin-top:14px}
-.cuisine-search{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-radius:24px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(94,117,83,.06);color:#6F6B63}
-.cuisine-search input{flex:1;min-width:0;border:0;background:transparent;font-size:1rem;color:#363A33;outline:none}
-.cuisine-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.cuisine-library{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.cuisine-search{display:flex;align-items:center;gap:8px;padding:0 14px;height:42px;border-radius:14px;background:#FFFEFC;border:1px solid #ECE6DC;color:#9A968E}
+.cuisine-search input{flex:1;min-width:0;border:0;background:transparent;font-size:.88rem;color:#363A33;outline:none}
+.cuisine-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .cuisine-chips::-webkit-scrollbar{display:none}
-.cuisine-cat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;padding:10px 4px;border-radius:18px;border:1px solid #EEE8DE;background:rgba(255,255,255,.8);font-size:.74rem;line-height:1.15;color:#363A33;text-align:center}
-.cuisine-cat.on{background:#E1EBDA;border-color:#A9BE9C}
+.cuisine-cat{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 5px;border-radius:20px;border:1px solid #ECE6DC;background:#FFFEFC;font-size:.76rem;color:#363A33;white-space:nowrap}
+.cuisine-cat.on{border-color:#8DAA7F;background:#F2F6EE;box-shadow:0 0 0 1px #8DAA7F inset}
 .cuisine-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.cuisine-filters select{height:36px;border-radius:18px;border:1px solid #EEE8DE;background:#FDFBF8;padding:0 12px;font-size:.85rem;color:#363A33;max-width:100%}
-.cuisine-list{display:flex;flex-direction:column;gap:8px}
-.cuisine-row{border-radius:20px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(94,117,83,.06)}
-.cuisine-row-head{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:0;background:none;text-align:left}
-.cuisine-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cuisine-row-text strong{font-size:.96rem;color:#363A33;line-height:1.25}
-.cuisine-row-text small{font-size:.78rem;color:#6F6B63}
-.cuisine-row .chev{color:#A5A095;flex:none;transition:transform .15s}
+.cuisine-filters .chip{font-size:.74rem;padding:6px 11px}
+.cuisine-filters select{height:30px;border-radius:15px;border:1px solid #ECE6DC;background:#FFFEFC;padding:0 10px;font-size:.74rem;color:#363A33;max-width:100%}
+.cuisine-list{display:flex;flex-direction:column;padding:14px 16px 4px;background:#FFFEFC !important;border:1px solid #ECE6DC !important;border-radius:16px !important;box-shadow:0 2px 10px rgba(80,70,50,.05) !important}
+.cuisine-list-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.cuisine-list-head small{font-size:.75rem;color:#8A867E}
+.cuisine-row+.cuisine-row{border-top:1px solid #F0EBE3}
+.cuisine-row-head{width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;border:0;background:none;text-align:left}
+.cuisine-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cuisine-row-text strong{font-size:.84rem;font-weight:600;color:#363A33;line-height:1.25}
+.cuisine-row-text small{font-size:.7rem;color:#8A867E}
+.cuisine-row .chev{color:#B3AEA4;flex:none;transition:transform .15s}
 .cuisine-row.open .chev{transform:rotate(180deg)}
-.cuisine-row-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
-.cuisine-row-body .ritual-label{margin:6px 0 0}
-.cuisine-ingredients,.cuisine-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem;color:#363A33;line-height:1.45}
+.cuisine-row-body{padding:0 0 14px 40px;display:flex;flex-direction:column;gap:6px}
+.cuisine-row-body .ritual-label{margin:4px 0 0;font-size:.72rem;text-transform:none;color:#8A867E;font-weight:600}
+.cuisine-ingredients,.cuisine-steps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:#363A33;line-height:1.45}
 .module-top .hero-photo.compact{border-radius:20px;margin-bottom:12px}
 
 .screen-title h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;color:#363A33}
+.cuisine-search{flex-direction:row !important;margin:0 !important}
+.cuisine-search svg{flex:none}
+.cuisine-search input{height:auto !important;padding:0 !important;margin:0 !important;box-shadow:none !important}
+.cuisine-filters select{height:30px !important;width:auto !important;min-height:0 !important;padding:0 26px 0 10px !important;border-radius:15px !important}
+.cuisine-filters .chip{background:#FFFEFC;border:1px solid #ECE6DC;color:#363A33}
+.cuisine-filters .chip.on{background:#F2F6EE;border-color:#8DAA7F;color:#4F6346;box-shadow:0 0 0 1px #8DAA7F inset}
+.module-top .hero-title h2,.sport-hub .hero-title h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:0}

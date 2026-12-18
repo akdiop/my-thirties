@@ -78,19 +78,18 @@ export function RecipeIdeas({ entries, onCreate }: { entries: Entry[]; onCreate:
   return <section className="cuisine-library">
     <label className="cuisine-search"><Search size={18} /><input type="search" value={search} aria-label="Rechercher une recette" placeholder={'Rechercher parmi ' + PERSONALIZED_RECIPES.length + ' recettes'} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label>
     <div className="cuisine-chips" role="tablist" aria-label="Catégorie">{categories.map((c) => <button key={c.id} role="tab" aria-selected={category === c.id} className={'cuisine-cat' + (category === c.id ? ' on' : '')}
-      onClick={() => { setCategory(c.id); setPlanSlot(defaultSlot(c.id)); setPage(1); setOpenId(''); }}><Glyph name={dishIcon('', c.id)} tint={category === c.id ? 'sauge' : 'ardoise'} size={18} /><span>{c.label}</span></button>)}</div>
+      onClick={() => { setCategory(c.id); setPlanSlot(defaultSlot(c.id)); setPage(1); setOpenId(''); }}><Glyph name={dishIcon('', c.id)} tint={ROW_TINTS[categories.indexOf(c) % ROW_TINTS.length]} size={13} badge={24} /><span>{c.label}</span></button>)}</div>
     <div className="cuisine-filters">
       {TIMES.map((t) => <button key={t.value} className={'chip' + (maxMinutes === t.value ? ' on' : '')} aria-pressed={maxMinutes === t.value} onClick={() => { setMaxMinutes(t.value); setPage(1); }}>{t.label}</button>)}
       <select aria-label="Inspiration culinaire" value={style} onChange={(e) => { setStyle(e.target.value as CulinaryStyle); setPage(1); }}>
         {CULINARY_STYLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
       </select>
     </div>
-    <p className="muted small">{filtered.length} recette{filtered.length > 1 ? 's' : ''}</p>
-    <div className="cuisine-list">{visible.map((recipe, i) => {
+    <div className="soft-card cuisine-list"><div className="cuisine-list-head"><h3 className="sport-title">Idées de recettes</h3><small>{filtered.length} recette{filtered.length > 1 ? 's' : ''}</small></div>{visible.map((recipe, i) => {
       const isAdded = existing.has(recipe.id), isOpen = openId === recipe.id;
       return <article className={'cuisine-row' + (isOpen ? ' open' : '')} key={recipe.id}>
         <button className="cuisine-row-head" aria-expanded={isOpen} onClick={() => setOpenId(isOpen ? '' : recipe.id)}>
-          <Glyph name={dishIcon(recipe.title, recipe.category)} tint={ROW_TINTS[i % ROW_TINTS.length]} size={20} badge={46} />
+          <Glyph name={dishIcon(recipe.title, recipe.category)} tint={ROW_TINTS[i % ROW_TINTS.length]} size={15} badge={30} />
           <span className="cuisine-row-text"><strong>{recipe.title}</strong><small>{recipe.prepMin + recipe.cookMin} min · {recipe.servings} portion{recipe.servings > 1 ? 's' : ''} · {culinaryStyleLabel(recipeStyle(recipe))}</small></span>
           <ChevronDown size={18} className="chev" />
         </button>
