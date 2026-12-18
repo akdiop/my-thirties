@@ -2433,3 +2433,7 @@ body,.app{background:radial-gradient(80% 30% at 0% 0%,#F3E5E3 0%,rgba(243,229,22
 .cuisine-filters .chip{background:#FFFEFC;border:1px solid #ECE6DC;color:#363A33}
 .cuisine-filters .chip.on{background:#F2F6EE;border-color:#8DAA7F;color:#4F6346;box-shadow:0 0 0 1px #8DAA7F inset}
 .module-top .hero-title h2,.sport-hub .hero-title h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:0}
+.hero-photo.plain,.hero-photo.plain.compact{min-height:0;background:none;border-radius:0;overflow:visible;padding:4px 2px 2px;margin:4px 0 0}
+.hero-photo.plain .hero-title{display:flex;flex-direction:column;gap:3px}
+.hero-photo.plain .hero-title h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:0;font-size:1.45rem;line-height:1.2;color:#363A33;margin:0}
+.hero-photo.plain .hero-title span{font-size:.8rem;letter-spacing:0;color:#8A867E}
