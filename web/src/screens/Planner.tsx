@@ -5,6 +5,7 @@ import { iso, isDoneOn, occursOn, parseDay, plusDays, todayIso, toggledData } fr
 import { GOAL_KIND, goalProgress } from '../lib/growth';
 import { fmt, mainCurrency, monthReport } from '../lib/money';
 import { MONTH_NAMES, MONTH_PAUSES, MONTH_QUOTES, PLANNER_DOMAINS, PLANNER_KIND, PLANNER_YEAR, QUARTER_QUESTIONS, SELFCARE_IDEAS, mondayOf, plannerDate, plannerEntry, plannerKey, plannerMonth, quarterOf, startMonth, textList, weekDays, type PlannerScope } from '../lib/planner';
+import { Habits2027 } from '../features/Habits2027';
 import { Bar, Check22, Segmented } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -69,6 +70,9 @@ function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCom
     <section className="ritual-card accent">
       <Line label="Mon mot de l’année" value={String(doc.data.word ?? '')} placeholder="Un mot qui donne le ton" onSave={(word) => doc.set({ word })} />
       <Line label="Ma vision pour 2027" rows={4} value={String(doc.data.vision ?? '')} placeholder="À la fin de l’année, je me vois…" onSave={(vision) => doc.set({ vision })} />
+    </section>
+    <section className="soft-card planner-card"><p className="ritual-label">Mes habitudes pour 2027</p>
+      <Habits2027 entries={entries} doc={doc} onCreate={onCreate} />
     </section>
     <section className="soft-card planner-card"><p className="ritual-label">Mes intentions par domaine</p>
       {PLANNER_DOMAINS.map((d) => <Line key={d} label={d} value={intents[d] ?? ''} placeholder="Une intention, simple et douce" onSave={(v) => doc.set({ intentions: { ...intents, [d]: v } })} />)}
