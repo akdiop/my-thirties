@@ -6,6 +6,7 @@ import { str, todayIso } from '../lib/day';
 import { dayNumber, templateById } from '../lib/challenges';
 import { cycleInfo, prayerDay } from '../lib/wellbeing';
 import { SectionTitle, TitleIcon } from '../ui/kit';
+import { useFeatures } from '../lib/features';
 
 const MOODS = [
   { value: 'Sereine', icon: Smile }, { value: 'Joyeuse', icon: CloudSun }, { value: 'Fatiguée', icon: Meh }, { value: 'Stressée', icon: Frown },
@@ -17,6 +18,7 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
 }) {
   const day = todayIso();
   const [busy, setBusy] = useState(false);
+  const { islam } = useFeatures();
   const moodToday = entries.find((e) => e.kind === 'mood' && e.entry_date === day);
   const currentMood = moodToday ? str(moodToday, 'mood') : '';
   const session = entries.filter((e) => e.module === 'sport' && e.kind === 'session' && e.entry_date && e.entry_date >= day)
@@ -77,11 +79,11 @@ export function Wellbeing({ entries, onGo, onCreate, onUpdate }: {
         <strong className="num">{cycle ? 'Jour ' + cycle.day : 'À noter'}</strong>
         <span className="v">{cycle?.next ? 'Prochaines règles vers le ' + cycle.next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' (estimation)' : 'Note le début de tes règles dans Ma santé'}</span>
       </button>
-      <button className="soft-card stat-card" onClick={() => onGo('spiritualite')}>
+      {islam && <button className="soft-card stat-card" onClick={() => onGo('spiritualite')}>
         <span className="k">Prochaine prière</span>
         <strong className="num">{prayer?.next ? prayer.next.name + ' · ' + prayer.next.time : prayer ? 'Fajr · demain' : 'Horaires'}</strong>
         <span className="v">{prayer?.next ? prayer.inText : prayer ? 'vers ' + (prayer.times[0]?.time ?? '') : 'À récupérer dans Ma spiritualité'}</span>
-      </button>
+      </button>}
     </div>
 
     <button className="calm-pill" onClick={() => onGo('calme')}>J’ai besoin de me calmer</button>

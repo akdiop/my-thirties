@@ -122,6 +122,9 @@ Deno.serve(async (request) => {
     const { data: rows } = await db.from('entries').select('id,module,kind,title,entry_date,data').eq('user_id', u.user_id)
       .in('kind', ['daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour']);
     const list = (rows ?? []) as Row[];
+    // Contenus musulmans (prières, jeûnes, dhikr) : seulement si le profil les garde.
+    const { data: prof } = await db.from('entries').select('islam:data->>islam').eq('user_id', u.user_id).eq('kind', 'profile').limit(1).maybeSingle();
+    const muslim = Boolean(prof) && prof?.islam !== 'false';
     const today = list.find((e) => e.kind === 'daily' && e.entry_date === now.date);
 
     // Habitudes attendues aujourd'hui (quotidiennes prévues, « tous les n jours » arrivées à échéance ; hors pause et archives).
@@ -201,7 +204,7 @@ Deno.serve(async (request) => {
         queue.push({ key: 'gratitude:' + now.date, title: 'Ma gratitude', body: 'Qu’est-ce que tu gardes de ta journée ? Une ligne suffit.', url: '/?ecran=gratitude' });
     }
     // Objectifs de dhikr : à 4 moments répartis dans la plage choisie, seulement si j'ai du retard.
-    if (p.wird?.on !== false) {
+    if (muslim && p.wird?.on !== false) {
       for (const e of list.filter((x) => x.kind === 'wird')) {
         const slot = wirdSlots(e.data).find((m) => due(now.minutes, m));
         if (slot === undefined) continue;
@@ -224,7 +227,7 @@ Deno.serve(async (request) => {
     }
     // Prières : quelques minutes avant chaque heure (position enregistrée dans Ma spiritualité).
     const ps = list.filter((e) => e.kind === 'prayer_settings').sort((a, b) => String(b.data.updated ?? '').localeCompare(String(a.data.updated ?? '')))[0];
-    if (ps && p.prayers?.on !== false) try {
+    if (muslim && ps && p.prayers?.on !== false) try {
       const before = Math.max(0, Math.min(30, Number(p.prayers?.minutes ?? 5)));
       for (const pr of prayerMinutes(ps.data, now.date, now.zone)) {
         if (due(now.minutes, mins(pr.time) - before)) queue.push({ key: 'prayer:' + pr.name + ':' + now.date, title: pr.name + ' · ' + pr.time,
@@ -232,7 +235,7 @@ Deno.serve(async (request) => {
       }
     } catch { /* réglages de prière illisibles : les autres rappels partent quand même */ }
     // Jeûnes recommandés : la veille au soir.
-    if (p.fasting?.on !== false && due(now.minutes, mins(p.fasting?.time ?? '20:30'))) try {
+    if (muslim && p.fasting?.on !== false && due(now.minutes, mins(p.fasting?.time ?? '20:30'))) try {
       const tomorrow = new Date(Date.parse(now.date + 'T12:00:00Z') + 86_400_000).toISOString().slice(0, 10);
       const f = fastingFor(tomorrow);
       if (f) queue.push({ key: 'fast:' + tomorrow, title: 'Demain', body: f + '.', url: '/?ecran=spiritualite' });

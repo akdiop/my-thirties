@@ -8,6 +8,7 @@ import { ramadanTimes } from './Ramadan';
 import { ramadanStatus } from '../lib/ramadan';
 import { categoryBudgets, mainCurrency } from '../lib/money';
 import { suppStatus } from '../../supabase/functions/push-reminders/supplements';
+import { useFeatures } from '../lib/features';
 
 type Go = (t: 'sommeil' | 'complements' | 'focus' | 'finances') => void;
 const dayOf = (start: string, today: string) => Math.floor((new Date(today + 'T12:00:00').getTime() - new Date(start + 'T12:00:00').getTime()) / 86400000) + 1;
@@ -17,6 +18,7 @@ export function MomentBar({ entries, onGo, onCreate, onUpdate, now = new Date() 
   entries: Entry[]; onGo: Go; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; now?: Date;
 }) {
   const [protection, setProtection] = useState(false);
+  const { islam } = useFeatures();
   const today = isoOf(now), moment = momentOf(now.getHours());
   const day = entries.find((e) => e.kind === DAILY_KIND && e.entry_date === today);
   const water = waterOf(day?.data);
@@ -26,7 +28,7 @@ export function MomentBar({ entries, onGo, onCreate, onUpdate, now = new Date() 
   const suppsToday = supps.filter((e) => { const s = suppStatus(e.data, today); return s.due || s.takenToday; });
   const suppsDone = suppsToday.filter((e) => suppStatus(e.data, today).takenToday).length;
 
-  const ramadan = ramadanStatus(today)?.active ? ramadanTimes(entries, now) : null;
+  const ramadan = islam && ramadanStatus(today)?.active ? ramadanTimes(entries, now) : null;
   const budget = categoryBudgets(entries, today.slice(0, 7), mainCurrency(entries)).find((b) => b.share >= 0.8);
   const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   const setWater = (n: number) => day ? onUpdate(day, { ...day.data, water: n })
@@ -35,7 +37,7 @@ export function MomentBar({ entries, onGo, onCreate, onUpdate, now = new Date() 
   return <section className="moment-bar" aria-label="En ce moment">
     {ramadan && (hm < ramadan.suhur ? <span className="moment-chip info"><Sunrise size={16} /> Suhûr jusqu’à {ramadan.suhur}</span>
       : hm < ramadan.iftar ? <span className="moment-chip info"><Sunset size={16} /> Iftar à {ramadan.iftar}</span> : null)}
-    {(moment === 'matin' || moment === 'soir' || moment === 'nuit') && <button className="moment-chip" onClick={() => setProtection(true)}><Shield size={16} /> Protection</button>}
+    {islam && (moment === 'matin' || moment === 'soir' || moment === 'nuit') && <button className="moment-chip" onClick={() => setProtection(true)}><Shield size={16} /> Protection</button>}
     {suppsToday.length > 0 && suppsDone < suppsToday.length && moment !== 'nuit' && <button className="moment-chip" onClick={() => onGo('complements')}><Pill size={16} /> Compléments {suppsDone}/{suppsToday.length}</button>}
     {moment !== 'nuit' && <span className={'moment-chip water' + (water >= WATER_GOAL ? ' done' : '')}>
       <button className="moment-water" aria-label={'Ajouter un verre d’eau, ' + water + ' sur ' + WATER_GOAL} onClick={() => void setWater(water + 1)}><Droplet size={16} /> Eau {water}/{WATER_GOAL}</button>

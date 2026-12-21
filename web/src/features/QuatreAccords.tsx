@@ -7,6 +7,7 @@ import { DAILY_KIND, isoOf } from '../lib/rituals';
 import { DISTORSIONS } from '../lib/tcc';
 import { AvecCoran, ouvrirJardin } from '../ui/CoranLien';
 import { SectionLabel } from '../ui/kit';
+import { useFeatures } from '../lib/features';
 
 /** Ce que j'ai répondu à « As-tu honoré ton accord ? » ces sept derniers jours, dans Mon jour. */
 function bilanSemaine(entries: Entry[], today: string) {
@@ -17,6 +18,7 @@ function bilanSemaine(entries: Entry[], today: string) {
 
 /** Les Quatre Accords toltèques : l'accord de la semaine, chaque accord relié à un piège de pensée et à l'islam, le coach, et les idées du livre. */
 export function QuatreAccords({ entries = [] }: { entries?: Entry[] }) {
+  const { islam } = useFeatures();
   const today = isoOf(new Date()), semaine = accordDeLaSemaine(today);
   return <section className="ritual-card accords">
     <SectionLabel>Les Quatre Accords toltèques</SectionLabel>
@@ -27,12 +29,12 @@ export function QuatreAccords({ entries = [] }: { entries?: Entry[] }) {
         <ul className="astro-list">{a.sens.map((p) => <li key={p}>{p}</li>)}</ul>
         <SectionLabel>En pratique</SectionLabel><ul className="astro-list">{a.pratique.map((p) => <li key={p}>{p}</li>)}</ul>
         {d && <p className="tcc-q">Le piège de pensée proche, en TCC : {d.nom}. {d.question}</p>}
-        <SectionLabel>En islam</SectionLabel><p className="fiche-pt"><AvecCoran texte={a.islam.texte} /></p>
-        {a.islam.jardin && <button type="button" className="link-btn small" onClick={() => ouvrirJardin(a.islam.jardin![0])}>Le Jardin des vertueux, chapitre {a.islam.jardin[0]} : {a.islam.jardin[1]}</button>}
+        {islam && <><SectionLabel>En islam</SectionLabel><p className="fiche-pt"><AvecCoran texte={a.islam.texte} /></p>
+        {a.islam.jardin && <button type="button" className="link-btn small" onClick={() => ouvrirJardin(a.islam.jardin![0])}>Le Jardin des vertueux, chapitre {a.islam.jardin[0]} : {a.islam.jardin[1]}</button>}</>}
         <SectionLabel>Pour moi</SectionLabel><p className="fiche-pt">{a.question}</p></details>; })}
     <details className="astro-q"><summary><strong>Comprendre le livre</strong></summary>
       {ACCORDS_COMPRENDRE.map((x) => <div key={x.titre} className="astro-detail"><SectionLabel>{x.titre}</SectionLabel><ul className="astro-list">{x.points.map((p) => <li key={p}>{p}</li>)}</ul></div>)}</details>
-    <p className="fineprint">{ACCORDS_SOURCE}. Les rapprochements avec l’islam sont proposés par l’app.</p>
+    <p className="fineprint">{ACCORDS_SOURCE}.{islam ? ' Les rapprochements avec l’islam sont proposés par l’app.' : ''}</p>
   </section>;
 }
 

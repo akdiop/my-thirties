@@ -14,7 +14,8 @@ import { newOnly, validateRestore } from './lib/restore';
 import { useThemeClock, useThemeMode, NIGHT_FROM, NIGHT_TO, type ThemeMode } from './lib/theme';
 import { consolidateIngredients, groceryTitle, mergeGroceryItems, weekGroceryItems, weekStart, type ListItem } from './lib/groceries';
 import { deleteEntryMedia } from './lib/mediaLibrary';
-import { ProfileAvatar } from './features/PersonalProfile';
+import { PasswordChange, ProfileAvatar, Welcome } from './features/PersonalProfile';
+import { FeaturesProvider, screenAllowed, type Features } from './lib/features';
 import { birthdayLine, PROFILE_KIND, readProfile } from './lib/profile';
 import { PHOTO_KIND } from './lib/photos';
 import { Home as HomeScreen } from './screens/Home';
@@ -89,6 +90,7 @@ const PrivacyCenter = lazy(() => import('./features/PrivacyCenter').then((m) => 
 const SportHub = lazy(() => import('./features/SportHub').then((m) => ({ default: m.SportHub })));
 const ChallengesBoard = lazy(() => import('./features/ChallengesBoard').then((m) => ({ default: m.ChallengesBoard })));
 import type { Tab as CompassTab } from './screens/Compass';
+import { setPersona } from './lib/persona';
 const Birthday = lazy(() => import('./screens/Birthday').then((m) => ({ default: m.Birthday })));
 const Bingo = lazy(() => import('./screens/Bingo').then((m) => ({ default: m.Bingo })));
 const Compass = lazy(() => import('./screens/Compass').then((m) => ({ default: m.Compass })));
@@ -442,6 +444,7 @@ function Profile({ view, onSettings, email, entries, profileEntry, onSaveProfile
     <section className="panel form-stack">
       <h2 className="with-icon"><SectionIcon text="Compte personnel" />Compte personnel</h2><p>{email}</p>
       <p className="muted">Tu restes connectée sur cet appareil jusqu’à ce que tu te déconnectes.</p>
+      <PasswordChange />
       <button className="button secondary" onClick={() => void onLogout()}><LogOut size={16} /> Se déconnecter</button>
     </section>
     <p className="sec">Mes données</p>
@@ -648,6 +651,13 @@ export default function App() {
       await refresh();
     })();
   }, [allEntries]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Contenus du profil (musulmans, thème astral) : tant que rien n'est chargé, on garde tout ; un compte sans profil passe par l'accueil.
+  const features = useMemo<Features>(() => {
+    if (profileEntry) { const p = readProfile(profileEntry); return { islam: p.islam, astro: p.astro }; }
+    return synced ? { islam: false, astro: false } : { islam: true, astro: true };
+  }, [profileEntry, synced]);
+  useEffect(() => { if (!screenAllowed(screen, features)) setScreen('home'); }, [screen, features]);
+  useEffect(() => { const p = readProfile(profileEntry); setPersona({ firstName: p.firstName, birthDate: p.birthDate, city: p.city, islam: features.islam }); }, [profileEntry, features.islam]);
   const hiddenEntry = allEntries.find((e) => e.kind === HIDDEN_KIND);
   const hidden = useMemo<Hidden>(() => {
     const items = readHidden(hiddenEntry);
@@ -707,6 +717,7 @@ export default function App() {
   if (!authReady) return <div className="loading">Chargement sécurisé…</div>;
   if (!session) return <Login onSignedIn={() => {}} />;
   if (owner === null) return <div className="loading">Vérification de l'accès…</div>;
+  if (owner && synced && !offline && !profileEntry) return <Welcome onSave={async (input) => { await createEntry(input); await refresh(); }} />;
   if (!owner) return <main className="auth-layout"><section className="auth-card"><h1>Accès non autorisé</h1><p>Ce compte n'est pas enregistré comme propriétaire de l'application.</p><button className="button secondary" onClick={() => void signOut()}>Se déconnecter</button></section></main>;
 
   const currentModule = modules.find((m) => m.id === screen);
@@ -735,7 +746,7 @@ export default function App() {
   const openDay = (date?: string, part?: 'matin' | 'soir') => { setDayTarget((t) => ({ date, part, n: t.n + 1 })); go('myday'); };
   const editFull = async (id: string, patch: { title: string; data: Record<string, unknown>; entry_date?: string | null }) => { await editEntry(id, patch); await refresh(); };
 
-  return <HiddenProvider value={hidden}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
+  return <FeaturesProvider value={features}><HiddenProvider value={hidden}><Suspense fallback={<div className="screen-loading" aria-busy="true">Chargement…</div>}><div className={'app' + (screen === 'calme' ? ' calm-mode' : '')}>
     <main className="phone">
       {offline && <div className="offline-banner" role="status">Hors connexion · tu consultes la copie du {new Date(offline).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Tes ajouts sont gardés et partiront au retour du réseau ; le journal intime attend la connexion.</div>}
       {!offline && pending > 0 && <div className="offline-banner" role="status">{pending} changement{pending > 1 ? 's' : ''} en attente d’envoi…</div>}
@@ -828,7 +839,7 @@ export default function App() {
           {passionTab === 'idees' && <PassionIdeas entries={allModuleEntries} onCreate={createFromTool} />}
         </>}
         {currentModule.id === 'listes' && <section className="list-templates"><p className="eyebrow-s">Modèles</p>
-          {LIST_TEMPLATES.map((t) => <button key={t.id} className="row-plain template-row" onClick={() => void createGroceries(t.title, templateItems(t))}>
+          {LIST_TEMPLATES.filter((t) => features.islam || t.id !== 'valise-omra').map((t) => <button key={t.id} className="row-plain template-row" onClick={() => void createGroceries(t.title, templateItems(t))}>
             <span><strong>{t.title}</strong><small className="muted">{t.hint} · {templateItems(t).length} articles</small></span><Plus size={18} /></button>)}</section>}
         {(currentModule.id !== 'spiritualite' || spiritTab === 'journal') && currentModule.id !== 'challenges' && !(currentModule.id === 'passions' && passionTab !== 'libre') && entryList}
       </div>}
@@ -838,5 +849,5 @@ export default function App() {
       return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
     })}</nav>}
     {editor && <Editor key={(editor.initial?.id ?? editor.module.id) + (editor.preset?.kind ?? '')} module={editor.module} initial={editor.initial} preset={editor.preset} entries={entries} onSave={save} onCancel={() => setEditor(null)} onDelete={async (e) => { if (await remove(e)) setEditor(null); }} busy={working} />}
-  </div></Suspense></HiddenProvider>;
+  </div></Suspense></HiddenProvider></FeaturesProvider>;
 }

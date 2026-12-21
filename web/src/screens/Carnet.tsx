@@ -10,6 +10,7 @@ import { Glyph } from '../ui/Glyph';
 import { Dictate } from '../ui/Dictate';
 import { Bar, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { AvecCoran } from '../ui/CoranLien';
+import { useFeatures } from '../lib/features';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; signFirst?: boolean };
@@ -114,7 +115,8 @@ function WishList({ list, onUpdate, onRemove, today }: { list: Wish[]; onUpdate:
 function WishCard({ w, open, onToggle, onUpdate, onRemove, today }: { w: Wish; open: boolean; onToggle: () => void; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; today: string }) {
   const [signText, setSignText] = useState(''), [person, setPerson] = useState('');
   const set = (d: Record<string, unknown>) => onUpdate(w.entry, { ...w.entry.data, ...d });
-  const dua = DUAS.find((d) => d.id === w.duaId);
+  const { islam } = useFeatures();
+  const dua = islam ? DUAS.find((d) => d.id === w.duaId) : undefined;
   return <article className={'soft-card carnet-wish' + (w.done ? ' done' : '')}>
     <button className="carnet-wish-head" aria-expanded={open} onClick={onToggle}>
       <span className="carnet-wish-text"><strong>{w.text}</strong>
@@ -133,8 +135,8 @@ function WishCard({ w, open, onToggle, onUpdate, onRemove, today }: { w: Wish; o
       <div className="row-input"><input value={person} maxLength={120} placeholder="Qui, et comment ?" onChange={(e) => setPerson(e.target.value)} />
         <button className="button soft" disabled={!person.trim()} onClick={() => { void set({ people: [...w.people, { d: today, n: person.trim() }] }); setPerson(''); }}>Ajouter</button></div>
 
-      <label>Une invocation pour ce souhait<select value={w.duaId} onChange={(e) => void set({ duaId: e.target.value })}>
-        <option value="">Aucune</option>{DUAS.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
+      {islam && <label>Une invocation pour ce souhait<select value={w.duaId} onChange={(e) => void set({ duaId: e.target.value })}>
+        <option value="">Aucune</option>{DUAS.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></label>}
       {dua && <div className="carnet-dua"><p className="dua-ar" lang="ar" dir="rtl">{dua.arabic}</p><em>{dua.phonetic}</em><p>{dua.french}</p>{dua.ref && <small><AvecCoran texte={dua.ref} /></small>}</div>}
 
       <label>Étiquette<select value={w.tag} onChange={(e) => void set({ tag: e.target.value })}><option value="">Sans étiquette</option>{TAGS.map((t) => <option key={t} value={t}>{t}</option>)}</select></label>

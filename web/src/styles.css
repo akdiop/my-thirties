@@ -2795,3 +2795,10 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .period-freeze>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .period-freeze small{color:#6F6B63;font-size:.8rem}
 .period-freeze .button{flex:none;white-space:nowrap}
+.content-choices .prio-row>span{display:flex;flex-direction:column;gap:2px}
+.content-choices .prio-row small{color:#6F6B63;font-size:.78rem}
+.welcome-card h1{margin:4px 0 6px}
+.password-change{display:flex;flex-direction:column;gap:10px}
+.password-change summary{cursor:pointer;color:#55624A;font-weight:600;font-size:.88rem}
+.password-change[open]{gap:10px}
+.password-change label{display:flex;flex-direction:column;gap:6px;margin-top:8px}

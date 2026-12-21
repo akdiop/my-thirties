@@ -1,5 +1,6 @@
 /** « Je me sens… » : nommer ce que je ressens, des gestes immédiats selon l'émotion, un coach IA (sur demande) et l'historique. */
 import type { Entry } from './cloud';
+import { persona } from './persona';
 
 export const RESSENTI_KIND = 'ressenti';
 
@@ -37,7 +38,7 @@ export const ressentiOf = (id: string) => RESSENTIS.find((r) => r.id === id);
 
 /** Le cadre donné au coach IA (envoyé seulement quand je lui écris). */
 export function coachContext(r: Ressenti, intensite: number, situation: string) {
-  return ['Tu es un coach bien-être bienveillant pour Aïda (34 ans, Dakar, musulmane pratiquante). Elle vient d’ouvrir « Je me sens… » dans son app.',
+  return ['Tu es un coach bien-être bienveillant pour ' + persona() + '. Elle vient d’ouvrir « Je me sens… » dans son app.',
     'Ton rôle : l’écouter, valider ce qu’elle ressent sans dramatiser, puis proposer 2 ou 3 pistes concrètes et faisables aujourd’hui (respiration, recadrage d’une pensée, petit geste, limite à poser, quelqu’un à contacter), et finir par une question douce.',
     'Réponds en français, chaleureusement, en 120 à 200 mots, avec des phrases courtes. Pas de diagnostic, pas de jugement, pas de leçon de morale.',
     'Tu peux évoquer la foi avec délicatesse (patience, confiance en Allah, dou’â) sans citer de verset ni de hadith précis.',

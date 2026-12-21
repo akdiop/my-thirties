@@ -3,6 +3,7 @@ import type { ModuleId } from '../lib/cloud';
 import { useState } from 'react';
 import { HideButton, useHidden } from '../lib/hidden';
 import { SPACE_SCREENS } from '../lib/spaceScreens';
+import { screenAllowed, useFeatures } from '../lib/features';
 import { byOrder, moved } from '../lib/tileOrder';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -16,7 +17,8 @@ const ICONS: Record<string, LucideIcon> = {
 export function SpaceLinks({ module, onGo, order, onOrder }: { module: ModuleId; onGo: (id: string) => void; order?: string[]; onOrder?: (ids: string[]) => void }) {
   const { ids, items, restore } = useHidden();
   const [sorting, setSorting] = useState(false);
-  const all = SPACE_SCREENS[module];
+  const features = useFeatures();
+  const all = SPACE_SCREENS[module]?.filter((s) => screenAllowed(s.id, features));
   if (!all?.length) return null;
   const list = byOrder(all, order, (s) => s.id);
   const visible = list.filter((s) => !ids.has('screen:' + s.id));

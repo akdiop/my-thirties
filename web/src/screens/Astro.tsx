@@ -71,7 +71,7 @@ function ImportChart({ onSave, onCancel, title = 'Importer mon thème', withName
       <SectionLabel>{title}</SectionLabel>
       {withName && <label>Prénom<input value={nom} maxLength={40} onChange={(e) => setNom(e.target.value)} /></label>}
       <p className="muted">Copie le texte de ton thème Evozen (au minimum le tableau « Planètes du ciel de naissance » et la ligne de l’ascendant), puis colle-le ici. Il reste dans tes données privées.</p>
-      <textarea rows={8} value={text} aria-label="Texte du thème" placeholder={'Ascendant Lion\nSitué en Lion à 09°17\n…\nSoleil Capricorne 26°51 VI\nLune Gémeaux 26°16 XI\n…'} onChange={(e) => { setText(e.target.value); setError(''); }} />
+      <textarea rows={8} value={text} aria-label="Texte du thème" placeholder={'Ascendant Balance\nSitué en Balance à 12°04\n…\nSoleil Taureau 03°40 VIII\nLune Verseau 18°22 IV\n…'} onChange={(e) => { setText(e.target.value); setError(''); }} />
       {preview && <p className="muted">{preview.placements.length} positions reconnues : {preview.placements.map((p) => planetOf(p.id)!.label + ' en ' + signOf(p.sign)!.label).join(', ')}.</p>}
       {error && <p className="fineprint" role="alert">{error}</p>}
       <div className="button-group">

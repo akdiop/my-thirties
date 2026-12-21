@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BellRing, Send } from 'lucide-react';
 import { cloud } from '../lib/cloud';
 import { subscribeDevice, syncPush, type PushState } from '../lib/push';
+import { useFeatures } from '../lib/features';
 
 /** Réglages des rappels envoyés par le serveur (fonction push-reminders), même app fermée. */
 export type NotifPrefs = {
@@ -36,6 +37,7 @@ export function NotificationSettings() {
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
   const [device, setDevice] = useState<PushState>('unknown');
   const [busy, setBusy] = useState(false);
+  const { islam } = useFeatures();
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
@@ -95,11 +97,11 @@ export function NotificationSettings() {
       : <button className="button primary wide" disabled={busy || device === 'unknown'} onClick={() => void enable()}>{busy ? 'Activation…' : 'Activer les notifications sur cet appareil'}</button>}
     {isIos() && !standalone() && device !== 'unsupported' && <p className="fineprint">Sur iPhone, les notifications ne marchent que depuis l’app ajoutée à l’écran d’accueil.</p>}
 
-    {row('Heures de prière', 'Avant chaque prière, selon ta position (Ma spiritualité › Horaires des prières).', prefs.prayers.on, (on) => void save({ ...prefs, prayers: { ...prefs.prayers, on } }),
+    {islam && <>{row('Heures de prière', 'Avant chaque prière, selon ta position (Ma spiritualité › Horaires des prières).', prefs.prayers.on, (on) => void save({ ...prefs, prayers: { ...prefs.prayers, on } }),
       <select value={prefs.prayers.minutes} onChange={(e) => void save({ ...prefs, prayers: { ...prefs.prayers, minutes: Number(e.target.value) } })}>
         {[0, 5, 10, 15].map((m) => <option key={m} value={m}>{m ? m + ' min avant' : 'À l’heure'}</option>)}</select>)}
     {row('Jeûnes recommandés', 'La veille au soir : lundi, jeudi, jours blancs, ‘Arafat, Achoura.', prefs.fasting.on, (on) => void save({ ...prefs, fasting: { ...prefs.fasting, on } }),
-      time(prefs.fasting.time, (v) => void save({ ...prefs, fasting: { ...prefs.fasting, time: v } })))}
+      time(prefs.fasting.time, (v) => void save({ ...prefs, fasting: { ...prefs.fasting, time: v } })))}</>}
     {row('Ma journée', 'Chaque matin : ta priorité, tes rendez-vous, tes tâches et tes habitudes du jour.', prefs.morning.on, (on) => void save({ ...prefs, morning: { ...prefs.morning, on } }),
       time(prefs.morning.time, (v) => void save({ ...prefs, morning: { ...prefs.morning, time: v } })))}
     {row('Un petit pas', 'À midi, une seule action concrète à faire maintenant.', prefs.nudge.on, (on) => void save({ ...prefs, nudge: { ...prefs.nudge, on } }),
@@ -127,7 +129,7 @@ export function NotificationSettings() {
       time(prefs.birthdays.time, (v) => void save({ ...prefs, birthdays: { ...prefs.birthdays, time: v } })))}
     {row('Boire de l’eau', 'L’après-midi, si tu n’as pas encore noté tes 8 verres.', prefs.water.on, (on) => void save({ ...prefs, water: { ...prefs.water, on } }),
       time(prefs.water.time, (v) => void save({ ...prefs, water: { ...prefs.water, time: v } })))}
-    {row('Mon dhikr du jour', '4 fois dans la journée, seulement si tu as du retard sur ton objectif.', prefs.wird.on, (on) => void save({ ...prefs, wird: { on } }))}
+    {islam && row('Mon dhikr du jour', '4 fois dans la journée, seulement si tu as du retard sur ton objectif.', prefs.wird.on, (on) => void save({ ...prefs, wird: { on } }))}
     {row('Ma gratitude', 'Le soir, si tu n’as rien noté. Sans compteur, sans pression.', prefs.gratitude.on, (on) => void save({ ...prefs, gratitude: { ...prefs.gratitude, on } }),
       time(prefs.gratitude.time, (v) => void save({ ...prefs, gratitude: { ...prefs.gratitude, time: v } })))}
     {row('Mon carnet', 'La veille de ta page du mois, un rappel discret.', prefs.carnet.on, (on) => void save({ ...prefs, carnet: { ...prefs.carnet, on } }),
