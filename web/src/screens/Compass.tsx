@@ -263,7 +263,7 @@ function Wheel({ entries, onCreate, onUpdate }: { entries: Entry[]; onCreate: (i
 }
 
 const DOMAIN_GLYPHS: Record<LifeDomain, GlyphName> = { 'Santé': 'leaf', Argent: 'coins', Travail: 'target', Amour: 'heart', 'Famille et amis': 'users', 'Spiritualité': 'moon', 'Épanouissement': 'sprout', Loisirs: 'palette', Contribution: 'handHeart' };
-const WHEEL_TINTS = ['#88A18A', '#D9BCAE', '#D6B39C'];
+const WHEEL_TINTS = ['#97AA7F', '#D9BCAE', '#D6BF9C'];
 
 /** Roue de la vie en segments : chaque domaine est une part, plus elle est remplie, mieux je me sens dans ce domaine. */
 function Radar({ now, before }: { now: Partial<Record<LifeDomain, number>>; before: Partial<Record<LifeDomain, number>> }) {
@@ -276,12 +276,12 @@ function Radar({ now, before }: { now: Partial<Record<LifeDomain, number>>; befo
   return <svg className="radar wheel" viewBox="-35 -5 370 310" role="img" aria-label="Roue de la vie">
     {LIFE_DOMAINS.map((d, i) => { const mid = -90 + (i + 0.5) * 360 / n, [lx, ly] = at(outer + 22, mid).split(' ').map(Number);
       return <g key={d}>
-        <path d={wedge(i, outer)} fill="#F0E5DC" />
+        <path d={wedge(i, outer)} fill="#EEEADE" />
         {now[d] !== undefined && <path d={wedge(i, radius(now[d]!))} fill={WHEEL_TINTS[i % WHEEL_TINTS.length]} />}
-        {before[d] !== undefined && <path d={arc(i, radius(before[d]!))} fill="none" stroke="#6F6863" strokeWidth={1.2} strokeDasharray="3 3" />}
-        <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#5B5450">{d === 'Famille et amis' ? 'Famille' : d}</text>
+        {before[d] !== undefined && <path d={arc(i, radius(before[d]!))} fill="none" stroke="#6F6B63" strokeWidth={1.2} strokeDasharray="3 3" />}
+        <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#5B5850">{d === 'Famille et amis' ? 'Famille' : d}</text>
       </g>; })}
-    <circle cx={c} cy={c} r={inner - 3} fill="#FBF5F1" />
+    <circle cx={c} cy={c} r={inner - 3} fill="#FAF8F2" />
   </svg>;
 }
 

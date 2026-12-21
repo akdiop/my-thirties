@@ -76,7 +76,7 @@ export function HealthLink() {
 
 const ROW: Stage[] = ['eveil', 'paradoxal', 'leger', 'endormie', 'profond'];
 const Y: Partial<Record<Stage, number>> = { eveil: 8, paradoxal: 22, leger: 36, endormie: 36, profond: 56 };
-const COLOR: Partial<Record<Stage, string>> = { eveil: '#C7B0A1', paradoxal: '#C68F6A', leger: '#A5B5A7', endormie: '#A5B5A7', profond: '#816552' };
+const COLOR: Partial<Record<Stage, string>> = { eveil: '#C7B8A1', paradoxal: '#C6A16A', leger: '#AEB8A2', endormie: '#AEB8A2', profond: '#6C7A59' };
 
 /** Nuit venue de Santé : durées et, si Sleep Cycle ou la montre les fournissent, les phases. */
 export function HealthReport({ n }: { n: HealthNight }) {
@@ -85,7 +85,7 @@ export function HealthReport({ n }: { n: HealthNight }) {
   return <div className="sleep-report">
     <div className="sleep-quality"><strong>{fmtMin(n.asleep)}</strong><span>de sommeil{n.sources.length ? ' · ' + n.sources.join(', ') : ''}</span></div>
     {n.segments.length > 0 && <svg className="hypno" viewBox={`0 0 ${W} 72`} role="img" aria-label="Phases de sommeil">
-      {n.segments.map(([s, d, st], i) => <rect key={i} x={x(s)} y={Y[st] ?? 36} width={Math.max(0.8, x(d))} height={68 - (Y[st] ?? 36)} rx={1} fill={COLOR[st] ?? '#A5B5A7'} />)}
+      {n.segments.map(([s, d, st], i) => <rect key={i} x={x(s)} y={Y[st] ?? 36} width={Math.max(0.8, x(d))} height={68 - (Y[st] ?? 36)} rx={1} fill={COLOR[st] ?? '#AEB8A2'} />)}
     </svg>}
     {stages.length > 0 && <div className="sleep-legend">{stages.map((s) => <span key={s}><i style={{ background: COLOR[s] }} />{STAGE_LABEL[s]} · {fmtMin(n.stages[s]!)}</span>)}</div>}
     <dl className="sleep-stats">

@@ -18,8 +18,8 @@ import { sportWeek } from '../lib/sportLog';
 import { challengeDaysOn } from '../lib/challenges';
 
 const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const MOOD_COLOR: Record<string, string> = { 'Épuisée': '#BEB6B1', 'Fatiguée': '#DACBC1', Neutre: '#EBDED4', Bien: '#C5D0C6', Rayonnante: '#93A795',
-  Stressée: '#BEB6B1', Sereine: '#C5D0C6', Joyeuse: '#93A795' };
+const MOOD_COLOR: Record<string, string> = { 'Épuisée': '#BEBAB1', 'Fatiguée': '#DAD0C1', Neutre: '#E3E1DC', Bien: '#CCD3C2', Rayonnante: '#9FAB8F',
+  Stressée: '#BEBAB1', Sereine: '#CCD3C2', Joyeuse: '#9FAB8F' };
 const short = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 /** Humeur d'un jour : celle de « Mon jour », sinon celle notée dans Bien-être. */
@@ -137,7 +137,7 @@ function Week({ entries, onPlanWeek }: { entries: Entry[]; onPlanWeek?: () => vo
       <button className="icon-btn" aria-label="Semaine suivante" disabled={days[6]! >= today} onClick={() => { setStart(addDays(start, 7)); setAi(''); }}><ChevronRight size={20} /></button>
     </div>
     <section className="ritual-card"><SectionLabel>Mes humeurs</SectionLabel>
-      <div className="mood-week">{days.map((d, i) => <div key={d}><span className="mood-pill" style={{ background: MOOD_COLOR[s.moods[i]!] ?? '#F3EBE5' }}><MoodIcon mood={s.moods[i]} size={18} /></span><small>{LETTERS[i]}</small></div>)}</div>
+      <div className="mood-week">{days.map((d, i) => <div key={d}><span className="mood-pill" style={{ background: MOOD_COLOR[s.moods[i]!] ?? '#EFEEE9' }}><MoodIcon mood={s.moods[i]} size={18} /></span><small>{LETTERS[i]}</small></div>)}</div>
       <MoodCurve moods={s.moods} /></section>
     <div className="stat-row">
       <div><strong>{s.dailies.length}/7</strong><small>jours notés</small></div>
@@ -189,7 +189,7 @@ function MoodCalendar({ entries }: { entries: Entry[] }) {
     </div>
     <div className="cal-grid">{LETTERS.map((l, i) => <span key={'h' + i} className="cal-h">{l}</span>)}
       {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
-      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#FBF6F3' }} title={moods[i] || ''}>
+      {days.map((d, i) => <span key={d} className={'cal-day' + (d === isoOf(now) ? ' today' : '')} style={{ background: MOOD_COLOR[moods[i]!] ?? '#FAF8F4' }} title={moods[i] || ''}>
         <small>{i + 1}</small><MoodIcon mood={moods[i]} size={16} /></span>)}</div>
     <div className="cal-legend">{totals.map((t) => <span key={t.value}><i style={{ background: MOOD_COLOR[t.value] }} />{t.value} · {t.n}</span>)}</div>
     <MonthGratitude entries={entries} days={days} />

@@ -8,8 +8,8 @@ import { CalendarBoard } from '../features/CalendarBoard';
 import { Check22, Segmented, TitleIcon } from '../ui/kit';
 
 const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const TONE_BG = { caramel: '#F2EAE3', chocolat: '#EEE3DB', sauge: '#F1E3D9', or: '#F2EAE3' } as const;
-const TONE_BAR = { caramel: '#C68F6A', chocolat: '#7A604E', sauge: '#816552', or: '#CCB8AB' } as const;
+const TONE_BG = { caramel: '#EEECE7', chocolat: '#E9E7E0', sauge: '#E6EAE0', or: '#EEECE7' } as const;
+const TONE_BAR = { caramel: '#C6A16A', chocolat: '#667553', sauge: '#6C7A59', or: '#CCBFAB' } as const;
 
 export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, embedded }: {
   onImported?: () => void; onRemove?: (e: Entry) => unknown; embedded?: boolean; onCreate?: (i: EntryInput) => Promise<void>; entries: Entry[]; onAdd: () => void; onOpen: (e: Entry) => void; onUpdate: (entry: Entry, data: Record<string, unknown>) => Promise<void>;
@@ -44,7 +44,7 @@ export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, e
           const key = iso(d);
           const has = timeline(entries, d, { prayers: false }).length > 0;
           return <button key={key} className={'week-day' + (key === selected ? ' on' : '') + (key === todayIso() ? ' today' : '')} onClick={() => setSelected(key)}>
-            <span>{DAYS[i]}</span><strong>{d.getDate()}</strong><i style={{ background: has ? '#C68F6A' : 'transparent' }} />
+            <span>{DAYS[i]}</span><strong>{d.getDate()}</strong><i style={{ background: has ? '#C6A16A' : 'transparent' }} />
           </button>;
         })}</div>}
         {mode === 'day' && <p className="day-title">{sel.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}

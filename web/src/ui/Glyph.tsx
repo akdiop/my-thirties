@@ -91,8 +91,8 @@ export function sectionGlyph(text: string): GlyphName | null {
 
 /** Teintes de la palette : fond doux + trait. */
 export const TINTS = {
-  caramel: ['#F5E9DD', '#A77D5E'], sauge: ['#E8E7DA', '#708071'], rose: ['#F6E1DA', '#C18470'], chocolat: ['#F1E6DD', '#6C513F'],
-  or: ['#F4E8D6', '#A88257'], ardoise: ['#EEE9E4', '#7B7F77'], lilas: ['#F3E3DE', '#A9786D'], terre: ['#F3E4D8', '#896040'],
+  caramel: ['#F2EDDF', '#A08762'], sauge: ['#E3E8DD', '#6C7A59'], rose: ['#F4EAE5', '#A98370'], chocolat: ['#E7EBE2', '#667553'],
+  or: ['#F6EED6', '#9B753B'], ardoise: ['#ECEAE4', '#6B6862'], lilas: ['#F4EBE7', '#A37E6C'], terre: ['#F3EEDF', '#9D825A'],
 } as const;
 export type Tint = keyof typeof TINTS;
 

@@ -14,6 +14,6 @@ export function moodWeekStats(moods: (string | undefined)[]) {
   return { levels, notes: noted.length, average: avg === null ? '' : LABELS[Math.round(avg)]!, goodStreak, common: top ? MOODS[top[0]]!.value : '' };
 }
 
-/** Couleur d'une humeur dans la mosaïque de l'année, de épuisée (rose poudré) à rayonnante (brun moka). */
-export const MOOD_COLORS = ['#C18470', '#E7C7B9', '#CEA78C', '#9AA592', '#6C513F'];
+/** Couleur d'une humeur dans la mosaïque de l'année, de épuisée (terracotta) à rayonnante (olive). */
+export const MOOD_COLORS = ['#B4704E', '#DDBFA9', '#CDAE82', '#8E9B7A', '#55624A'];
 export const moodColor = (m: unknown) => { const x = moodOf(m); return x ? MOOD_COLORS[MOODS.indexOf(x)]! : ''; };

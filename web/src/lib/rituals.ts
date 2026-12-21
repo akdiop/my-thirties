@@ -274,7 +274,7 @@ export const noteType = (id: unknown) => NOTE_TYPES.find((t) => t.id === id) ?? 
 /* ---------- Couleurs (à la place des photos) ---------- */
 /** Palette beige, crème, sauge, caramel, chocolat de l'app : un fond doux et une couleur d'accent. */
 export const SWATCHES = [
-  ['#EEE4DD', '#A5826A'], ['#EDDBCF', '#816552'], ['#F0E7E1', '#AB8973'], ['#F1E7E0', '#7A604E'],
-  ['#EBDFD6', '#98735B'], ['#ece0d6', '#6b6662'], ['#EFDFDA', '#8A7368'], ['#F0E6DF', '#9F7960'],
+  ['#EBE8E0', '#A58D6A'], ['#DFE5D7', '#6C7A59'], ['#ECEAE5', '#AB9573'], ['#EFECE2', '#667553'],
+  ['#E6E3DB', '#98805B'], ['#e6e3dc', '#6b6862'], ['#EAE3DF', '#8A7368'], ['#EDEAE2', '#9F8660'],
 ] as const;
 export const swatchOf = (key: string) => SWATCHES[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 3) % SWATCHES.length]!;
