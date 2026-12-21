@@ -13,3 +13,7 @@ export function moodWeekStats(moods: (string | undefined)[]) {
   const top = [...count.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
   return { levels, notes: noted.length, average: avg === null ? '' : LABELS[Math.round(avg)]!, goodStreak, common: top ? MOODS[top[0]]!.value : '' };
 }
+
+/** Couleur d'une humeur dans la mosaïque de l'année, de épuisée (terracotta) à rayonnante (olive). */
+export const MOOD_COLORS = ['#B4704E', '#DDBFA9', '#CDAE82', '#8E9B7A', '#55624A'];
+export const moodColor = (m: unknown) => { const x = moodOf(m); return x ? MOOD_COLORS[MOODS.indexOf(x)]! : ''; };

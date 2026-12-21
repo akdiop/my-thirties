@@ -11,10 +11,10 @@ import { Glyph } from '../ui/Glyph';
 import { SectionLabel } from '../ui/kit';
 import { Line, useDoc } from './Planner';
 
-type Props = { entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onEditProfile: () => void };
+type Props = { entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onEditProfile: () => void; onOpenBingo: () => void };
 
 /** Mon anniversaire : le bilan de l'année qui se termine, puis la page du jour J. */
-export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProfile }: Props) {
+export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProfile, onOpenBingo }: Props) {
   const { birthDate } = readProfile(profileEntry);
   if (!birthDate) return <div className="screen planner birthday"><header className="planner-head"><h1>Mon anniversaire</h1>
     <p className="muted">Ajoute ta date de naissance dans ton profil pour ouvrir cette page.</p></header>
@@ -78,6 +78,7 @@ export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProf
       {YEAR_QUESTIONS.map((q) => <Line key={q.id} label={q.label} value={answers[q.id] ?? ''} rows={2} onSave={(v) => set({ answers: { ...answers, [q.id]: v } })} />)}
     </section>
     {!today && dayJ}
+    <button className="soft-card planner-card bingo-link" onClick={onOpenBingo}><SectionLabel>Le bingo de mes {next.age} ans</SectionLabel><span className="muted small">25 expériences à vivre en {PLANNER_YEAR} ›</span></button>
   </div>;
 }
 

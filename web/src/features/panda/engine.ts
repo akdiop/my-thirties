@@ -1,5 +1,7 @@
 import type { Entry } from '../../lib/cloud';
+import { BINGO_KIND, bingoDone, bingoLines } from '../../lib/bingo';
 import { goalSteps } from '../../lib/growth';
+import { STAMP_KIND } from '../../lib/joys';
 import { CARE, DAILY_CAP, DOMAINS, FOODS, ITEMS, LEVELS, OUTFITS, REWARD, RULES_VERSION, type Item } from './data';
 import type { Domain, PandaEvent, PandaPreferences, PandaState } from './types';
 
@@ -17,7 +19,9 @@ export function eventsFrom(entries: Entry[], prefs: PandaPreferences, today: str
   const out: (PandaEvent | null)[] = [];
   for (const e of entries) {
     const d = day(e.entry_date) || day(e.created_at);
-    if (e.module === 'sport' && e.entry_date) out.push(ev(e.id, 'corps', d));
+    if (e.kind === BINGO_KIND) for (const l of bingoLines(bingoDone(e.data))) out.push(ev(e.id + ':ligne' + l.line, 'objectifs', day(l.date)));
+    else if (e.kind === STAMP_KIND) out.push(ev(e.id, 'voyages', d));
+    else if (e.module === 'sport' && e.entry_date) out.push(ev(e.id, 'corps', d));
     else if (e.kind === 'sommeil' || e.kind === 'meditation') out.push(ev(e.id, 'repos', d));
     else if (e.kind === 'lecture' && e.data.status === 'lu') out.push(ev(e.id + ':lu', 'savoir', day(e.data.finished) || d));
     else if (e.kind === 'focus' || e.kind === 'path') out.push(ev(e.id, 'savoir', d));
@@ -117,3 +121,14 @@ export function birthdayGift(s: PandaState, age: number, today: string): Partial
   return { badges: [...s.badges, badge], bonus: s.bonus + age, memories: [...s.memories, { date: today, text: 'Tes ' + badge + ', fêtés avec ' + s.name + ' : ' + age + ' bambous offerts et le badge « ' + badge + ' ».' }] };
 }
 export { ITEMS, OUTFITS };
+
+/** Badges gagnés en jouant : grille de bingo complète, et un badge tous les 5 tampons du passeport. */
+export function playBadges(entries: Entry[]) {
+  const out: string[] = [];
+  for (const e of entries) if (e.kind === BINGO_KIND && Object.keys(bingoDone(e.data)).length >= 25) out.push('Bingo ' + String(e.data.year));
+  const stamps = entries.filter((e) => e.kind === STAMP_KIND).length;
+  for (let n = 5; n <= stamps; n += 5) out.push('Passeport · ' + n + ' tampons');
+  return out;
+}
+/** Une tenue offerte tous les 5 tampons, dans l'ordre de la boutique. */
+export const stampOutfits = (entries: Entry[]) => OUTFITS.filter((o) => o.price > 0).slice(0, Math.floor(entries.filter((e) => e.kind === STAMP_KIND).length / 5)).map((o) => o.id);
