@@ -2784,3 +2784,5 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .care-box{width:18px;height:18px;border-radius:5px;border:1.4px solid #CDAE82;display:grid;place-items:center;color:#fff}
 .care-tile.on{background:#F4EAE5;border-color:#E3CFC4}.care-tile.on .care-box{background:#8E9B7A;border-color:#8E9B7A}
 .care-note{background:#EEF0E8;border-radius:12px;padding:10px 12px;font-size:.84rem;color:#55624A;font-style:italic;margin:0}
+.row-x{width:26px;height:26px;flex:none;border:0;border-radius:13px;background:transparent;color:#9A958B;display:grid;place-items:center;padding:0;cursor:pointer}
+.row-x:active{background:#F5F2E7;color:#B4704E}

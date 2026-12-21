@@ -1,6 +1,6 @@
 import { QuickAdd } from '../features/QuickAdd';
 import { useState } from 'react';
-import { Check, ChevronDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { SwipeRow } from '../ui/SwipeRow';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { iso, parseDay, plusDays, timeline, todayIso, weekday, isDoneOn, toggledData } from '../lib/day';
@@ -56,6 +56,7 @@ export function Agenda({ entries, onAdd, onOpen, onUpdate, onCreate, onRemove, e
               <span className="tl-bar" style={{ background: TONE_BAR[t.tone] }} />
               <button className="tl-text" onClick={() => onOpen(t.entry)}><strong className={done ? 'done' : ''}>{t.title}</strong><small>{t.sub}</small></button>
               {task && <Check22 checked={done} label={t.title} onChange={(v) => void onUpdate(t.entry, toggledData(t.entry, selected, v))} />}
+              {own && onRemove && <button className="row-x" aria-label={'Supprimer ' + t.title} onClick={() => void onRemove(t.entry)}><X size={14} /></button>}
             </div>;
           return <div className="tl-row" key={t.id}>
             <span className="tl-time">{t.time || ''}</span>

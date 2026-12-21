@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Plus } from 'lucide-react';
+import { Play, Plus, X } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { isDoneOn, occursOn, todayIso, toggledData } from '../lib/day';
 import { Check22 } from '../ui/kit';
@@ -37,7 +37,7 @@ export function taskBuckets(entries: Entry[], today: string) {
 }
 
 /** Accueil : ajouter une tâche en une ligne, avec une étiquette, et la cocher sans changer d'écran. */
-export function TaskQuick({ entries, onCreate, onUpdate, onOpenList }: { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onOpenList: () => void }) {
+export function TaskQuick({ entries, onCreate, onUpdate, onRemove, onOpenList }: { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onRemove?: (e: Entry) => unknown; onOpenList: () => void }) {
   const today = todayIso();
   const [helping, setHelping] = useState<Entry | null>(null);
   const [title, setTitle] = useState(''), [tag, setTag] = useState(''), [filter, setFilter] = useState<Filter>('jour'), [busy, setBusy] = useState(false);
@@ -68,6 +68,7 @@ export function TaskQuick({ entries, onCreate, onUpdate, onOpenList }: { entries
         {almostDone(e) && !done && <span className="tq-pill">{typeof e.data.lastStep === 'string' && e.data.lastStep ? 'Reste : ' + e.data.lastStep : 'Presque fini'}</span>}
         {Number(e.data.estimate) > 0 && Number(e.data.actualMinutes) > 0 && <span className="tq-pill">{String(e.data.estimate)} min prévues · {String(e.data.actualMinutes)} réelles</span>}
         {!done && <button className="tq-start" aria-label={'Je n’arrive pas à commencer : ' + e.title} onClick={() => setHelping(e)}><Play size={14} /></button>}
+        {onRemove && <button className="row-x" aria-label={'Supprimer ' + e.title} onClick={() => void onRemove(e)}><X size={14} /></button>}
       </div>; })}</div>
       : <p className="muted small">{filter === 'avenir' ? 'Rien de prévu pour les jours qui viennent.' : filter === 'presque' ? 'Aucune tâche presque finie pour l’instant.' : 'Rien à faire pour l’instant.'}</p>}
     <select className="prio-select" value="" aria-label="Ajouter une priorité" onChange={(ev) => { const v = ev.target.value; if (v) void onCreate({ module: 'quotidien', kind: 'task', title: v, entry_date: today, data: { date: today, priority: 'Haute' } }); }}>
