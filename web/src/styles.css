@@ -2768,3 +2768,19 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .tab-head h1,.screen-title h1,.home-hello h1,.profile-top h1,.planner-head h1,.habits-empty h1,.screen h2,.soft-card h2,.section-title h2,.ritual-label,.sport-title,.pulse-title,.title-row .h22,.planner-head .ritual-label{font-weight:700}
 .sport-form .ritual-label,.cuisine-row-body .ritual-label,.planner-day .ritual-label{font-weight:500}
 .screen h3.sport-title,.soft-card h3.sport-title{font-family:Calibri,'Carlito',system-ui,sans-serif}
+.wh-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,24px);gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #EEEBE1}
+.wh-row:last-of-type{border-bottom:0}
+.wh-head{border:0;padding-bottom:0}.wh-head span{font-size:.7rem;color:#8A837E;text-align:center}.wh-head span.today{color:#B4704E;font-weight:700}
+.wh-name{display:flex;align-items:center;gap:7px;font-size:.84rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cell{width:22px;height:22px;border-radius:50%;border:1.4px solid #C9D0BB;background:transparent;padding:0;margin:auto;cursor:pointer}
+.wh-cell.on{background:#8E9B7A;border-color:#8E9B7A}.wh-cell.today{border-color:#B4704E;border-style:dashed}.wh-cell.on.today{border-style:solid}.wh-cell:disabled{opacity:.35;cursor:default}
+.wh-score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.wh-score div{border-radius:12px;padding:10px;background:#EEF0E8}.wh-score div:nth-child(2){background:#F4EAE5}.wh-score div:nth-child(3){background:#F2EDDF}
+.wh-score strong{display:block;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:1.3rem;font-weight:600;color:#55624A}
+.wh-score small{font-size:.7rem;color:#8A837E}
+.care-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.care-tile{background:#FAF8F2;border:1px solid #E6E1D3;border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-height:104px;cursor:pointer;color:#3D3B33}
+.care-tile small{font-size:.72rem;line-height:1.2;flex:1;display:flex;align-items:center}
+.care-box{width:18px;height:18px;border-radius:5px;border:1.4px solid #CDAE82;display:grid;place-items:center;color:#fff}
+.care-tile.on{background:#F4EAE5;border-color:#E3CFC4}.care-tile.on .care-box{background:#8E9B7A;border-color:#8E9B7A}
+.care-note{background:#EEF0E8;border-radius:12px;padding:10px 12px;font-size:.84rem;color:#55624A;font-style:italic;margin:0}
