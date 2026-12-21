@@ -10,7 +10,7 @@ import { IntentionSky, type Drawn } from '../features/IntentionSky';
 import { YearMosaic } from '../features/YearMosaic';
 import { WeekHabits } from '../features/WeekHabits';
 import { WeekSelfcare } from '../features/WeekSelfcare';
-import { activeHabits } from '../lib/rituals';
+import { activeHabits, habitCtx } from '../lib/rituals';
 import { careDone, careTiles } from '../lib/weekCare';
 import { Bar, Check22, Segmented, SectionLabel } from '../ui/kit';
 
@@ -150,7 +150,7 @@ function Week({ monday, setMonday, entries, onCreate, onUpdate }: Part & { monda
       {prios.map((p, i) => <Line key={i} label={'Priorité ' + (i + 1)} value={p} onSave={(v) => doc.set({ priorities: prios.map((x, j) => (j === i ? v : x)) })} />)}
       <Line label="Mon moment pour moi" value={String(doc.data.selfcare ?? '')} placeholder="Quand et quoi ?" onSave={(selfcare) => doc.set({ selfcare })} />
     </section>
-    <WeekHabits habits={activeHabits(entries)} monday={monday} today={today} onUpdate={onUpdate} />
+    <WeekHabits habits={activeHabits(entries)} monday={monday} today={today} onUpdate={onUpdate} ctx={habitCtx(entries)} />
     <WeekSelfcare tiles={tiles} done={care} onTiles={(careTiles) => year.set({ careTiles })} onToggle={(t, on) => doc.set({ careDone: on ? [...care, t] : care.filter((x) => x !== t) })} />
     {days.map((d) => <DayRow key={d} day={d} today={today} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />)}
   </div>;

@@ -1,14 +1,14 @@
 import type { Entry } from '../lib/cloud';
-import { DAY_LETTERS, toggleData } from '../lib/rituals';
+import { DAY_LETTERS, toggleData, type HabitCtx } from '../lib/rituals';
 import { weekHabits } from '../lib/weekCare';
 import { Glyph, type Tint } from '../ui/Glyph';
 import { SectionLabel } from '../ui/kit';
 
-type Props = { habits: Entry[]; monday: string; today: string; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void> };
+type Props = { habits: Entry[]; monday: string; today: string; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; ctx?: HabitCtx };
 
 /** Idée 4 : mes habitudes de la semaine en grille, cochables, avec le score de la semaine. */
-export function WeekHabits({ habits, monday, today, onUpdate }: Props) {
-  const w = weekHabits(habits, monday, today);
+export function WeekHabits({ habits, monday, today, onUpdate, ctx }: Props) {
+  const w = weekHabits(habits, monday, today, ctx);
   return <section className="soft-card planner-card week-habits"><SectionLabel>Mes habitudes de la semaine</SectionLabel>
     {habits.length ? <>
       <div className="wh-row wh-head"><span />{w.days.map((d, i) => <span key={d} className={d === today ? 'today' : ''}>{DAY_LETTERS[i]}</span>)}</div>

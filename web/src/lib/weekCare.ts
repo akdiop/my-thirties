@@ -1,6 +1,6 @@
 import type { Entry } from './cloud';
 import type { GlyphName } from '../ui/Glyph';
-import { addDays, habitDone, habitRule, habitStreak } from './rituals';
+import { addDays, habitDone, habitRule, habitScheduled, isResting, weekTarget, type HabitCtx } from './rituals';
 
 export const CARE_TILES: { label: string; icon: GlyphName }[] = [
   { label: 'Cheveux', icon: 'brush' }, { label: 'Masque', icon: 'drop' }, { label: 'Soin du corps', icon: 'handHeart' }, { label: 'Grande douche', icon: 'waves' },
@@ -24,13 +24,21 @@ export function careNote(done: number, total: number) {
   return done + ' moment' + (done > 1 ? 's' : '') + ' pour toi cette semaine.';
 }
 
-/** Grille de la semaine : jours, cases faites, score et meilleure série. */
-export function weekHabits(habits: Entry[], monday: string, today: string) {
+/** Grille de la semaine : cases faites sur cases attendues (jours prévus hors pause, ou objectif de la semaine), et plus longue série de la semaine. */
+export function weekHabits(habits: Entry[], monday: string, today: string, ctx?: HabitCtx) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const elapsed = days.filter((d) => d <= today).length;
-  const rows = habits.map((h) => { const done = habitDone(h); return { habit: h, cells: days.map((d) => Boolean(done[d])) }; });
-  const doneCount = rows.reduce((n, r) => n + r.cells.filter(Boolean).length, 0);
-  const total = habits.length * (elapsed || 7);
-  const best = habits.filter((h) => habitRule(h).type === 'daily').reduce((m, h) => Math.max(m, habitStreak(h, today < days[6]! ? today : days[6]!)), 0);
-  return { days, rows, done: doneCount, total, best, percent: total ? Math.round((doneCount / total) * 100) : 0 };
+  const past = days.filter((d) => d <= today);
+  let done = 0, total = 0, best = 0;
+  const rows = habits.map((h) => {
+    const marks = habitDone(h), cells = days.map((d) => Boolean(marks[d])), rule = habitRule(h);
+    const count = past.filter((d) => marks[d]).length;
+    if (rule.type === 'daily') {
+      const due = past.filter((d) => habitScheduled(h, d) && !isResting(h, d, ctx));
+      total += due.length; done += Math.min(count, due.length);
+      let run = 0;
+      for (const d of past) { if (marks[d]) best = Math.max(best, ++run); else if (habitScheduled(h, d) && !isResting(h, d, ctx)) run = 0; }
+    } else { const target = weekTarget(rule); total += target; done += Math.min(count, target); }
+    return { habit: h, cells };
+  });
+  return { days, rows, done, total, best, percent: total ? Math.round((done / total) * 100) : 0 };
 }
