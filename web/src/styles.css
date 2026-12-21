@@ -2786,3 +2786,12 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .care-note{background:#EEF0E8;border-radius:12px;padding:10px 12px;font-size:.84rem;color:#55624A;font-style:italic;margin:0}
 .row-x{width:26px;height:26px;flex:none;border:0;border-radius:13px;background:transparent;color:#9A958B;display:grid;place-items:center;padding:0;cursor:pointer}
 .row-x:active{background:#F5F2E7;color:#B4704E}
+
+.pg-cells i.gel{background:#EDE3D1}
+.stat-chips span.gel{display:inline-flex;align-items:center;gap:5px;background:#F3ECDF;color:#8A6E45}
+.period-freeze{display:flex;align-items:center;gap:12px}
+.period-freeze>svg{color:#8E9B7A;flex:none}
+.period-freeze.on>svg{color:#B4704E}
+.period-freeze>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.period-freeze small{color:#6F6B63;font-size:.8rem}
+.period-freeze .button{flex:none;white-space:nowrap}

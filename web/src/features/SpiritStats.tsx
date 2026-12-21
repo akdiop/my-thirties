@@ -1,9 +1,11 @@
+import { Snowflake } from 'lucide-react';
 import type { Entry } from '../lib/cloud';
 import { SectionIcon } from '../ui/kit';
 import { isoOf } from '../lib/rituals';
 import { PRAYERS } from '../lib/wellbeing';
 import { DHIKR_ROUTINE } from '../lib/duas';
 import { coranOf } from '../lib/coran';
+import { frozenStreak, periodDays } from '../lib/periodFreeze';
 
 const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
 
@@ -17,7 +19,8 @@ export function SpiritStats({ entries, days: span, end = isoOf(new Date()), comp
   }
   const total = days.reduce((n, d) => n + (prayed.get(d)?.size ?? 0), 0);
   const full = days.filter((d) => (prayed.get(d)?.size ?? 0) >= 5).length;
-  let streak = 0; for (let i = days.length - 1; i >= 0; i--) { const n = prayed.get(days[i]!)?.size ?? 0; if (n >= 5) streak++; else if (i === days.length - 1) continue; else break; }
+  const frozen = periodDays(entries);
+  const { streak, gel } = frozenStreak(days, (d) => (prayed.get(d)?.size ?? 0) >= 5, frozen);
   const byPrayer = PRAYERS.map((p) => ({ p, n: days.filter((d) => prayed.get(d)?.has(p)).length }));
   const dhikr = entries.filter((e) => e.kind === 'dhikr' && e.entry_date && set.has(e.entry_date)).reduce((n, e) => n + (Number(e.data.count) || 0), 0);
   const prefs = entries.find((e) => e.kind === 'invocations')?.data ?? {};
@@ -35,10 +38,11 @@ export function SpiritStats({ entries, days: span, end = isoOf(new Date()), comp
         <span><b>{total}</b>/{span * 5} prières</span>
         <span><b>{full}</b> jour{full > 1 ? 's' : ''} complet{full > 1 ? 's' : ''}</span>
         {streak > 1 && <span><b>{streak}</b> jours d’affilée</span>}
+        {gel > 0 && streak > 0 && <span className="gel"><Snowflake size={13} aria-hidden /> série gelée {gel} j. pendant les règles</span>}
       </div>
       <div className={'prayer-grid' + (span === 30 ? ' wide' : '')} role="img" aria-label={total + ' prières cochées sur ' + span + ' jours'}>
         {PRAYERS.map((p) => <div className="pg-row" key={p}><span className="pg-name">{p}</span>
-          <div className="pg-cells">{days.map((d) => <i key={d} className={prayed.get(d)?.has(p) ? 'on' : ''} title={d} />)}</div></div>)}
+          <div className="pg-cells">{days.map((d) => <i key={d} className={prayed.get(d)?.has(p) ? 'on' : frozen.has(d) ? 'gel' : ''} title={d} />)}</div></div>)}
       </div>
       {!compact && <p className="muted small">{byPrayer.slice().sort((a, b) => a.n - b.n)[0]!.n < span ? 'À soigner : ' + byPrayer.slice().sort((a, b) => a.n - b.n)[0]!.p + ' (' + byPrayer.slice().sort((a, b) => a.n - b.n)[0]!.n + '/' + span + ').' : 'Toutes les prières cochées chaque jour, macha’Allah.'}</p>}
       <div className="stat-chips soft">

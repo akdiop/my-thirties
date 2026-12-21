@@ -1,6 +1,6 @@
 import { QUESTS } from '../lib/boosterDays';
 import { useState, type ReactNode } from 'react';
-import { BookHeart, BookOpen, CalendarDays, Compass, CloudSun, HandCoins, Heart, Lightbulb, MapPin, Mountain, Star, Sun, Waves, Zap, Shield, Smile, Scale, Feather, Moon, Languages } from 'lucide-react';
+import { BookHeart, BookOpen, CalendarDays, Compass, CloudSun, HandCoins, Heart, Lightbulb, MapPin, Mountain, Star, Sun, Waves, Zap, Shield, Smile, Scale, Feather, Moon, Languages, Snowflake } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { bilanDay, str, todayIso } from '../lib/day';
 import { DaySwitch, dayName } from '../features/DaySwitch';
@@ -16,6 +16,7 @@ import { AfterPrayer } from '../features/AfterPrayer';
 import { ArabicModule } from '../features/ArabicModule';
 import { dhulHijjaStatus } from '../lib/dhulHijja';
 import { ramadanStatus } from '../lib/ramadan';
+import { currentPeriod, dayBefore } from '../lib/periodFreeze';
 
 const dhulSub = (day: string) => { const s = dhulHijjaStatus(day); return !s ? '10 jours, 10 occasions' : 'day' in s ? (s.day <= 10 ? 'jour ' + s.day + ' · ' : 'jours de Tashrîq · ') + 'actes, réflexion, citation' : 'dans ' + s.daysUntil + ' jours · 10 jours, 10 occasions'; };
 const ramadanSub = (day: string) => { const r = ramadanStatus(day); return !r ? 'suhûr, iftar, jeûnes, Coran' : r.active ? 'jour ' + r.day + ' · suhûr, iftar, Coran' : 'dans ' + r.daysUntil + ' jours · suhûr, iftar, jeûnes, Coran'; };
@@ -110,6 +111,23 @@ export function EquilibreTop({ tab, onTab, entries, onAxis, onQuest, booster }: 
 }
 
 /* ---------- Ma spiritualité ---------- */
+/** Gel des séries : « J'ai mes règles » note le début des règles (le même que dans Ma santé). */
+function PeriodFreeze({ entries, onCreate, onUpdate, onRemove }: { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onRemove: (e: Entry) => Promise<void> }) {
+  const day = todayIso();
+  const cur = currentPeriod(entries, day);
+  const [busy, setBusy] = useState(false);
+  const run = (f: () => Promise<void>) => async () => { setBusy(true); try { await f(); } finally { setBusy(false); } };
+  return <div className={'soft-card period-freeze' + (cur ? ' on' : '')}>
+    <Snowflake size={18} strokeWidth={1.6} aria-hidden />
+    <span><strong>{cur ? 'Série gelée · jour ' + cur.day : 'Gel pendant les règles'}</strong>
+      <small>{cur ? 'Tes séries ne se cassent pas tant que tes règles durent.' : 'Tes séries de prières restent intactes.'}</small></span>
+    {!cur && <button className="button" disabled={busy} onClick={run(() => onCreate({ module: 'sante', kind: 'cycle', title: 'Règles', entry_date: day, data: { date: day } }))}>J’ai mes règles</button>}
+    {cur && (cur.entry.entry_date === day && !cur.entry.data.endDate
+      ? <button className="link-btn" disabled={busy} onClick={run(() => onRemove(cur.entry))}>Annuler</button>
+      : <button className="button" disabled={busy} onClick={run(() => onUpdate(cur.entry, { ...cur.entry.data, endDate: dayBefore(day) }))}>C’est fini</button>)}
+  </div>;
+}
+
 const hijri = (d = new Date()) => { try { return new Intl.DateTimeFormat('fr-FR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch { return ''; } };
 const DHIKR = ['SubhanAllah', 'Alhamdulillah', 'Allahu akbar', 'Astaghfirullah', 'La ilaha illa Allah'];
 export type SpiritTab = 'home' | 'dhikr' | 'hijri' | 'journal' | 'horaires' | 'invocations' | 'qibla' | 'regularite' | 'cours' | 'ramadan' | 'dhulhijja' | 'wird' | 'apres' | 'arabe';
@@ -173,6 +191,7 @@ export function SpiritTop({ tab, onTab, entries, extra = [], onCreate, onUpdate,
         return <div className={'prio-row' + (p?.next?.name === name ? ' strong' : '')} key={name}><span>{name}</span><small className="num">{t}</small>
           <Check22 checked={done} label={name + ' accomplie'} onChange={(v) => void toggle(name, v)} /></div>;
       })}</div>
+      <PeriodFreeze entries={extra} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} />
       <DhikrCounter day={day} entries={entries} onCreate={onCreate} />
       <div className="rows">
         <RowLink icon={CalendarDays} title="Horaires des prières" sub={p?.city ? p.city + " · position, méthode" : "ma position, méthode de calcul"} onClick={() => onTab('horaires')} />

@@ -816,7 +816,7 @@ export default function App() {
             booster={<div className="entries">{allModuleEntries.filter((e) => e.kind === 'booster').map((e) => <EntryCard key={e.id} entry={e} module={currentModule} onEdit={openEntry} onDelete={(x) => void remove(x)} onUpdate={updateData} />)}</div>} />
           {equilibreTab === 'journal' && <><EquilibriumInsights entries={allModuleEntries} /><BalanceReview entries={allModuleEntries} onCreate={createFromTool} /></>}
           <button className="calm-pill" onClick={() => go('calme')}>J’ai besoin de me calmer</button></>}
-        {currentModule.id === 'spiritualite' && <><SpiritTop tab={spiritTab} onTab={setSpiritTab} entries={allModuleEntries} extra={ritualEntries.filter((e) => e.kind === CORAN_KIND || e.kind === 'invocations')} onCreate={createFromTool} onUpdate={updateData} onRemove={removeQuiet} />
+        {currentModule.id === 'spiritualite' && <><SpiritTop tab={spiritTab} onTab={setSpiritTab} entries={allModuleEntries} extra={ritualEntries.filter((e) => e.kind === CORAN_KIND || e.kind === 'invocations' || e.kind === 'cycle')} onCreate={createFromTool} onUpdate={updateData} onRemove={removeQuiet} />
           {spiritTab === 'invocations' && <Duas entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} />}
           {spiritTab === 'qibla' && <Qibla entries={allModuleEntries} />}
           {spiritTab === 'horaires' && <AutomaticPrayerTimes entries={allModuleEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={removeQuiet} />}</>}
