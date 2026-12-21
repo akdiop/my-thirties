@@ -95,7 +95,7 @@ export function NotificationSettings() {
       : <button className="button primary wide" disabled={busy || device === 'unknown'} onClick={() => void enable()}>{busy ? 'Activation…' : 'Activer les notifications sur cet appareil'}</button>}
     {isIos() && !standalone() && device !== 'unsupported' && <p className="fineprint">Sur iPhone, les notifications ne marchent que depuis l’app ajoutée à l’écran d’accueil.</p>}
 
-    {row('Heures de prière', 'Avant chaque prière, selon ta position (Ma spiritualité › Horaires des prières).', prefs.prayers.on, (on) => void save({ ...prefs, prayers: { ...prefs.prayers, on } }),
+    {row('Heures de prière', 'Avant chaque prière, selon ta position (Ma spiritualité › Horaires des prières). En pause pendant tes règles.', prefs.prayers.on, (on) => void save({ ...prefs, prayers: { ...prefs.prayers, on } }),
       <select value={prefs.prayers.minutes} onChange={(e) => void save({ ...prefs, prayers: { ...prefs.prayers, minutes: Number(e.target.value) } })}>
         {[0, 5, 10, 15].map((m) => <option key={m} value={m}>{m ? m + ' min avant' : 'À l’heure'}</option>)}</select>)}
     {row('Jeûnes recommandés', 'La veille au soir : lundi, jeudi, jours blancs, ‘Arafat, Achoura.', prefs.fasting.on, (on) => void save({ ...prefs, fasting: { ...prefs.fasting, on } }),
