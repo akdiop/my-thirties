@@ -5,6 +5,7 @@ import { isDoneOn, occursOn, todayIso, toggledData } from '../lib/day';
 import { Check22 } from '../ui/kit';
 import { almostDone } from '../lib/startHelper';
 import { StartHelper } from './StartHelper';
+import { useFeatures } from '../lib/features';
 
 /* Idées de tâches prioritaires (reprises de l'ancienne carte « Mes 3 priorités »). */
 /** Idées de priorités, rangées par thème, pour en ajouter une en un geste. */
@@ -40,6 +41,7 @@ export function taskBuckets(entries: Entry[], today: string) {
 export function TaskQuick({ entries, onCreate, onUpdate, onRemove, onOpenList }: { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onRemove?: (e: Entry) => unknown; onOpenList: () => void }) {
   const today = todayIso();
   const [helping, setHelping] = useState<Entry | null>(null);
+  const { islam } = useFeatures();
   const [title, setTitle] = useState(''), [tag, setTag] = useState(''), [filter, setFilter] = useState<Filter>('jour'), [busy, setBusy] = useState(false);
   const b = taskBuckets(entries, today);
   const shown = (filter === 'jour' ? [...b.jour, ...b.doneToday] : filter === 'avenir' ? b.avenir : filter === 'presque' ? b.presque : [...b.toutes, ...b.doneToday]).slice(0, 6);
@@ -73,7 +75,7 @@ export function TaskQuick({ entries, onCreate, onUpdate, onRemove, onOpenList }:
       : <p className="muted small">{filter === 'avenir' ? 'Rien de prévu pour les jours qui viennent.' : filter === 'presque' ? 'Aucune tâche presque finie pour l’instant.' : 'Rien à faire pour l’instant.'}</p>}
     <select className="prio-select" value="" aria-label="Ajouter une priorité" onChange={(ev) => { const v = ev.target.value; if (v) void onCreate({ module: 'quotidien', kind: 'task', title: v, entry_date: today, data: { date: today, priority: 'Haute' } }); }}>
       <option value="">+ Une priorité parmi des idées…</option>
-      {Object.entries(PRIORITY_IDEAS).map(([cat, list]) => <optgroup key={cat} label={cat}>{list.filter((x) => !b.jour.some((e) => e.title === x)).map((x) => <option key={x} value={x}>{x}</option>)}</optgroup>)}
+      {Object.entries(PRIORITY_IDEAS).filter(([cat]) => islam || cat !== 'Spiritualité').map(([cat, list]) => <optgroup key={cat} label={cat}>{list.filter((x) => !b.jour.some((e) => e.title === x)).map((x) => <option key={x} value={x}>{x}</option>)}</optgroup>)}
     </select>
     <div className="tq-foot"><small>{b.jour.length} restante{b.jour.length > 1 ? 's' : ''} · {b.doneToday.length} faite{b.doneToday.length > 1 ? 's' : ''}</small>
       <button className="link-btn small" onClick={onOpenList}>Voir la liste ›</button></div>

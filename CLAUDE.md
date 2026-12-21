@@ -1,6 +1,6 @@
 # My Thirties — consignes pour Claude Code
 
-Application **personnelle et privée** d'Aïda (34 ans, Dakar) pour suivre sa trentaine : organisation, bien-être, spiritualité, sport, cuisine, finances, voyages, passions, listes, compagnon Mon Panda. Un seul utilisateur. Interface en français.
+Application **personnelle et privée** d'Aïda (34 ans, Dakar) pour suivre sa trentaine : organisation, bien-être, spiritualité, sport, cuisine, finances, voyages, passions, listes, compagnon Mon Panda. Comptes : Aïda (propriétaire) et, sur invitation, une amie ; chaque compte ne voit que ses données, et le profil choisit les contenus musulmans et le thème astral (`web/src/lib/features.tsx`). Interface en français.
 
 ## Deux bases de code
 - `web/` : **l'app en production**. Vite + React + TypeScript, PWA installée sur iPhone depuis Safari, hébergée sur Vercel (build défini dans `vercel.json`), données Supabase (projet `wqeipqjwvnkqelyctmcg`, table `entries` + RLS `is_app_owner()`, fonctions dans `web/supabase/functions/`, migrations SQL dans `web/supabase/`).

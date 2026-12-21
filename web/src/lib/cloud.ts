@@ -47,6 +47,15 @@ export async function signIn(email: string, password: string) {
   if (error) throw error;
 }
 
+/** Nouveau mot de passe, après vérification de l'actuel. */
+export async function changePassword(current: string, password: string) {
+  if (!cloud) throw new Error('Connexion non configurée.');
+  const email = (await cloud.auth.getUser()).data.user?.email;
+  if (!email || (await cloud.auth.signInWithPassword({ email, password: current })).error) throw new Error('Mot de passe actuel incorrect.');
+  const { error } = await cloud.auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function signOut() {
   if (!cloud) return;
   const { error } = await cloud.auth.signOut();

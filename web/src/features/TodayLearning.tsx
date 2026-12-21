@@ -16,6 +16,7 @@ import { QURAN_PAGES } from '../lib/ramadan';
 import { actsDone, DH_ACTS, DH_DAYS, DHUL_HIJJA_KIND, dhulHijjaStatus, type DhData } from '../lib/dhulHijja';
 import { allahNameOfDay, challengesToday, QURAN_KIND, quranPlan, quranRead, tafsirOfDay, wordOfDay } from '../lib/todayLearning';
 import { ouvrirCoran } from '../ui/CoranLien';
+import { useFeatures } from '../lib/features';
 
 export type LearningTarget = 'passions' | 'challenges' | 'cours' | 'dhulhijja' | 'carnet' | 'carnet-signe' | 'wird' | 'apres' | 'arabe' | 'gratitude';
 
@@ -25,10 +26,11 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
   onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const { islam } = useFeatures();
   const challenges = challengesToday(entries, today);
   const paths = entries.filter((e) => e.kind === 'path' && pathById(e.data.pathId));
-  const tafsir = tafsirOfDay(today);
-  const name = allahNameOfDay(today);
+  const tafsir = islam ? tafsirOfDay(today) : undefined;
+  const name = islam ? allahNameOfDay(today) : undefined;
   const wirds = entries.filter((e) => e.kind === WIRD_KIND);
   const after = currentAfterPrayer(entries);
   const afterP = afterProgress((afterEntry(entries, today)?.data ?? {}) as AfterData, after);
@@ -40,7 +42,7 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
   const arStreak = arabe ? streak(arabe.data as ArabeData, today) : 0;
   const carnetOpen = wishes(entries).filter((w) => !w.done).length;
   const carnetNow = inWindow(carnetWindow(entries, today), today) && !pageOf(entries, today.slice(0, 7))?.data.thoughts;
-  const dh = dhulHijjaStatus(today);
+  const dh = islam ? dhulHijjaStatus(today) : null;
   const dhDay = dh && 'day' in dh && dh.day <= 10 ? dh.day : 0;
   const dhData = (dh ? entries.find((e) => e.kind === DHUL_HIJJA_KIND && Number(e.data.year) === dh.hijriYear)?.data ?? {} : {}) as DhData;
   const quran = entries.find((e) => e.kind === QURAN_KIND);
@@ -70,17 +72,17 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
 
       {wirds.map((w) => <WirdRow key={w.id} entry={w} onUpdate={onUpdate} onOpen={() => onOpen('wird')} />)}
 
-      <div className="dl-row">
+      {islam && <div className="dl-row">
         <span className="dl-icon"><Sun size={18} /></span>
         <button className="dl-text" onClick={() => onOpen('apres')}><small>Après la prière</small>
           <strong>{afterP.complete === afterP.total ? 'Invocations d’après ' + after + ' récitées' : 'As-tu récité après ' + after + ' ?'}</strong>
           <span className="dl-point">{afterP.complete}/{afterP.total} · istighfâr, tasbîh 33, Âyat al-Kursî{after === 'Fajr' || after === 'Maghrib' ? ', al-Mu‘awwidhât 3 fois' : ''}</span></button>
-      </div>
+      </div>}
 
       <button className="dl-row" onClick={() => onOpen('gratitude')}>
         <span className="dl-icon"><HandHeart size={18} /></span>
         <span className="dl-text"><small>Ma gratitude · {gMoment === 'matin' ? 'ce matin' : 'ce soir'} · {gDone}/3</small>
-          <strong>{gDone >= 3 ? 'Trois gratitudes notées, alhamdulillah' : gMoment === 'matin' ? 'Pour quoi es-tu reconnaissante ce matin ?' : 'Qu’est-ce que tu gardes de ta journée ?'}</strong>
+          <strong>{gDone >= 3 ? 'Trois gratitudes notées' + (islam ? ', alhamdulillah' : '') : gMoment === 'matin' ? 'Pour quoi es-tu reconnaissante ce matin ?' : 'Qu’est-ce que tu gardes de ta journée ?'}</strong>
           {reread && <span className="dl-point">À relire : « {reread.text.slice(0, 90)} »</span>}</span>
       </button>
 
@@ -111,7 +113,7 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
 
       {paths.map((e) => <PathRow key={e.id} entry={e} today={today} onOpen={() => onOpen('passions')} />)}
 
-      <div className="dl-row">
+      {islam && <div className="dl-row">
         <span className="dl-icon"><BookText size={18} /></span>
         {plan ? <button className="dl-text" onClick={() => void setupQuran()} aria-label="Régler ma lecture du Coran">
             <small>Lecture du Coran{Number(quran?.data.khatm) ? ' · ' + Number(quran?.data.khatm) + ' khatm' : ''}</small>
@@ -122,7 +124,7 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
         {plan ? (plan.doneToday ? <span className="dl-done" aria-label="Lu aujourd’hui"><Check size={16} strokeWidth={3} /></span>
           : <button className="dl-btn" onClick={() => void onUpdate(quran!, quranRead(quran!.data, today))}>Lu</button>)
           : <button className="dl-btn" aria-label="Régler ma lecture du Coran" onClick={() => void setupQuran()}><Settings2 size={16} /></button>}
-      </div>
+      </div>}
 
       {name && <button className="dl-row" onClick={() => onOpen('cours')}>
         <span className="dl-icon"><Sparkles size={18} /></span>

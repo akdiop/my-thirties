@@ -18,11 +18,14 @@ export type ProfileData = {
   languages: string[];
   values: string[];
   intention: string;
+  /** Contenus musulmans (prières, Ramadan, Coran, arabe…) et thème astral : affichés ou non. */
+  islam: boolean;
+  astro: boolean;
 };
 
 export const EMPTY_PROFILE: ProfileData = {
   firstName: '', lastName: '', photo: '', birthDate: '', city: '', country: '', situation: '', children: '',
-  job: '', hobbies: [], languages: [], values: [], intention: '',
+  job: '', hobbies: [], languages: [], values: [], intention: '', islam: false, astro: false,
 };
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -38,6 +41,7 @@ export function readProfile(entry: Entry | undefined): ProfileData {
     birthDate: /^\d{4}-\d{2}-\d{2}$/.test(str(d.birthDate, 10)) ? str(d.birthDate, 10) : '',
     city: str(d.city, 80), country: str(d.country, 80), situation: str(d.situation, 60), children: str(d.children, 200),
     job: str(d.job, 120), hobbies: list(d.hobbies), languages: list(d.languages), values: list(d.values), intention: str(d.intention, 500),
+    islam: entry ? d.islam !== false : false, astro: entry ? d.astro !== false : false,
   };
 }
 

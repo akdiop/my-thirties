@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { INTEGRATIONS, useIntegrationPrefs } from '../lib/integrations';
+import { useFeatures } from '../lib/features';
 import { SectionIcon } from '../ui/kit';
 
 export function PrivacyCenter() {
   const { prefs, setPref } = useIntegrationPrefs();
+  const { islam } = useFeatures();
   const [notice, setNotice] = useState('');
   const toggle = (id: keyof typeof prefs, enabled: boolean) => {
     setPref(id, enabled);
@@ -15,7 +17,7 @@ export function PrivacyCenter() {
     <h2 className="with-icon"><SectionIcon text="Mes intégrations et consentements" />Mes intégrations et consentements</h2>
     <p className="muted">Toutes les intégrations facultatives sont désactivées par défaut. Les choix sont conservés uniquement dans ce navigateur, sans donnée de santé, de finance ou de journal. Ils ne remplacent pas les autorisations de ton iPhone.</p>
     <div className="privacy-integrations">
-      {INTEGRATIONS.map((item) => <div className="privacy-integration" key={item.id}>
+      {INTEGRATIONS.filter((item) => islam || item.id !== 'prayer').map((item) => <div className="privacy-integration" key={item.id}>
         <div><strong>{item.label}</strong><p>{item.details}</p><small>{item.external}</small></div>
         <label className="privacy-switch"><input type="checkbox" checked={prefs[item.id]} onChange={(e) => toggle(item.id, e.target.checked)}
           aria-label={'Autoriser ' + item.label} /><span>{prefs[item.id] ? 'Activé' : 'Désactivé'}</span></label>

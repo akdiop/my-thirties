@@ -2,12 +2,15 @@ import { useHidden } from '../lib/hidden';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import type { Entry, ModuleId } from '../lib/cloud';
-import { modules } from '../modules';
+import { modules as allModules } from '../modules';
+import { screenAllowed, useFeatures } from '../lib/features';
 import { ModuleTile, TitleIcon } from '../ui/kit';
 import { searchEntries } from '../lib/search';
 import { byOrder, moved } from '../lib/tileOrder';
 
 export function Spaces({ entries, onGo, onOpen, order, onOrder }: { entries: Entry[]; onGo: (s: ModuleId | 'assistant') => void; onOpen: (e: Entry) => void; order?: string[]; onOrder?: (ids: string[]) => void }) {
+  const features = useFeatures();
+  const modules = allModules.filter((m) => screenAllowed(m.id, features));
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState(false);
   const { ids, hide, restore } = useHidden();

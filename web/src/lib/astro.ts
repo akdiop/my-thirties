@@ -3,6 +3,7 @@
  * (signes, planètes, maisons, aspects) et les lectures reformulées de mon thème Evozen.
  */
 import type { Entry } from './cloud';
+import { persona } from './persona';
 
 export const ASTRO_KIND = 'theme_astral';
 
@@ -374,7 +375,7 @@ export function coachTheme(chart: Chart, numero?: string) {
   const s = syntheseOf(chart);
   const pos = chart.placements.map((p) => planetOf(p.id)!.label + ' en ' + signOf(p.sign)!.label + (p.house ? ' (maison ' + ROMAN[p.house] + ')' : '')).join(', ');
   const cles = chart.placements.flatMap((p) => [lectureSigne(p), lectureMaison(p)]).filter((l): l is Lecture => Boolean(l)).map((l) => '- ' + l.titre + ' : ' + l.essentiel).join('\n');
-  return ['Tu accompagnes Aïda (34 ans, Dakar, musulmane pratiquante) qui explore son thème astral comme un outil de connaissance de soi, sans fatalisme ni prédiction.',
+  return ['Tu accompagnes ' + persona() + ' qui explore son thème astral comme un outil de connaissance de soi, sans fatalisme ni prédiction.',
     'Son thème : ' + s.trio + '. Positions : ' + pos + '. Dominante ' + s.element + ', mode ' + s.mode + (s.maison ? ', maison ' + ROMAN[s.maison.n] + ' la plus habitée' : '') + '.',
     'Lectures de son thème :', cles, numero ? 'Numérologie : ' + numero + '.' : '',
     'Réponds en français, chaleureusement, en 150 à 250 mots, avec des phrases courtes et des pistes concrètes pour sa vie de tous les jours. Pas de prédiction, pas de citation religieuse précise.'].filter(Boolean).join('\n');

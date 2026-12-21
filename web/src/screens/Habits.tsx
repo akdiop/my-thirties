@@ -15,6 +15,8 @@ import { badgesOf, nextBadge } from '../lib/growth';
 import { JOURNEYS, JOURNEY_KIND, journeyWeek } from '../lib/journeys';
 import { CAP_KIND } from '../lib/startHelper';
 import { ouvrirCoran } from '../ui/CoranLien';
+import { persona } from '../lib/persona';
+import { useFeatures } from '../lib/features';
 
 type EditFull = (id: string, patch: { title: string; data: Record<string, unknown> }) => Promise<void>;
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -104,6 +106,8 @@ export function Habits({ entries, onCreate, onUpdate, onRemove, onEdit, focusNow
 }
 
 const draftExtras = (t: HabitDraft) => ({ moment: t.moment || null, goal: t.goal, steps: t.steps.length ? t.steps : null, prayer: t.prayer || null, season: t.season, cycleRest: t.cycleRest || null, niyya: t.niyya.trim() || null });
+/** Modèles d'habitudes à contenu musulman (masqués sans les contenus musulmans). */
+const ISLAM_HABITS = ['m-spi', 's-spi'];
 const seasonLabel = (s: HabitSeason) => (s.type === 'ramadan' ? 'pendant le Ramadan' : 'du ' + mdLabel(s.from) + ' au ' + mdLabel(s.to));
 const mdLabel = (md: string) => new Date('2000-' + md + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
@@ -112,7 +116,7 @@ function coachHabits(habits: Entry[], rows: { e: Entry; rate: number; count: num
   const lines = habits.map((e) => { const r = rows.find((x) => x.e.id === e.id), m = momentOf(e);
     return '- ' + e.title.slice(0, 60) + ' : ' + ruleLabel(habitRule(e)).toLowerCase() + (m ? ', ' + m : '') + ', série ' + habitStreak(e, today, ctx) + ' ' + streakUnit(habitRule(e))
       + (r ? ', ' + Math.round(r.rate * 100) + ' % ce mois-ci (' + r.count + ' fois)' : '') + (e.data.why ? ', pourquoi : ' + String(e.data.why).slice(0, 80) : ''); });
-  return ['Tu es un coach d’habitudes bienveillant pour Aïda (34 ans, Dakar, musulmane pratiquante). Voici ses habitudes et leur régularité ce mois-ci :', ...lines,
+  return ['Tu es un coach d’habitudes bienveillant pour ' + persona() + '. Voici ses habitudes et leur régularité ce mois-ci :', ...lines,
     'Réponds en français, chaleureusement, en 150 à 250 mots, avec des phrases courtes : ce qui marche, ce qui décroche et pourquoi c’est humain, puis 2 ou 3 ajustements concrets (fréquence plus douce, moment de la journée, enchaînement après une autre habitude, version minimale). Pas de jugement, pas de citation religieuse précise.'].join('\n');
 }
 
@@ -256,10 +260,11 @@ function HabitMonth({ habit, today, ctx, onToggle }: { habit: Entry; today: stri
 function Library({ mine, onAdd, onClose }: { mine: Entry[]; onAdd: (t: HabitTemplate) => Promise<void>; onClose: () => void }) {
   const [busy, setBusy] = useState('');
   const taken = new Set(mine.map((e) => String(e.data.templateId)));
+  const { islam } = useFeatures();
   return <div className="screen habits">
     <header className="screen-header"><button className="icon-btn back" onClick={onClose} aria-label="Retour"><X size={22} /></button><h1><TitleIcon text="Bibliothèque d’habitudes" />Bibliothèque d’habitudes</h1></header>
-    {HABIT_GROUPS.map((g) => <section key={g}><h2 className="habit-group">{g}</h2>
-      {HABIT_LIBRARY.filter((t) => t.group === g).map((t) => <article key={t.id} className="habit-lib">
+    {HABIT_GROUPS.filter((g) => islam || g !== 'Spiritualité').map((g) => <section key={g}><h2 className="habit-group">{g}</h2>
+      {HABIT_LIBRARY.filter((t) => t.group === g && (islam || !ISLAM_HABITS.includes(t.id))).map((t) => <article key={t.id} className="habit-lib">
         <Glyph name={t.icon} tint={t.tint} size={20} badge={42} />
         <div className="habit-body"><strong>{t.title} <span className={'level ' + t.level.toLowerCase()}>{t.level}</span></strong><small>{t.why}</small><small className="muted">{FREQ_LABEL[t.freq]}</small></div>
         <button className="button ghost small" disabled={taken.has(t.id) || Boolean(busy)} onClick={async () => { setBusy(t.id); try { await onAdd(t); } finally { setBusy(''); } }}>
@@ -285,6 +290,7 @@ function HabitForm({ initial, heading = 'Ma nouvelle habitude', submit = 'Ajoute
   const [steps, setSteps] = useState((initial?.steps ?? []).join('\n'));
   const [prayer, setPrayer] = useState(initial?.prayer ?? '');
   const [season, setSeason] = useState<HabitSeason | null>(initial?.season ?? null);
+  const { islam } = useFeatures();
   const [cycleRest, setCycleRest] = useState(initial?.cycleRest ?? false);
   const year = new Date().getFullYear();
   const [level, setLevel] = useState<HabitLevel>(initial?.level ?? 'Douce');
@@ -310,11 +316,11 @@ function HabitForm({ initial, heading = 'Ma nouvelle habitude', submit = 'Ajoute
         {t >= 2 && <label className="habit-remind">Remplir avec
           <select value={source} onChange={(e) => { const v = e.target.value as Goal['source']; setSource(v); if (v && !unit.trim()) setUnit(v === 'pas' ? 'pas' : 'verres'); }}>
             <option value="">rien, je compte moi-même</option><option value="pas">mes pas (Santé iPhone)</option><option value="eau">mes verres d’eau</option></select></label>}</fieldset>
-      <label>Après une prière (facultatif)<select value={prayer} onChange={(e) => setPrayer(e.target.value)}>
-        <option value="">Aucune</option>{PRAYER_LINKS.map((p) => <option key={p} value={p}>Après {p}</option>)}</select></label>
+      {(islam || prayer) && <label>Après une prière (facultatif)<select value={prayer} onChange={(e) => setPrayer(e.target.value)}>
+        <option value="">Aucune</option>{PRAYER_LINKS.map((p) => <option key={p} value={p}>Après {p}</option>)}</select></label>}
       <fieldset className="gfield"><legend>Saison</legend><div className="gchips">
         <button type="button" className={'gchip' + (!season ? ' on' : '')} onClick={() => setSeason(null)}>Toute l’année</button>
-        <button type="button" className={'gchip' + (season?.type === 'ramadan' ? ' on' : '')} onClick={() => setSeason({ type: 'ramadan' })}>Pendant le Ramadan</button>
+        {(islam || season?.type === 'ramadan') && <button type="button" className={'gchip' + (season?.type === 'ramadan' ? ' on' : '')} onClick={() => setSeason({ type: 'ramadan' })}>Pendant le Ramadan</button>}
         <button type="button" className={'gchip' + (season?.type === 'dates' ? ' on' : '')} onClick={() => setSeason({ type: 'dates', from: '12-01', to: '02-28' })}>Une période de l’année</button></div>
         {season?.type === 'dates' && <div className="habit-goal-fields season-fields">
           <input type="date" aria-label="Du" value={year + '-' + season.from} onChange={(e) => e.target.value && setSeason({ ...season, from: e.target.value.slice(5) })} />

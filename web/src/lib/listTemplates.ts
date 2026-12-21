@@ -16,7 +16,7 @@ export const LIST_TEMPLATES: ListTemplate[] = [
       'Un fruit facile (pomme, orange)', 'Yaourt nature', 'Huile d’olive', 'Citron'] },
   ] },
   { id: 'valise-vacances', title: 'Valise · Vacances', hint: 'Vêtements, accessoires, soins, chaussures, électronique, indispensables', groups: [
-    { name: 'Indispensables', items: ['Passeport', 'CNI', 'Cartes bancaires (Revolut, Afrika Bank, Galactic)', 'Cadenas', 'Gouttière', 'Médicaments'] },
+    { name: 'Indispensables', items: ['Passeport', 'CNI', 'Cartes bancaires', 'Cadenas', 'Gouttière', 'Médicaments'] },
     { name: 'Vêtements', items: ['Maillots de bain', 'Shorts de ville et de soirée', 'Vestes de soirée et de ville', 'Crop tops', 'Robes décontractées', 'Robes de soirée',
       'Dessus de plage', 'Débardeurs et pyjama', 'Sous-vêtements', 'Tenue de prière + chapelet', 'Tenues traditionnelles', 'Pantalons'] },
     { name: 'Accessoires', items: ['Lunettes de soleil', 'Chapeau et casquette', 'Bijoux (boucles d’oreilles, bagues, collier, bijoux de corps)', 'Tote bag', 'Perruques'] },

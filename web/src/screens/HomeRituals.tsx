@@ -11,6 +11,7 @@ import { taskBuckets } from '../features/TaskQuick';
 import { prayerDay } from '../lib/wellbeing';
 import { GRAT_KIND, type GratData } from '../lib/gratitude';
 import { accordDeLaSemaine } from '../lib/quatreAccords';
+import { screenAllowed, useFeatures } from '../lib/features';
 
 type Target = 'myday' | 'habits' | 'notes' | 'bienetre' | 'bilan' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'finances' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'culture' | 'astro' | 'jardin' | 'coran';
 type Shortcut = { id: Exclude<Target, 'myday' | 'panda' | 'finances'>; label: string; sub: string; icon: typeof Heart };
@@ -47,7 +48,8 @@ export function HomeRituals({ entries, onGo, onLearn, onOpenDay, onCreate, onUpd
 }) {
   // Raccourcis de l'accueil : choisis et ordonnés par moi (enregistrés avec mes données).
   const cfg = entries.find((e) => e.kind === HOME_CFG_KIND);
-  const ids = SHORTCUTS.map((x) => x.id) as string[];
+  const features = useFeatures();
+  const ids = SHORTCUTS.filter((x) => screenAllowed(x.id, features)).map((x) => x.id) as string[];
   const savedOrder = Array.isArray(cfg?.data.order) ? (cfg!.data.order as string[]).filter((x) => ids.includes(x)) : [];
   const order = [...savedOrder, ...ids.filter((x) => !savedOrder.includes(x))] as Shortcut['id'][];
   // Un raccourci ajouté depuis mon dernier réglage apparaît d'office (je peux le masquer ensuite).

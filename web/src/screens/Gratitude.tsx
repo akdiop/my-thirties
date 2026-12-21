@@ -11,6 +11,7 @@ import { DaySwitch } from '../features/DaySwitch';
 import { NoteMedia } from '../features/NoteMedia';
 import { RELATIVE_KIND } from './Relatives';
 import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
+import { useFeatures } from '../lib/features';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenProches?: () => void };
@@ -121,6 +122,7 @@ function NameLink({ day, data, onSave }: { day: string; data: GratData; onSave: 
 
 function MomentPage({ moment, day, data, onSave, relatives, onOpenProches }: { moment: Moment; day: string; data: GratData; onSave: (d: GratData) => Promise<void>; relatives: Entry[]; onOpenProches?: () => void }) {
   const key = moment === 'matin' ? 'qMatin' : 'qSoir';
+  const { islam } = useFeatures();
   const questions = data[key]?.length === 3 ? data[key]! : questionsOf(moment, day);
   const values = data[moment] ?? [];
   const [note, setNote] = useState(data.note ?? '');
@@ -132,7 +134,7 @@ function MomentPage({ moment, day, data, onSave, relatives, onOpenProches }: { m
       <Fields questions={questions} values={values} ideas={ideasFor(moment)} onQuestion={(k, q) => save({ [key]: questions.map((x, i) => (i === k ? q : x)) })} onSave={(v) => save({ [moment]: v, [key]: questions })} />
     </div>
     {moment === 'soir' && <><Weather data={data} onSave={save} /><MentalPhoto data={data} onSave={save} />
-      {isNameDay(day) && <NameLink day={day} data={data} onSave={save} />}
+      {islam && isNameDay(day) && <NameLink day={day} data={data} onSave={save} />}
       <Thanks relatives={relatives} onOpenProches={onOpenProches} />
       <label className="soft-card">Une note libre<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (data.note ?? '') && save({ note })} /></label></>}
     {values.some(Boolean) && <p className="grat-end">Alhamdulillah.</p>}
