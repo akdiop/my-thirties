@@ -2690,3 +2690,12 @@ button.pulse-card{cursor:pointer}
 .shortcut.sorting{grid-template-columns:auto 1fr auto}
 .shortcut.sorting .sort-tools{grid-row:1 / span 2;grid-column:3}
 .space-edit .sc-row{display:flex;align-items:center;gap:4px}.space-edit .sc-row .space-opt{flex:1}
+.countdown{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.countdown > span{flex:1;display:flex;flex-direction:column;gap:2px}
+.countdown > span strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:1.15rem;color:#3D3B33}
+.countdown-num{width:62px;height:62px;flex:none;border-radius:50%;background:#55624A;color:#FAF8F2;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.countdown-num strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:1.6rem;font-weight:500}
+.countdown-num small{font-size:.62rem;letter-spacing:.08em}
+.countdown-bar{display:block;height:5px;border-radius:5px;background:#E6E1D3;margin-top:6px;overflow:hidden}
+.countdown-bar b{display:block;height:100%;background:#B4704E;border-radius:5px}
+.countdown.today{background:#F6ECE6;border-color:#EBD8CC}
