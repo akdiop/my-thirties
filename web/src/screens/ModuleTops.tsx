@@ -43,14 +43,14 @@ export function CuisineTop({ tab, onTab, entries }: { tab: CuisineTab; onTab: (t
 }
 
 /* ---------- Mes découvertes ---------- */
-export function TravelTop({ tab, onTab, entries, onCreate, onAdd }: { tab: 'destinations' | 'voyage'; onTab: (t: 'destinations' | 'voyage') => void; entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onAdd: (kind: string) => void }) {
+export function TravelTop({ tab, onTab, entries, onCreate, onAdd }: { tab: 'destinations' | 'voyage' | 'passeport'; onTab: (t: 'destinations' | 'voyage' | 'passeport') => void; entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onAdd: (kind: string) => void }) {
   const destinations = entries.filter((e) => e.kind === 'destination');
   const [pick, setPick] = useState<string | null>(null);
   const d = destinations.find((x) => x.id === pick) ?? destinations[0];
   const trips = entries.filter((e) => e.kind === 'trip');
   const [busy, setBusy] = useState(false);
   return <div className="module-top">
-    <Segmented label="Découvertes" value={tab} onChange={onTab} options={[{ value: 'destinations', label: 'Destinations' }, { value: 'voyage', label: 'Prochain voyage' }]} />
+    <Segmented label="Découvertes" value={tab} onChange={onTab} options={[{ value: 'destinations', label: 'Destinations' }, { value: 'voyage', label: 'Prochain voyage' }, { value: 'passeport', label: 'Passeport' }]} />
     {tab === 'destinations' && (d ? <>
       <HeroPhoto slot={'destination-' + d.id} tone="sauge" label={d.title}>
         <div className="hero-title"><h2>{d.title}</h2><span>{[str(d, 'country'), str(d, 'notes').split('\n')[0]].filter(Boolean).join(' · ')}</span></div>

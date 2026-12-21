@@ -6,10 +6,12 @@ import { GOAL_KIND, goalProgress } from '../lib/growth';
 import { fmt, mainCurrency, monthReport } from '../lib/money';
 import { MONTH_NAMES, MONTH_PAUSES, MONTH_QUOTES, PLANNER_DOMAINS, PLANNER_KIND, PLANNER_YEAR, QUARTER_QUESTIONS, SELFCARE_IDEAS, mondayOf, plannerDate, plannerEntry, plannerKey, plannerMonth, quarterOf, startMonth, textList, weekDays, type PlannerScope } from '../lib/planner';
 import { Habits2027 } from '../features/Habits2027';
+import { IntentionSky, type Drawn } from '../features/IntentionSky';
+import { YearMosaic } from '../features/YearMosaic';
 import { Bar, Check22, Segmented, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenCompass: () => void; onOpenNewYear?: () => void; initialView?: View };
+type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onOpenCompass: () => void; onOpenNewYear?: () => void; onOpenBingo?: () => void; initialView?: View };
 type View = 'annee' | 'mois' | 'semaine' | 'bilans';
 type Doc = { data: Record<string, unknown>; set: (patch: Record<string, unknown>) => void };
 
@@ -44,7 +46,7 @@ function Stepper({ label, onPrev, onNext, prevOff, nextOff }: { label: string; o
 }
 
 /** Mon planner 2027 : vision de l'année, mois, semaine et bilans trimestriels. */
-export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewYear, initialView }: Props) {
+export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewYear, onOpenBingo, initialView }: Props) {
   const today = todayIso();
   const [view, setView] = useState<View>(initialView ?? 'mois');
   const [month, setMonth] = useState(startMonth(today));
@@ -53,7 +55,7 @@ export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewY
   return <div className="screen planner">
     <header className="planner-head"><SectionLabel>Mon planner</SectionLabel><h1>{PLANNER_YEAR}</h1><p className="muted">Poser mes intentions, organiser sans m’épuiser, ajuster sans culpabiliser.</p></header>
     <Segmented label="Vue du planner" value={view} onChange={setView} options={[{ value: 'annee', label: 'Année' }, { value: 'mois', label: 'Mois' }, { value: 'semaine', label: 'Semaine' }, { value: 'bilans', label: 'Bilans' }]} />
-    {view === 'annee' && <>{onOpenNewYear && <button className="link-btn" onClick={onOpenNewYear}>Fermer 2026, ouvrir 2027 : mon rituel de fin d’année ›</button>}<Year entries={entries} onCreate={onCreate} onUpdate={onUpdate} onOpenCompass={onOpenCompass} /></>}
+    {view === 'annee' && <>{onOpenNewYear && <button className="link-btn" onClick={onOpenNewYear}>Fermer 2026, ouvrir 2027 : mon rituel de fin d’année ›</button>}<Year entries={entries} onCreate={onCreate} onUpdate={onUpdate} onOpenCompass={onOpenCompass} onOpenBingo={onOpenBingo} /></>}
     {view === 'mois' && <Month key={month} month={month} setMonth={setMonth} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {view === 'semaine' && <Week key={monday} monday={monday} setMonday={setMonday} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {view === 'bilans' && <Quarter key={quarter} quarter={quarter} setQuarter={setQuarter} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
@@ -62,10 +64,12 @@ export function Planner({ entries, onCreate, onUpdate, onOpenCompass, onOpenNewY
 
 type Part = { entries: Entry[]; onCreate: Props['onCreate']; onUpdate: Save };
 
-function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCompass: () => void }) {
+function Year({ entries, onCreate, onUpdate, onOpenCompass, onOpenBingo }: Part & { onOpenCompass: () => void; onOpenBingo?: () => void }) {
   const doc = useDoc(entries, 'annee', plannerKey('annee', { year: PLANNER_YEAR }), onCreate, onUpdate);
   const intents = (doc.data.intentions ?? {}) as Record<string, string>;
   const goals = entries.filter((e) => e.kind === GOAL_KIND && !e.data.archived);
+  const drawn = Array.isArray(doc.data.drawn) ? doc.data.drawn as Drawn[] : [];
+  const today = todayIso();
   return <div className="planner-stack">
     <section className="ritual-card accent">
       <Line label="Mon mot de l’année" value={String(doc.data.word ?? '')} placeholder="Un mot qui donne le ton" onSave={(word) => doc.set({ word })} />
@@ -77,6 +81,11 @@ function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCom
     <section className="soft-card planner-card"><SectionLabel>Mes intentions par domaine</SectionLabel>
       {PLANNER_DOMAINS.map((d) => <Line key={d} label={d} value={intents[d] ?? ''} placeholder="Une intention, simple et douce" onSave={(v) => doc.set({ intentions: { ...intents, [d]: v } })} />)}
     </section>
+    {drawn.length > 0 && <section className="soft-card planner-card"><SectionLabel>Mon ciel d’intentions</SectionLabel>
+      <IntentionSky drawn={drawn} onToggle={(i) => doc.set({ drawn: drawn.map((d, j) => (j === i ? { ...d, lived: d.lived ? undefined : today } : d)) })} onRemove={(i) => doc.set({ drawn: drawn.filter((_, j) => j !== i) })} />
+    </section>}
+    {onOpenBingo && <button className="soft-card planner-card bingo-link" onClick={onOpenBingo}><SectionLabel>Mon bingo {PLANNER_YEAR}</SectionLabel><span className="muted small">25 expériences à vivre cette année ›</span></button>}
+    <section className="soft-card planner-card"><SectionLabel>Mon année en couleurs</SectionLabel><YearMosaic entries={entries} year={PLANNER_YEAR} /></section>
     <section className="soft-card planner-card"><SectionLabel>Mes objectifs de Ma boussole</SectionLabel>
       {goals.length ? goals.map((g) => <div key={g.id} className="planner-goal"><span>{g.title}</span><Bar value={goalProgress(g)} /></div>)
         : <p className="muted small">Aucun objectif pour l’instant.</p>}

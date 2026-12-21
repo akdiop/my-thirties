@@ -9,6 +9,7 @@ import { readProfile } from '../lib/profile';
 import { ProfileAvatar } from '../features/PersonalProfile';
 import { Bar, SectionLabel } from '../ui/kit';
 import { ProtectionSheet } from '../features/ProtectionSheet';
+import { BirthdayCountdown } from '../features/BirthdayCountdown';
 import { HOME_EXTRAS } from '../lib/spaceScreens';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
@@ -77,6 +78,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     </header>
     {protection && <ProtectionSheet onClose={() => setProtection(false)} />}
     {nowCard}
+    <BirthdayCountdown profileEntry={profileEntry} onOpen={() => onGo('anniversaire' as ModuleId)} />
     {moodCard}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}

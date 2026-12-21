@@ -17,5 +17,7 @@ export interface PandaState {
   games: Record<string, number>;  // bambous gagnés en mini-jeu par jour
   unlocked: string[]; equipped: string[]; outfit: string; room: Room;
   levelSeen: number; memories: { date: string; text: string }[];
+  badges: string[];               // badges gagnés (ex. « 35 ans »)
+  bonus: number;                  // bambous offerts (cadeau d'anniversaire)
   prefs: PandaPreferences; rulesVersion: number;
 }

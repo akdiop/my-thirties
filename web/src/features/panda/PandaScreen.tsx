@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lucide-react';
+import { Cake, Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lucide-react';
 import type { Entry, EntryInput } from '../../lib/cloud';
-import { readProfile } from '../../lib/profile';
+import { ageOn, readProfile } from '../../lib/profile';
+import { LOW_MOODS, noteFor } from '../../lib/joys';
+import { MotsDoux } from '../MotsDoux';
 import { moodOn } from '../../screens/Review';
 import { Bar, Segmented, SectionLabel, TitleIcon } from '../../ui/kit';
 import { usePanda } from './PandaWidget';
 import { DAILY_CAP, DOMAIN_BANNER, DOMAINS, ITEMS, LEVELS, MESSAGES, OUTFITS, PANDA_KIND, pick, RULES_VERSION, type Item } from './data';
-import { addCare, booksOnShelf, foodsUnlocked, isGift, trim } from './engine';
+import { addCare, birthdayGift, booksOnShelf, foodsUnlocked, isGift, playBadges, stampOutfits, trim } from './engine';
 import { GardenArt, ItemArt, PandaCharacter } from './PandaCharacter';
 import { assetUrl } from './assets';
 import { PandaBanner } from './PandaBanner';
@@ -15,7 +17,6 @@ import type { PandaMood, PandaState, Room } from './types';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
 type Tab = 'panda' | 'evolution' | 'deco';
-const LOW = ['Épuisée', 'Fatiguée', 'Stressée'];
 /** Objets illustrés (icônes de la planche) : nom de l'icône et place dans la scène 400×300 (x, y, taille). */
 const ICON_SPOT: Partial<Record<string, [string, number, number, number]>> = {
   plante: ['plante', 4, 150, 70], coussin: ['coussin', 18, 236, 64], panier: ['panier', 300, 214, 84], theiere: ['the', 254, 254, 40],
@@ -25,7 +26,7 @@ const OUTFIT_ICON: Record<string, string> = { chapeau: 'chapeau', lunettes: 'lun
 const seasonOf = (d: Date) => { const m = d.getMonth() + 1; return m >= 9 && m <= 11 ? 'automne' : m === 12 || m <= 2 ? 'hiver' : m <= 5 ? 'printemps' : 'ete'; };
 const WALL: Record<string, string> = { automne: '#EDE9E1', hiver: '#EEF0F2', printemps: '#F3F2EE', ete: '#F3EFE7' };
 
-export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }: { entries: Entry[]; profileEntry?: Entry; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onGo: (s: string) => void }) {
+export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onRemove, onGo }: { entries: Entry[]; profileEntry?: Entry; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove?: (e: Entry) => Promise<void>; onGo: (s: string) => void }) {
   const { entry, s, pr, today, events } = usePanda(entries);
   const [tab, setTab] = useState<Tab>('panda');
   const [act, setAct] = useState<{ mood: PandaMood; text: string } | null>(null);
@@ -43,8 +44,11 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
     const patch: Partial<PandaState> = {};
     if (pr.earnedXp > s.xpPeak) patch.xpPeak = pr.earnedXp;
     if (pr.level.n > s.levelSeen) { patch.levelSeen = pr.level.n; patch.memories = [...s.memories, { date: today, text: s.name + ' devient ' + pr.level.name.toLowerCase() + '. Débloqué : ' + pr.level.unlock.toLowerCase() + '.' }]; }
+    const born = readProfile(profileEntry).birthDate;
+    const gift = born && born.slice(5) === today.slice(5) ? birthdayGift({ ...s, ...patch }, ageOn(born, new Date()), today) : null;
+    if (gift) Object.assign(patch, gift);
     if (Object.keys(patch).length) void save({ ...patch, ...trim(s, today) });
-  }, [entry?.id, pr.earnedXp, pr.level.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [entry?.id, pr.earnedXp, pr.level.n, profileEntry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Mode repos : sans interaction pendant 40 s, il se détend (rien de négatif).
   const wake = () => { setResting(false); window.clearTimeout(idle.current); idle.current = window.setTimeout(() => setResting(true), 40_000); };
   useEffect(() => { wake(); return () => { window.clearTimeout(timer.current); window.clearTimeout(idle.current); }; }, []);
@@ -65,14 +69,16 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
   const me = readProfile(profileEntry);
   const myBirthday = Boolean(me.birthDate) && me.birthDate.slice(5) === today.slice(5);
   const pandaBirthday = Boolean(s.createdAt) && s.createdAt.slice(5) === today.slice(5) && s.createdAt !== today;
-  const lowMood = s.prefs.useMoodContext && LOW.includes(moodOn(entries, today));
+  const lowMood = s.prefs.useMoodContext && LOW_MOODS.includes(moodOn(entries, today));
+  const note = lowMood ? noteFor(entries, today) : undefined;
   const unlocked = new Set(s.unlocked), equipped = new Set(s.equipped);
   const room: Room = pr.level.n >= 4 ? s.room : 'maison';
   const seed = Number(today.replace(/-/g, '')) + now.getHours();
   const night = h >= 22 || h < 6;
   const mood: PandaMood = act?.mood ?? (resting || night ? 'sleepy' : lowMood ? 'calm' : pr.level.n > s.levelSeen ? 'proud' : equipped.has('etagere') && h >= 14 && h < 17 ? 'reading' : equipped.has('theiere') && h >= 16 && h < 18 ? 'tea' : 'idle');
-  const message = act?.text ?? (myBirthday ? 'Joyeux anniversaire ! J’ai sorti mon chapeau de fête.' : pandaBirthday ? 'C’est notre anniversaire ensemble aujourd’hui !'
-    : lowMood ? MESSAGES.calm : night ? MESSAGES.night : resting ? pick(MESSAGES.rest, seed) : pick(MESSAGES.hello, seed));
+  const myAge = myBirthday ? ageOn(me.birthDate, now) : 0;
+  const message = act?.text ?? (myBirthday ? 'Joyeux anniversaire pour tes ' + myAge + ' ans ! J’ai sorti mon chapeau de fête et je t’offre ' + myAge + ' bambous.' : pandaBirthday ? 'C’est notre anniversaire ensemble aujourd’hui !'
+    : note ? 'J’ai retrouvé un mot que tu t’étais laissé : « ' + note.title + ' »' : lowMood ? MESSAGES.calm : night ? MESSAGES.night : resting ? pick(MESSAGES.rest, seed) : pick(MESSAGES.hello, seed));
   const react = (m: PandaMood, list: readonly string[], kind?: 'pet' | 'feed' | 'play') => {
     wake(); setAct({ mood: m, text: pick(list, Date.now()) });
     window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setAct(null), 3500);
@@ -81,6 +87,8 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
   const gameToday = Math.max(0, (Number(s.games[today]) || 0));
   const unlock = (id: string, price: number, equip = true) => void save({ unlocked: [...s.unlocked, id], spent: s.spent + price, ...(equip && !id.startsWith('tenue:') ? { equipped: [...s.equipped, id] } : {}),
     memories: [...s.memories, { date: today, text: 'Nouveau : ' + (ITEMS.find((i) => i.id === id)?.name ?? OUTFITS.find((o) => 'tenue:' + o.id === id)?.name ?? id) + '.' }] });
+  const badges = [...s.badges, ...playBadges(entries)];
+  const offered = stampOutfits(entries);
   const season = seasonOf(now);
   const shown = ITEMS.filter((i) => unlocked.has(i.id) && equipped.has(i.id));
   // Décor selon le moment : chambre quand il dort, coin lecture quand il lit, salon sinon ; jardin zen à partir du niveau 4.
@@ -136,6 +144,7 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
       </section>}
       <section className="ritual-card"><SectionLabel>Son garde-manger</SectionLabel><div className="chip-row">{foods.map((f) => <span key={f} className="chip">{f}</span>)}</div>
         </section>
+      <MotsDoux entries={entries} onCreate={onCreate} onRemove={onRemove} />
     </>}
 
     {tab === 'evolution' && <>
@@ -146,6 +155,8 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
         {!s.prefs.linkPersonalActivities && <p className="muted small">Le lien avec tes modules est désactivé : il grandit seulement grâce à vos moments ensemble.</p>}
         <div className="skill-grid">{DOMAINS.map((d) => <div key={d.id} className="skill"><PandaBanner name={DOMAIN_BANNER[d.id]} alt={d.module} /><strong>{d.module}</strong><small>{pr.counts[d.id]} activité{pr.counts[d.id] > 1 ? 's' : ''} · il {d.reaction}</small><small className="muted">Récompense : {d.reward}</small></div>)}</div>
       </section>
+      {badges.length > 0 && <section className="ritual-card"><SectionLabel>Mes badges</SectionLabel>
+        <div className="chip-row">{badges.map((b) => <span key={b} className="chip static panda-badge">{s.badges.includes(b) ? <Cake size={14} /> : <Sparkles size={14} />} {b}</span>)}</div></section>}
       <section className="ritual-card"><p className="ritual-label"><Sparkles size={14} /> Nos souvenirs</p>
         {[...s.memories].reverse().map((m, i) => <p key={i} className="memory"><small className="muted">{new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</small> {m.text}</p>)}</section>
       <section className="ritual-card form-stack"><SectionLabel>Réglages et confidentialité</SectionLabel>
@@ -162,9 +173,11 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
         <div className="shop-grid">{ITEMS.map((it) => <ShopItem key={it.id} it={it} level={pr.level.n} gift={isGift(it, pr.counts)} owned={unlocked.has(it.id)} on={equipped.has(it.id)} bamboo={pr.bamboo}
           onUnlock={(free) => unlock(it.id, free ? 0 : it.price)} onToggle={() => void save({ equipped: equipped.has(it.id) ? s.equipped.filter((x) => x !== it.id) : [...s.equipped, it.id] })} />)}</div></section>
       <section className="ritual-card"><SectionLabel>Tenues</SectionLabel>
-        <div className="shop-grid">{OUTFITS.map((o) => { const has = o.price === 0 || unlocked.has('tenue:' + o.id), locked = pr.level.n < o.level;
+        {offered.length < OUTFITS.length - 1 && <p className="muted small">Une tenue offerte tous les 5 tampons de mon passeport.</p>}
+        <div className="shop-grid">{OUTFITS.map((o) => { const has = o.price === 0 || unlocked.has('tenue:' + o.id), gift = offered.includes(o.id), locked = pr.level.n < o.level && !gift;
           return <div key={o.id} className={'shop-item' + (has ? ' owned' : '') + (locked && !has ? ' locked' : '')}>{OUTFIT_ICON[o.id] && assetUrl('icon_' + OUTFIT_ICON[o.id]) && <img className="shop-icon" src={assetUrl('icon_' + OUTFIT_ICON[o.id])} alt="" loading="lazy" />}<strong>{o.name}</strong>
             {has ? <button className={'link-btn small' + (s.outfit === o.id ? ' on' : '')} onClick={() => void save({ outfit: o.id })}>{s.outfit === o.id ? 'Portée' : 'La porter'}</button>
+              : gift ? <button className="button primary small" onClick={() => unlock('tenue:' + o.id, 0, false)}>Offerte : la récupérer</button>
               : locked ? <small className="muted"><Lock size={12} /> Niveau {o.level}</small>
               : <button className="button secondary small" disabled={pr.bamboo < o.price} onClick={() => unlock('tenue:' + o.id, o.price, false)}><Leaf size={12} /> {o.price}</button>}</div>; })}</div></section>
     </>}
