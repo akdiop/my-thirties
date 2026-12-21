@@ -26,3 +26,12 @@ describe('mon anniversaire : bilan et panda', () => {
     expect(birthdayGift({ ...s, ...g }, 35, '2027-01-17')).toBeNull();
   });
 });
+
+describe('carte à gratter', () => {
+  it('tire une intention différente chaque jour jusqu’à l’anniversaire', async () => {
+    const { scratchOf, SCRATCH_INTENTIONS } = await import('../birthday');
+    const texts = Array.from({ length: SCRATCH_INTENTIONS.length }, (_, d) => scratchOf(35, d).text);
+    expect(new Set(texts).size).toBe(SCRATCH_INTENTIONS.length);
+    expect(scratchOf(35, 12)).toEqual(scratchOf(35, 12));
+  });
+});

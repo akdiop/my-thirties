@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
 import { iso, isDoneOn, occursOn, parseDay, plusDays, todayIso, toggledData } from '../lib/day';
 import { GOAL_KIND, goalProgress } from '../lib/growth';
@@ -66,6 +66,7 @@ function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCom
   const doc = useDoc(entries, 'annee', plannerKey('annee', { year: PLANNER_YEAR }), onCreate, onUpdate);
   const intents = (doc.data.intentions ?? {}) as Record<string, string>;
   const goals = entries.filter((e) => e.kind === GOAL_KIND && !e.data.archived);
+  const drawn = Array.isArray(doc.data.drawn) ? doc.data.drawn as { text: string; domain: string }[] : [];
   return <div className="planner-stack">
     <section className="ritual-card accent">
       <Line label="Mon mot de l’année" value={String(doc.data.word ?? '')} placeholder="Un mot qui donne le ton" onSave={(word) => doc.set({ word })} />
@@ -77,6 +78,10 @@ function Year({ entries, onCreate, onUpdate, onOpenCompass }: Part & { onOpenCom
     <section className="soft-card planner-card"><SectionLabel>Mes intentions par domaine</SectionLabel>
       {PLANNER_DOMAINS.map((d) => <Line key={d} label={d} value={intents[d] ?? ''} placeholder="Une intention, simple et douce" onSave={(v) => doc.set({ intentions: { ...intents, [d]: v } })} />)}
     </section>
+    {drawn.length > 0 && <section className="soft-card planner-card"><SectionLabel>Mes intentions grattées</SectionLabel>
+      {drawn.map((d) => <div key={d.text} className="planner-item planner-drawn"><span><small className="muted">{d.domain}</small>{d.text}</span>
+        <button className="icon-btn tiny" aria-label={'Retirer ' + d.text} onClick={() => doc.set({ drawn: drawn.filter((x) => x.text !== d.text) })}><X size={14} /></button></div>)}
+    </section>}
     <section className="soft-card planner-card"><SectionLabel>Mes objectifs de Ma boussole</SectionLabel>
       {goals.length ? goals.map((g) => <div key={g.id} className="planner-goal"><span>{g.title}</span><Bar value={goalProgress(g)} /></div>)
         : <p className="muted small">Aucun objectif pour l’instant.</p>}

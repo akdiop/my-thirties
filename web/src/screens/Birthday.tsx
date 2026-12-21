@@ -1,11 +1,15 @@
 import type { Entry, EntryInput } from '../lib/cloud';
-import { birthdayEntry, birthdayInput, nextBirthday, YEAR_QUESTIONS, yearStats } from '../lib/birthday';
+import { birthdayEntry, birthdayInput, nextBirthday, scratchOf, YEAR_QUESTIONS, yearStats } from '../lib/birthday';
+import { todayIso } from '../lib/day';
+import { PLANNER_YEAR, plannerKey } from '../lib/planner';
+import { COUNTDOWN_FROM } from '../features/BirthdayCountdown';
+import { ScratchCard } from '../features/ScratchCard';
 import { isoOf } from '../lib/rituals';
 import { MINDSET } from '../lib/mindsetQualities';
 import { readProfile } from '../lib/profile';
 import { Glyph } from '../ui/Glyph';
 import { SectionLabel } from '../ui/kit';
-import { Line } from './Planner';
+import { Line, useDoc } from './Planner';
 
 type Props = { entries: Entry[]; profileEntry: Entry | undefined; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onEditProfile: () => void };
 
@@ -26,6 +30,14 @@ export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProf
   const quality = MINDSET.find((q) => q.id === data.quality);
   const intention = typeof data.intention === 'string' ? data.intention : '';
   const today = next.days === 0;
+  const year = useDoc(entries, 'annee', plannerKey('annee', { year: PLANNER_YEAR }), onCreate, onUpdate);
+  const drawn = Array.isArray(year.data.drawn) ? year.data.drawn as { text: string; domain: string }[] : [];
+  const day = todayIso();
+  const scratch = (data.scratch ?? {}) as Record<string, 'vue' | 'gardee' | 'laissee'>;
+  const status = scratch[day];
+  const card = scratchOf(next.age, next.days);
+  const mark = (v: 'vue' | 'gardee' | 'laissee') => set({ scratch: { ...scratch, [day]: v } });
+  const keep = () => { if (!drawn.some((d) => d.text === card.text)) year.set({ drawn: [...drawn, card] }); mark('gardee'); };
   const dateLabel = new Date(next.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const dayJ = <section className={'soft-card planner-card birthday-day' + (today ? ' today' : '')}>
@@ -34,6 +46,7 @@ export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProf
     {today && (answers.fiere || answers.emporte) && <div className="birthday-recap">
       {answers.fiere && <p><small className="muted">Ce dont je suis fière</small>{answers.fiere}</p>}
       {answers.emporte && <p><small className="muted">Ce que j’emporte</small>{answers.emporte}</p>}</div>}
+    {today && drawn.length > 0 && <div className="birthday-recap"><p><small className="muted">Les intentions que j’emporte en {PLANNER_YEAR}</small>{drawn.map((d) => d.text).join(' · ')}</p></div>}
     <p className="planner-field"><span>Ma qualité pour mes {next.age} ans</span></p>
     <div className="chip-row">{MINDSET.map((q) => <button key={q.id} className={'chip' + (q.id === quality?.id ? ' on' : '')} aria-pressed={q.id === quality?.id} onClick={() => set({ quality: q.id })}>{q.name}</button>)}</div>
     {quality && <p className="birthday-quality">« {quality.phrase} »</p>}
@@ -44,6 +57,17 @@ export function Birthday({ entries, profileEntry, onCreate, onUpdate, onEditProf
     <header className="planner-head"><SectionLabel>Mon anniversaire</SectionLabel><h1>Mes {next.age} ans</h1>
       <p className="muted">{today ? 'C’est aujourd’hui.' : `${dateLabel} · dans ${next.days} jour${next.days > 1 ? 's' : ''}`}</p></header>
     {today && dayJ}
+    {next.days <= COUNTDOWN_FROM && <section className="soft-card planner-card birthday-scratch">
+      <SectionLabel>Mon intention du jour</SectionLabel>
+      <p className="muted small">Une carte par jour jusqu’à mes {next.age} ans. Celles que je garde rejoignent mon année {PLANNER_YEAR}.</p>
+      <ScratchCard key={day} text={card.text} domain={card.domain} revealed={!!status} onReveal={() => { if (!status) mark('vue'); }} />
+      {status === 'vue' && <div className="chip-row">
+        <button className="button primary" onClick={keep}>La garder pour {PLANNER_YEAR}</button>
+        <button className="button ghost" onClick={() => mark('laissee')}>Pas pour moi</button></div>}
+      {status === 'gardee' && <p className="small">Elle est dans mon planner {PLANNER_YEAR}. Une nouvelle carte demain.</p>}
+      {status === 'laissee' && <p className="small muted">Une nouvelle carte demain.</p>}
+      {drawn.length > 0 && <p className="muted small">{drawn.length} intention{drawn.length > 1 ? 's' : ''} gardée{drawn.length > 1 ? 's' : ''} pour {PLANNER_YEAR}.</p>}
+    </section>}
     <section className="soft-card planner-card">
       <SectionLabel>Bilan de mes {next.age - 1} ans</SectionLabel>
       <div className="birthday-stats">

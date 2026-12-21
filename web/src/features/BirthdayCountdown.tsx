@@ -17,6 +17,6 @@ export function BirthdayCountdown({ profileEntry, onOpen, now = new Date() }: { 
   return <button className="soft-card countdown" onClick={onOpen} aria-label={'Mes ' + next + ' ans dans ' + days + ' jours'}>
     <div className="countdown-num"><strong>{days}</strong><small>jour{days > 1 ? 's' : ''}</small></div>
     <span><small className="muted">Avant mes {next} ans</small><strong>{date}</strong>
-      <i className="countdown-bar"><b style={{ width: Math.round(100 * (COUNTDOWN_FROM - days) / COUNTDOWN_FROM) + '%' }} /></i><small className="countdown-link">Mon bilan et mon jour J ›</small></span>
+      <i className="countdown-bar"><b style={{ width: Math.round(100 * (COUNTDOWN_FROM - days) / COUNTDOWN_FROM) + '%' }} /></i><small className="countdown-link">Ma carte du jour, mon bilan et mon jour J ›</small></span>
   </button>;
 }

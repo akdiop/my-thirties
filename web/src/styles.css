@@ -2711,3 +2711,11 @@ button.countdown{width:100%;text-align:left;cursor:pointer}
 .birthday-recap p{margin:0;display:flex;flex-direction:column;gap:2px}
 .birthday-quality{font-style:italic;color:#55624A;margin:8px 0}
 .panda-badge{display:inline-flex;align-items:center;gap:6px;background:#F6ECE6;border-color:#EBD8CC;color:#3D3B33}
+.scratch{position:relative;border-radius:16px;overflow:hidden;min-height:132px;margin:6px 0 10px;border:1px solid #E6E1D3}
+.scratch-face{min-height:132px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:18px;text-align:center;background:#F6ECE6}
+.scratch-face small{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#B4704E}
+.scratch-face strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:1.2rem;color:#3D3B33;line-height:1.3}
+.scratch-cover{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.scratch-skip{position:absolute;right:8px;bottom:6px;border:0;background:transparent;color:#55624A;font-size:.72rem;text-decoration:underline;padding:4px}
+.planner-drawn{justify-content:space-between}
+.planner-drawn span{display:flex;flex-direction:column;gap:1px}
