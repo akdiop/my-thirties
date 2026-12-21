@@ -73,7 +73,7 @@ export function progress(events: PandaEvent[], s: PandaState): Progress {
   const total = Math.max(xp, s.xpPeak);
   const i = LEVELS.reduce((k, l, j) => (total >= l.from ? j : k), 0);
   const level = LEVELS[i]!, next = LEVELS[i + 1];
-  return { xp: total, level, next, into: total - level.from, span: next ? next.from - level.from : 0, bamboo: Math.max(0, bamboo - s.spent), counts, earnedXp };
+  return { xp: total, level, next, into: total - level.from, span: next ? next.from - level.from : 0, bamboo: Math.max(0, bamboo + s.bonus - s.spent), counts, earnedXp };
 }
 
 /** Récompenses : objet offert par un module, ou achetable avec des bambous à partir d'un niveau. */
@@ -100,6 +100,7 @@ export function readState(data: Record<string, unknown> | undefined): PandaState
     xpPeak: Number(d.xpPeak) || 0, spent: Number(d.spent) || 0, care: obj(d.care, {}), games: obj(d.games, {}),
     unlocked: arr(d.unlocked), equipped: arr(d.equipped), outfit: OUTFITS.some((o) => o.id === d.outfit) ? String(d.outfit) : 'aucune',
     room: d.room === 'jardin' ? 'jardin' : 'maison', levelSeen: Number(d.levelSeen) || 1,
+    badges: arr(d.badges), bonus: Number(d.bonus) || 0,
     memories: Array.isArray(d.memories) ? (d.memories as PandaState['memories']).slice(-40) : [],
     prefs: { ...DEFAULT_PREFS, ...obj(d.prefs, {}) }, rulesVersion: Number(d.rulesVersion) || RULES_VERSION };
 }
@@ -108,5 +109,11 @@ export function trim(s: PandaState, today: string): Pick<PandaState, 'care' | 'g
   const limit = new Date(Date.parse(today + 'T12:00:00Z') - 60 * 86_400_000).toISOString().slice(0, 10);
   const keep = (m: Record<string, number>) => Object.fromEntries(Object.entries(m).filter(([k]) => k >= limit));
   return { care: keep(s.care), games: keep(s.games) };
+}
+/** Le jour de mon anniversaire, une seule fois par âge : un badge, autant de bambous que d'années et un souvenir. */
+export function birthdayGift(s: PandaState, age: number, today: string): Partial<PandaState> | null {
+  const badge = age + ' ans';
+  if (age <= 0 || s.badges.includes(badge)) return null;
+  return { badges: [...s.badges, badge], bonus: s.bonus + age, memories: [...s.memories, { date: today, text: 'Tes ' + badge + ', fêtés avec ' + s.name + ' : ' + age + ' bambous offerts et le badge « ' + badge + ' ».' }] };
 }
 export { ITEMS, OUTFITS };

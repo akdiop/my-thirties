@@ -2699,3 +2699,15 @@ button.pulse-card{cursor:pointer}
 .countdown-bar{display:block;height:5px;border-radius:5px;background:#E6E1D3;margin-top:6px;overflow:hidden}
 .countdown-bar b{display:block;height:100%;background:#B4704E;border-radius:5px}
 .countdown.today{background:#F6ECE6;border-color:#EBD8CC}
+button.countdown{width:100%;text-align:left;cursor:pointer}
+.countdown-link{font-size:.78rem;color:#55624A;font-weight:600;margin-top:4px}
+.birthday-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:4px 0 6px}
+.birthday-stats span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#F0EDE3;border-radius:12px;padding:10px}
+.birthday-stats strong{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:1.4rem;font-weight:500;color:#3D3B33}
+.birthday-stats small{font-size:.72rem;color:#8A867B}
+.birthday-day.today{background:#F6ECE6;border-color:#EBD8CC}
+.birthday-hello{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;font-size:1.6rem;color:#55624A;margin:0 0 8px}
+.birthday-recap{display:grid;gap:8px;margin-bottom:10px}
+.birthday-recap p{margin:0;display:flex;flex-direction:column;gap:2px}
+.birthday-quality{font-style:italic;color:#55624A;margin:8px 0}
+.panda-badge{display:inline-flex;align-items:center;gap:6px;background:#F6ECE6;border-color:#EBD8CC;color:#3D3B33}

@@ -78,7 +78,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     </header>
     {protection && <ProtectionSheet onClose={() => setProtection(false)} />}
     {nowCard}
-    <BirthdayCountdown profileEntry={profileEntry} />
+    <BirthdayCountdown profileEntry={profileEntry} onOpen={() => onGo('anniversaire' as ModuleId)} />
     {moodCard}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}

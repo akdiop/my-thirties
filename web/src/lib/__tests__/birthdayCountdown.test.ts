@@ -8,3 +8,21 @@ describe('compte à rebours d’anniversaire', () => {
     expect(daysToBirthday('1992-01-17', new Date(2027, 0, 17))).toBe(0);
   });
 });
+
+describe('mon anniversaire : bilan et panda', () => {
+  it('donne l’âge fêté, la date et le bilan de l’année', async () => {
+    const { nextBirthday, yearStats } = await import('../birthday');
+    expect(nextBirthday('1992-01-17', new Date(2026, 11, 21))).toEqual({ days: 27, age: 35, date: '2027-01-17' });
+    const e = (kind: string, entry_date: string, data: Record<string, unknown> = {}) => ({ id: kind + entry_date, module: 'quotidien', kind, title: kind, entry_date, data }) as never;
+    const s = yearStats([e('habit', '2026-01-01', { done: { '2026-03-01': true, '2025-12-01': true } }), e('session', '2026-05-02'), e('task', '2026-06-01', { completed: true })], '2026-01-17', '2026-12-21');
+    expect(s).toMatchObject({ habits: 1, sessions: 1, tasks: 1 });
+  });
+  it('le panda offre son cadeau une seule fois par âge', async () => {
+    const { birthdayGift, readState } = await import('../../features/panda/engine');
+    const s = readState({ name: 'Mochi' });
+    const g = birthdayGift(s, 35, '2027-01-17')!;
+    expect(g.badges).toEqual(['35 ans']);
+    expect(g.bonus).toBe(35);
+    expect(birthdayGift({ ...s, ...g }, 35, '2027-01-17')).toBeNull();
+  });
+});

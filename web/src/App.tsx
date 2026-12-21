@@ -88,6 +88,7 @@ const PrivacyCenter = lazy(() => import('./features/PrivacyCenter').then((m) => 
 const SportHub = lazy(() => import('./features/SportHub').then((m) => ({ default: m.SportHub })));
 const ChallengesBoard = lazy(() => import('./features/ChallengesBoard').then((m) => ({ default: m.ChallengesBoard })));
 import type { Tab as CompassTab } from './screens/Compass';
+const Birthday = lazy(() => import('./screens/Birthday').then((m) => ({ default: m.Birthday })));
 const Compass = lazy(() => import('./screens/Compass').then((m) => ({ default: m.Compass })));
 const Focus = lazy(() => import('./screens/Focus').then((m) => ({ default: m.Focus })));
 const Planner = lazy(() => import('./screens/Planner').then((m) => ({ default: m.Planner })));
@@ -120,7 +121,7 @@ const NotificationSettings = lazy(() => import('./features/Notifications').then(
 const JournalSettings = lazy(() => import('./features/JournalSettings').then((m) => ({ default: m.JournalSettings })));
 const IphoneCalendar = lazy(() => import('./features/IphoneCalendar').then((m) => ({ default: m.IphoneCalendar })));
 
-type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | 'idees' | 'fonctionnement' | 'recentrage' | 'communication' | ModuleId | 'nouvelan' | 'achats' | 'skincare' | 'soin';
+type Screen = 'home' | 'agenda' | 'bienetre' | 'spaces' | 'settings' | 'calme' | 'assistant' | 'myday' | 'habits' | 'notes' | 'bilan' | 'parametres' | 'boussole' | 'focus' | 'sommeil' | 'mediter' | 'complements' | 'proches' | 'lectures' | 'envies' | 'panda' | 'transformation' | 'carnet' | 'gratitude' | 'tcc' | 'hsp' | 'ressenti' | 'recherche' | 'culture' | 'astro' | 'jardin' | 'coran' | 'planner' | 'idees' | 'fonctionnement' | 'recentrage' | 'communication' | ModuleId | 'nouvelan' | 'achats' | 'skincare' | 'soin' | 'anniversaire';
 type DataValue = string | Record<string, string> | { id: string; text: string; checked: boolean }[];
 const today = () => new Date().toLocaleDateString('en-CA');
 const value = (obj: Record<string, unknown>, key: string) => typeof obj[key] === 'string' ? obj[key] as string : '';
@@ -499,7 +500,7 @@ export default function App() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), target = q.get('ecran');
     if (!target) return;
-    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner', 'nouvelan', 'achats', 'skincare', 'soin', 'idees', 'fonctionnement', 'recentrage', 'communication'].includes(target)) {
+    if (['myday', 'habits', 'bilan', 'agenda', 'notes', 'boussole', 'focus', 'sommeil', 'mediter', 'complements', 'assistant', 'proches', 'lectures', 'envies', 'panda', 'transformation', 'carnet', 'gratitude', 'tcc', 'hsp', 'ressenti', 'culture', 'astro', 'jardin', 'coran', 'planner', 'nouvelan', 'achats', 'skincare', 'soin', 'idees', 'fonctionnement', 'recentrage', 'communication', 'anniversaire'].includes(target)) {
       if (target === 'planner') setPlannerView(q.get('vue') === 'semaine' ? 'semaine' : 'mois');
       if (target === 'nouvelan') setNewYearView(q.get('vue') === 'semaine' ? 'semaine' : 'rituel');
       if (target === 'myday') setDayTarget((t) => ({ part: q.get('moment') === 'soir' ? 'soir' : 'matin', n: t.n + 1 }));
@@ -747,6 +748,7 @@ export default function App() {
       {screen === 'boussole' && <><ScreenHeader title="" onBack={() => go('home')} /><Compass key={compassTab} initialTab={compassTab} entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEditProfile={() => go('settings')} onOpenCarnet={() => go('carnet')} /></>}
       {screen === 'planner' && <><ScreenHeader title="" onBack={() => go('home')} /><Planner key={plannerView} initialView={plannerView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenCompass={() => go('boussole')} onOpenNewYear={() => { setNewYearView('rituel'); go('nouvelan'); }} /></>}
       {screen === 'focus' && <><ScreenHeader title="" onBack={() => go('home')} /><Focus entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'anniversaire' && <><ScreenHeader title="" onBack={() => go('home')} /><Birthday entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onEditProfile={() => go('settings')} /></>}
       {screen === 'nouvelan' && <><ScreenHeader title="" onBack={() => go('home')} /><NewYear key={newYearView} initialView={newYearView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} /></>}
       {screen === 'idees' && <><ScreenHeader title="" onBack={() => go('quotidien')} /><Ideas entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
       {screen === 'fonctionnement' && <LockGate><ScreenHeader title="" onBack={() => go('equilibre')} /><Fonctionnement entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></LockGate>}

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lucide-react';
+import { Cake, Check, Gamepad2, Heart, Leaf, Lock, Moon, Sparkles, Utensils } from 'lucide-react';
 import type { Entry, EntryInput } from '../../lib/cloud';
-import { readProfile } from '../../lib/profile';
+import { ageOn, readProfile } from '../../lib/profile';
 import { moodOn } from '../../screens/Review';
 import { Bar, Segmented, SectionLabel, TitleIcon } from '../../ui/kit';
 import { usePanda } from './PandaWidget';
 import { DAILY_CAP, DOMAIN_BANNER, DOMAINS, ITEMS, LEVELS, MESSAGES, OUTFITS, PANDA_KIND, pick, RULES_VERSION, type Item } from './data';
-import { addCare, booksOnShelf, foodsUnlocked, isGift, trim } from './engine';
+import { addCare, birthdayGift, booksOnShelf, foodsUnlocked, isGift, trim } from './engine';
 import { GardenArt, ItemArt, PandaCharacter } from './PandaCharacter';
 import { assetUrl } from './assets';
 import { PandaBanner } from './PandaBanner';
@@ -43,8 +43,11 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
     const patch: Partial<PandaState> = {};
     if (pr.earnedXp > s.xpPeak) patch.xpPeak = pr.earnedXp;
     if (pr.level.n > s.levelSeen) { patch.levelSeen = pr.level.n; patch.memories = [...s.memories, { date: today, text: s.name + ' devient ' + pr.level.name.toLowerCase() + '. Débloqué : ' + pr.level.unlock.toLowerCase() + '.' }]; }
+    const born = readProfile(profileEntry).birthDate;
+    const gift = born && born.slice(5) === today.slice(5) ? birthdayGift({ ...s, ...patch }, ageOn(born, new Date()), today) : null;
+    if (gift) Object.assign(patch, gift);
     if (Object.keys(patch).length) void save({ ...patch, ...trim(s, today) });
-  }, [entry?.id, pr.earnedXp, pr.level.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [entry?.id, pr.earnedXp, pr.level.n, profileEntry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Mode repos : sans interaction pendant 40 s, il se détend (rien de négatif).
   const wake = () => { setResting(false); window.clearTimeout(idle.current); idle.current = window.setTimeout(() => setResting(true), 40_000); };
   useEffect(() => { wake(); return () => { window.clearTimeout(timer.current); window.clearTimeout(idle.current); }; }, []);
@@ -71,7 +74,8 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
   const seed = Number(today.replace(/-/g, '')) + now.getHours();
   const night = h >= 22 || h < 6;
   const mood: PandaMood = act?.mood ?? (resting || night ? 'sleepy' : lowMood ? 'calm' : pr.level.n > s.levelSeen ? 'proud' : equipped.has('etagere') && h >= 14 && h < 17 ? 'reading' : equipped.has('theiere') && h >= 16 && h < 18 ? 'tea' : 'idle');
-  const message = act?.text ?? (myBirthday ? 'Joyeux anniversaire ! J’ai sorti mon chapeau de fête.' : pandaBirthday ? 'C’est notre anniversaire ensemble aujourd’hui !'
+  const myAge = myBirthday ? ageOn(me.birthDate, now) : 0;
+  const message = act?.text ?? (myBirthday ? 'Joyeux anniversaire pour tes ' + myAge + ' ans ! J’ai sorti mon chapeau de fête et je t’offre ' + myAge + ' bambous.' : pandaBirthday ? 'C’est notre anniversaire ensemble aujourd’hui !'
     : lowMood ? MESSAGES.calm : night ? MESSAGES.night : resting ? pick(MESSAGES.rest, seed) : pick(MESSAGES.hello, seed));
   const react = (m: PandaMood, list: readonly string[], kind?: 'pet' | 'feed' | 'play') => {
     wake(); setAct({ mood: m, text: pick(list, Date.now()) });
@@ -146,6 +150,8 @@ export function PandaScreen({ entries, profileEntry, onCreate, onUpdate, onGo }:
         {!s.prefs.linkPersonalActivities && <p className="muted small">Le lien avec tes modules est désactivé : il grandit seulement grâce à vos moments ensemble.</p>}
         <div className="skill-grid">{DOMAINS.map((d) => <div key={d.id} className="skill"><PandaBanner name={DOMAIN_BANNER[d.id]} alt={d.module} /><strong>{d.module}</strong><small>{pr.counts[d.id]} activité{pr.counts[d.id] > 1 ? 's' : ''} · il {d.reaction}</small><small className="muted">Récompense : {d.reward}</small></div>)}</div>
       </section>
+      {s.badges.length > 0 && <section className="ritual-card"><SectionLabel>Mes badges</SectionLabel>
+        <div className="chip-row">{s.badges.map((b) => <span key={b} className="chip static panda-badge"><Cake size={14} /> {b}</span>)}</div></section>}
       <section className="ritual-card"><p className="ritual-label"><Sparkles size={14} /> Nos souvenirs</p>
         {[...s.memories].reverse().map((m, i) => <p key={i} className="memory"><small className="muted">{new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</small> {m.text}</p>)}</section>
       <section className="ritual-card form-stack"><SectionLabel>Réglages et confidentialité</SectionLabel>
