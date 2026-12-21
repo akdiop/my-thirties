@@ -10,6 +10,7 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'npm:adhan@4
 import { suppStatus } from './supplements.ts';
 import { isEve, writingWindow, type CarnetSettings } from './carnet.ts';
 import { wirdPace, wirdSlots } from './wird.ts';
+import { periodOn } from './period.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
 import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
 import { newYearPush } from './newyear.ts';
@@ -222,9 +223,9 @@ Deno.serve(async (request) => {
       const n = Math.max(0, Number(today?.data.water) || 0);
       if (n < 8) queue.push({ key: 'water:' + now.date, title: 'Un verre d’eau ?', body: n ? n + ' verre' + (n > 1 ? 's' : '') + ' sur 8 aujourd’hui.' : 'Pas encore de verre noté aujourd’hui.', url: '/' });
     }
-    // Prières : quelques minutes avant chaque heure (position enregistrée dans Ma spiritualité).
+    // Prières : quelques minutes avant chaque heure (position enregistrée dans Ma spiritualité), en pause pendant les règles.
     const ps = list.filter((e) => e.kind === 'prayer_settings').sort((a, b) => String(b.data.updated ?? '').localeCompare(String(a.data.updated ?? '')))[0];
-    if (ps && p.prayers?.on !== false) try {
+    if (ps && p.prayers?.on !== false && !periodOn(list, now.date)) try {
       const before = Math.max(0, Math.min(30, Number(p.prayers?.minutes ?? 5)));
       for (const pr of prayerMinutes(ps.data, now.date, now.zone)) {
         if (due(now.minutes, mins(pr.time) - before)) queue.push({ key: 'prayer:' + pr.name + ':' + now.date, title: pr.name + ' · ' + pr.time,

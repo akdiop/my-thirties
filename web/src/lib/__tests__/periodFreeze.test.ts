@@ -26,3 +26,13 @@ describe('periodFreeze', () => {
     expect(frozenStreak(days, (d) => done.has(d), new Set()).streak).toBe(2);
   });
 });
+
+describe('rappels de prière pendant les règles', () => {
+  it('repère le jour de règles côté rappels', async () => {
+    const { periodOn } = await import('../../../supabase/functions/push-reminders/period');
+    const list = [{ kind: 'cycle', entry_date: '2027-01-01', data: { endDate: '2027-01-04' } }, { kind: 'prayer_settings', entry_date: null, data: {} }];
+    expect(periodOn(list, '2027-01-04')).toBeTruthy();
+    expect(periodOn(list, '2027-01-05')).toBeUndefined();
+    expect(periodOn(list, '2026-12-31')).toBeUndefined();
+  });
+});
