@@ -8,6 +8,10 @@ import { MONTH_NAMES, MONTH_PAUSES, MONTH_QUOTES, PLANNER_DOMAINS, PLANNER_KIND,
 import { Habits2027 } from '../features/Habits2027';
 import { IntentionSky, type Drawn } from '../features/IntentionSky';
 import { YearMosaic } from '../features/YearMosaic';
+import { WeekHabits } from '../features/WeekHabits';
+import { WeekSelfcare } from '../features/WeekSelfcare';
+import { activeHabits, habitCtx } from '../lib/rituals';
+import { careDone, careTiles } from '../lib/weekCare';
 import { Bar, Check22, Segmented, SectionLabel } from '../ui/kit';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
@@ -135,6 +139,8 @@ function Week({ monday, setMonday, entries, onCreate, onUpdate }: Part & { monda
   const doc = useDoc(entries, 'semaine', plannerKey('semaine', { year: PLANNER_YEAR, monday }), onCreate, onUpdate);
   const days = weekDays(monday);
   const prios = textList(doc.data.priorities, 3);
+  const year = useDoc(entries, 'annee', plannerKey('annee', { year: PLANNER_YEAR }), onCreate, onUpdate);
+  const tiles = careTiles(year.data.careTiles), care = careDone(doc.data.careDone);
   const shift = (n: number) => setMonday(iso(plusDays(parseDay(monday), n * 7)));
   const label = parseDay(days[0]!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' – ' + parseDay(days[6]!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   return <div className="planner-stack">
@@ -144,6 +150,8 @@ function Week({ monday, setMonday, entries, onCreate, onUpdate }: Part & { monda
       {prios.map((p, i) => <Line key={i} label={'Priorité ' + (i + 1)} value={p} onSave={(v) => doc.set({ priorities: prios.map((x, j) => (j === i ? v : x)) })} />)}
       <Line label="Mon moment pour moi" value={String(doc.data.selfcare ?? '')} placeholder="Quand et quoi ?" onSave={(selfcare) => doc.set({ selfcare })} />
     </section>
+    <WeekHabits habits={activeHabits(entries)} monday={monday} today={today} onUpdate={onUpdate} ctx={habitCtx(entries)} />
+    <WeekSelfcare tiles={tiles} done={care} onTiles={(careTiles) => year.set({ careTiles })} onToggle={(t, on) => doc.set({ careDone: on ? [...care, t] : care.filter((x) => x !== t) })} />
     {days.map((d) => <DayRow key={d} day={d} today={today} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />)}
   </div>;
 }
