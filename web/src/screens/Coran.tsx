@@ -61,7 +61,7 @@ function VersetDuJour({ index, fav, onOpen }: { index: SourateIndex[]; fav: Fav;
     <p className="jardin-texte">{t}</p>
     <small className="muted">Sourate {s} · {nom(index, s)} · verset {v}</small>
     <div className="button-group"><button className="button secondary small" onClick={() => onOpen(s, v)}>Lire la sourate</button>
-      <button className="icon-btn" aria-pressed={fav.isFav(s, v)} aria-label={fav.isFav(s, v) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => fav.onFav(s, v)}><Star size={18} fill={fav.isFav(s, v) ? '#C2AC8C' : 'none'} /></button></div>
+      <button className="icon-btn" aria-pressed={fav.isFav(s, v)} aria-label={fav.isFav(s, v) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => fav.onFav(s, v)}><Star size={18} fill={fav.isFav(s, v) ? '#C2A98C' : 'none'} /></button></div>
   </section>;
 }
 
@@ -121,8 +121,8 @@ function Lecteur({ s, highlight, index, state, fav, luJour, onJour, onOpen, onBa
       return <p key={v} ref={v === highlight ? (el) => { target.current = el; } : undefined} className={'coran-verset' + (v === highlight ? ' on' : '')}>
         <span className="coran-num">{v}</span>{t}
         <span className="coran-actions">
-          <button className="icon-btn" aria-pressed={marked(v)} aria-label={marked(v) ? 'Marque-page ici' : 'Mettre le marque-page ici'} onClick={() => onMark(s, v)}><Bookmark size={15} fill={marked(v) ? '#C2AC8C' : 'none'} /></button>
-          <button className="icon-btn" aria-pressed={fav.isFav(s, v)} aria-label={fav.isFav(s, v) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => fav.onFav(s, v)}><Star size={15} fill={fav.isFav(s, v) ? '#C2AC8C' : 'none'} /></button>
+          <button className="icon-btn" aria-pressed={marked(v)} aria-label={marked(v) ? 'Marque-page ici' : 'Mettre le marque-page ici'} onClick={() => onMark(s, v)}><Bookmark size={15} fill={marked(v) ? '#C2A98C' : 'none'} /></button>
+          <button className="icon-btn" aria-pressed={fav.isFav(s, v)} aria-label={fav.isFav(s, v) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => fav.onFav(s, v)}><Star size={15} fill={fav.isFav(s, v) ? '#C2A98C' : 'none'} /></button>
         </span></p>; })}</section>}
     {so && <LuJour on={luJour} onToggle={onJour} />}
     {so && <button className={'button wide ' + (lu ? 'ghost' : 'secondary')} onClick={() => onRead(s, !lu)}>{lu ? 'Sourate lue (retirer)' : 'J’ai lu cette sourate'}</button>}

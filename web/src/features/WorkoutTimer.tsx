@@ -77,7 +77,7 @@ export function WorkoutTimer({ text, onFinish }: { text: string | null; onFinish
     <p className="ritual-label"><Timer size={16} /> Étape {seg.slice(0, idx + 1).filter((s) => s.kind !== 'rest').length} sur {seg.filter((s) => s.kind !== 'rest').length}</p>
     {move && <figure className="timer-move"><img className="exercise-img" src={exerciseImage(move.name)} alt={'Les étapes : ' + move.name} />
       {cur.kind === 'rest' && <figcaption>À suivre : {move.name}</figcaption>}</figure>}
-    <div className="timer-ring" style={{ background: cur.kind === 'manual' ? undefined : `conic-gradient(var(--ring) ${pct * 360}deg, #ECE8DA 0)` }}>
+    <div className="timer-ring" style={{ background: cur.kind === 'manual' ? undefined : `conic-gradient(var(--ring) ${pct * 360}deg, #ECE2DA 0)` }}>
       <div><strong>{cur.kind === 'manual' ? '' : fmtSec(left)}</strong><span>{cur.kind === 'rest' ? cur.label : cur.kind === 'manual' ? 'À ton rythme' : 'Effort'}</span></div>
     </div>
     <p className="timer-label">{cur.label}</p>

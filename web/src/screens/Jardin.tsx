@@ -61,7 +61,7 @@ function HadithDuJour({ index, isFav, onFav, onOpen }: { index: ChapitreIndex[];
     <p className="jardin-texte">{h.t}</p>
     <small className="muted">Hadith {h.n} · chapitre {h.c} · {index.find((x) => x[0] === h.c)?.[1] ?? ''}</small>
     <div className="button-group"><button className="button secondary small" onClick={() => onOpen(h.c, h.n)}>Lire le chapitre</button>
-      <button className="icon-btn" aria-pressed={isFav(h.c, h.n)} aria-label={isFav(h.c, h.n) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => onFav(h.c, h.n)}><Star size={18} fill={isFav(h.c, h.n) ? '#C2AC8C' : 'none'} /></button></div>
+      <button className="icon-btn" aria-pressed={isFav(h.c, h.n)} aria-label={isFav(h.c, h.n) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => onFav(h.c, h.n)}><Star size={18} fill={isFav(h.c, h.n) ? '#C2A98C' : 'none'} /></button></div>
   </section>;
 }
 
@@ -115,7 +115,7 @@ function Lecteur({ n, highlight, index, state, isFav, onFav, onOpen, onRead, onB
       return <p key={i}>{v.ref && (r ? <button className="ritual-label jardin-ref" onClick={() => onCoran!(r[0], r[1])}>{v.ref}</button> : <small className="ritual-label">{v.ref}</small>)}{v.texte}</p>; })}</section>}
     {ch?.h.map(([k, t]) => <article key={k} ref={k === highlight ? (el) => { target.current = el; } : undefined} className={'soft-card jardin-hadith' + (k === highlight ? ' on' : '')}>
       <div className="jardin-hadith-head"><span className="ritual-label">Hadith {k}</span>
-        <button className="icon-btn" aria-pressed={isFav(n, k)} aria-label={isFav(n, k) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => onFav(n, k)}><Star size={16} fill={isFav(n, k) ? '#C2AC8C' : 'none'} /></button></div>
+        <button className="icon-btn" aria-pressed={isFav(n, k)} aria-label={isFav(n, k) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => onFav(n, k)}><Star size={16} fill={isFav(n, k) ? '#C2A98C' : 'none'} /></button></div>
       <p className="jardin-texte">{t}</p></article>)}
     {ch && <button className={'button wide ' + (lu ? 'ghost' : 'secondary')} onClick={() => onRead(n, !lu)}>{lu ? 'Chapitre lu (retirer)' : 'J’ai lu ce chapitre'}</button>}
     <div className="button-group jardin-nav">{n > 1 && <button className="button ghost small" onClick={() => onOpen(n - 1)}><ChevronLeft size={14} /> Chapitre {n - 1}</button>}

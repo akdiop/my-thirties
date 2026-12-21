@@ -8,9 +8,9 @@ import { Glyph, screenGlyph, sectionGlyph } from './Glyph';
 
 export type Tone = 'sable' | 'sauge' | 'creme';
 export const TILE: Record<Tone, { bg: string; fg: string }> = {
-  sable: { bg: '#EFECE2', fg: '#667553' },
-  sauge: { bg: '#DFE5D7', fg: '#62704F' },
-  creme: { bg: '#F3F0E8', fg: '#667553' },
+  sable: { bg: '#EFE8E2', fg: '#765E52' },
+  sauge: { bg: '#EDCFD3', fg: '#715A4E' },
+  creme: { bg: '#F3EDE8', fg: '#765E52' },
 };
 
 /** Icône et teinte de chaque espace, comme sur la maquette « Mes espaces ». */

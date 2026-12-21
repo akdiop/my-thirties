@@ -9,7 +9,7 @@ export function IntentionSky({ drawn, onToggle, onRemove }: { drawn: Drawn[]; on
   const lit = drawn.map((d, i) => ({ ...spot(i), on: Boolean(d.lived) })).filter((p) => p.on);
   return <div className="sky">
     <svg viewBox="0 0 100 60" className="sky-svg" aria-hidden="true">
-      {lit.length > 1 && <polyline points={lit.map((p) => p.x + ',' + p.y).join(' ')} fill="none" stroke="#CDAE82" strokeWidth=".3" strokeDasharray="1 1" />}
+      {lit.length > 1 && <polyline points={lit.map((p) => p.x + ',' + p.y).join(' ')} fill="none" stroke="#CDAA82" strokeWidth=".3" strokeDasharray="1 1" />}
       {drawn.map((d, i) => { const { x, y } = spot(i);
         return <g key={d.text} className={'sky-star' + (d.lived ? ' on' : '')} onClick={() => onToggle(i)}>
           <circle cx={x} cy={y} r="4" fill="transparent" />

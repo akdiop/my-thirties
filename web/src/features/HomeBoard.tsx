@@ -4,8 +4,8 @@ import { mondayOf, weekDays } from '../lib/planner';
 import { activeHabits, habitDone, habitRule } from '../lib/rituals';
 import { taskBuckets } from './TaskQuick';
 
-const COLS = [{ id: 'todo', label: 'À faire', dot: '#B3BEA4' }, { id: 'doing', label: 'En cours', dot: '#CDAF82' }, { id: 'done', label: 'Fait', dot: '#58624A' }] as const;
-const TAG_DOTS: Record<string, string> = { Maison: '#B4704E', Santé: '#CDAF82', Personnel: '#8D9B7A', Travail: '#58624A' };
+const COLS = [{ id: 'todo', label: 'À faire', dot: '#ACC59D' }, { id: 'doing', label: 'En cours', dot: '#CDAA82' }, { id: 'done', label: 'Fait', dot: '#655147' }] as const;
+const TAG_DOTS: Record<string, string> = { Maison: '#B4704E', Santé: '#CDAA82', Personnel: '#82A96C', Travail: '#655147' };
 
 /** Accueil · mes tâches du jour en trois colonnes : à faire, en cours, fait. */
 export function TaskColumns({ entries, onOpen }: { entries: Entry[]; onOpen: () => void }) {
@@ -16,7 +16,7 @@ export function TaskColumns({ entries, onOpen }: { entries: Entry[]; onOpen: () 
     <p className="task-col-head"><i style={{ background: c.dot }} />{c.label}<small>{cols[c.id].length}</small></p>
     {cols[c.id].slice(0, 4).map((e) => { const tag = String(e.data.context ?? '');
       return <button key={e.id} className={'task-mini' + (c.id === 'done' ? ' done' : '')} onClick={onOpen}><span>{e.title}</span>
-        {tag && <small><i style={{ background: TAG_DOTS[tag] ?? '#8D9B7A' }} />{tag}</small>}</button>; })}
+        {tag && <small><i style={{ background: TAG_DOTS[tag] ?? '#82A96C' }} />{tag}</small>}</button>; })}
     {!cols[c.id].length && <p className="task-col-empty">—</p>}
   </div>)}</div>;
 }

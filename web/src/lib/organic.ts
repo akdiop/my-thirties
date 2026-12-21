@@ -2,13 +2,13 @@
  * Visuels « formes organiques » : des formes douces superposées aux couleurs de l'app, avec un grain papier.
  * Générés à partir d'un identifiant (toujours le même dessin pour le même sujet), sans aucune photo.
  */
-const FONDS = ['#F5F1E6', '#F3F0EE', '#EEF1EB', '#F6F2E4'];
+const FONDS = ['#F5ECE6', '#F4EEED', '#F5E7E9', '#F6F2E4'];
 const PALETTES = [
-  ['#AFBD9D', '#EBDDD6', '#798A62'],
-  ['#D3B7A9', '#EFEADA', '#9A8174'],
-  ['#D2BAAE', '#F2E9E5', '#9C7E6F'],
-  ['#D6BC94', '#F1E9D0', '#A47B3E'],
-  ['#A3B38F', '#F1E3DC', '#667553'],
+  ['#A7C496', '#EED6D3', '#8B6F61'],
+  ['#DAA7A2', '#EFE3DA', '#9A8174'],
+  ['#D8ADA8', '#F4E4E3', '#9C7E6F'],
+  ['#D6B794', '#F1E9D0', '#A47B3E'],
+  ['#9ABB87', '#F1E3DC', '#765E52'],
 ];
 // Formes de base (dans un repère 0..100), déformées ensuite.
 const FORMES = [
