@@ -119,8 +119,8 @@ function Fold({ id, title, children }: { id: string; title: string; children: Re
 /** Décor de l'accueil : une branche de feuilles et un soleil terracotta, en traits simples. */
 function HomeDecor() {
   return <div className="home-decor" aria-hidden="true">
-    <svg className="home-leaf" width="120" height="120" viewBox="0 0 150 150"><path d="M6 146 C46 104 80 62 124 8" stroke="#927465" strokeWidth="2" fill="none" />
-      <g fill="#9EBC8C"><ellipse cx="38" cy="108" rx="22" ry="8" transform="rotate(-50 38 108)" /><ellipse cx="62" cy="80" rx="22" ry="8" transform="rotate(-18 62 80)" /><ellipse cx="78" cy="58" rx="20" ry="7" transform="rotate(-72 78 58)" /><ellipse cx="100" cy="36" rx="18" ry="7" transform="rotate(-28 100 36)" /></g></svg>
+    <svg className="home-leaf" width="120" height="120" viewBox="0 0 150 150"><path d="M6 146 C46 104 80 62 124 8" stroke="#977660" strokeWidth="2" fill="none" />
+      <g fill="#9AAE9C"><ellipse cx="38" cy="108" rx="22" ry="8" transform="rotate(-50 38 108)" /><ellipse cx="62" cy="80" rx="22" ry="8" transform="rotate(-18 62 80)" /><ellipse cx="78" cy="58" rx="20" ry="7" transform="rotate(-72 78 58)" /><ellipse cx="100" cy="36" rx="18" ry="7" transform="rotate(-28 100 36)" /></g></svg>
     <span className="home-sun" />
   </div>;
 }

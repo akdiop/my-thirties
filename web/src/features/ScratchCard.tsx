@@ -13,8 +13,8 @@ export function ScratchCard({ text, domain, revealed, onReveal }: Props) {
     c.width = c.offsetWidth * ratio; c.height = c.offsetHeight * ratio;
     const ctx = c.getContext('2d'); if (!ctx) return;
     ctx.scale(ratio, ratio);
-    ctx.fillStyle = '#C1D5B6'; ctx.fillRect(0, 0, c.offsetWidth, c.offsetHeight);
-    ctx.fillStyle = '#655147'; ctx.font = '600 15px Calibri, Carlito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#BFCCC0'; ctx.fillRect(0, 0, c.offsetWidth, c.offsetHeight);
+    ctx.fillStyle = '#695243'; ctx.font = '600 15px Calibri, Carlito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('Gratte ici', c.offsetWidth / 2, c.offsetHeight / 2);
   }, [revealed]);
 

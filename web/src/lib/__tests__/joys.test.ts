@@ -27,7 +27,7 @@ describe('jeux de mes 35 ans', () => {
     const notes = [e('mot_doux', {}, 'Tu es plus forte que tu ne crois'), e('mot_doux', {}, 'Souviens-toi de Saly')];
     expect(noteFor(notes, '2027-02-03')?.title).toBe(noteFor(notes, '2027-02-03')?.title);
     expect(noteFor([], '2027-02-03')).toBeUndefined();
-    expect(moodColor('Rayonnante')).toBe('#5F8250');
+    expect(moodColor('Rayonnante')).toBe('#6C513F');
     expect(moodColor('')).toBe('');
   });
 });

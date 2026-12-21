@@ -56,7 +56,7 @@ export function LocalVideoPose() {
               try {
                 const result = model.current.detectForVideo(v, time);
                 for (const points of result.landmarks) {
-                  ctx.strokeStyle = '#b3cea3'; ctx.lineWidth = Math.max(3, c.width / 250);
+                  ctx.strokeStyle = '#b0c1b1'; ctx.lineWidth = Math.max(3, c.width / 250);
                   for (const [a,b] of pairs) {
                     if (!points[a] || !points[b] || (points[a].visibility ?? 1) < .45 || (points[b].visibility ?? 1) < .45) continue;
                     ctx.beginPath(); ctx.moveTo(points[a].x * c.width, points[a].y * c.height);

@@ -14,7 +14,7 @@ export function applyTheme() {
   const mode = readTheme();
   const dark = mode === 'nuit' || (mode === 'auto' && isNight());
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0A0C0E' : '#F7F1EC');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0A0C0E' : '#F9F1EA');
 }
 
 /** À appeler une fois : applique le thème maintenant, chaque minute et quand le réglage change. */
