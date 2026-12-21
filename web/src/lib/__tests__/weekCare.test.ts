@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from '../cloud';
 import { CARE_MAX, careIcon, careNote, careTiles, weekHabits } from '../weekCare';
 
-const habit = (id: string, done: Record<string, boolean>): Entry => ({ id, module: 'quotidien', kind: 'habit', title: id, entry_date: '2027-01-01', data: { freq: 'daily', done }, created_at: '', updated_at: '' } as Entry);
+const habit = (id: string, done: Record<string, boolean>): Entry => ({ id, user_id: 'u', module: 'quotidien', kind: 'habit', title: id, entry_date: '2027-01-01', data: { freq: 'daily', done }, created_at: '', updated_at: '' } as Entry);
 
 describe('weekCare', () => {
   it('garde les vignettes par défaut tant que rien n’est choisi', () => {
