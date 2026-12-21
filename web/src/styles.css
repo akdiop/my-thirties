@@ -2765,3 +2765,6 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .screen h2,.soft-card h2{text-transform:uppercase;letter-spacing:.12em;font-family:Calibri,'Carlito',system-ui,sans-serif;font-size:.8rem;font-weight:600;color:#6F6B63}
 .sport-title,.pulse-title,.title-row .h22,.planner-head .ritual-label{text-transform:uppercase;letter-spacing:.12em;font-family:Calibri,'Carlito',system-ui,sans-serif;font-size:.8rem;font-weight:600;color:#6F6B63}
 .planner-head h1{letter-spacing:.06em}
+.tab-head h1,.screen-title h1,.home-hello h1,.profile-top h1,.planner-head h1,.habits-empty h1,.screen h2,.soft-card h2,.section-title h2,.ritual-label,.sport-title,.pulse-title,.title-row .h22,.planner-head .ritual-label{font-weight:700}
+.sport-form .ritual-label,.cuisine-row-body .ritual-label,.planner-day .ritual-label{font-weight:500}
+.screen h3.sport-title,.soft-card h3.sport-title{font-family:Calibri,'Carlito',system-ui,sans-serif}
