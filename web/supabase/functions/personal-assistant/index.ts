@@ -90,7 +90,7 @@ Deno.serve(async (request) => {
   } catch { return json({ error: 'Question invalide (2 à 1200 caractères).' }, 400, cors); }
   try {
     const call = (modelName: string) => fetch(baseUrl + '/chat/completions', {
-      method: 'POST', headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      method: 'POST', signal: AbortSignal.timeout(25_000), headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: modelName, max_tokens: 1400,
         messages: [
@@ -100,11 +100,14 @@ Deno.serve(async (request) => {
         ],
       }),
     });
-    let response = await call(model);
+    // Un fournisseur qui ne répond pas (délai dépassé) compte comme une panne : on passe au modèle de secours.
+    const attempt = (m: string) => call(m).catch(() => new Response(null, { status: 504 }));
+    let response = await attempt(model);
     for (const fallback of fallbacks) {
       if (response.ok || ![404, 429, 500, 502, 503, 504].includes(response.status)) break;
-      response = await call(fallback);
+      response = await attempt(fallback);
     }
+    if (!response.ok) console.error('Fournisseur IA : statut ' + response.status);
     if (!response.ok) return json({ error: 'Le fournisseur IA n’a pas répondu.' }, 502, cors);
     const data = await response.json();
     const answer = data?.choices?.[0]?.message?.content;
