@@ -5,7 +5,7 @@ export type Turn = { role: 'user' | 'assistant'; content: string };
 /** Appelle la fonction personal-assistant (session requise). Lève une erreur si l'assistant ne répond pas. */
 export async function askAssistant(message: string, opts: { context?: string; actions?: boolean; history?: Turn[] } = {}): Promise<string> {
   if (!cloud) throw new Error('Connexion non configurée.');
-  const { data, error } = await cloud.functions.invoke('personal-assistant', { body: {
+  const { data, error } = await cloud.functions.invoke('personal-assistant', { timeout: 90_000, body: {
     message: message.trim().slice(0, 1200),
     ...(opts.context ? { context: opts.context } : {}),
     ...(opts.actions ? { actions: true } : {}),

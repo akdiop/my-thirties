@@ -22,17 +22,7 @@ export const loadSourates = () => load<SourateIndex[]>('/coran/index.json');
 export const loadSourate = (n: number) => load<Sourate>('/coran/s' + n + '.json');
 export const loadRechercheCoran = () => load<Recherche>('/coran/recherche.json');
 
-/** Versets choisis pour le verset du jour : réconfort, confiance, invocations. */
-export const VERSETS_DU_JOUR: [number, number][] = [
-  [2, 152], [2, 153], [2, 186], [2, 201], [2, 286], [3, 8], [3, 139], [4, 28], [6, 162], [7, 23], [7, 56], [9, 51], [12, 86], [12, 87],
-  [13, 28], [14, 7], [16, 97], [17, 24], [17, 80], [18, 10], [18, 46], [19, 96], [20, 25], [20, 46], [21, 83], [21, 87], [23, 118], [24, 35],
-  [25, 74], [29, 69], [33, 41], [39, 53], [42, 19], [49, 10], [49, 12], [50, 16], [55, 60], [59, 18], [64, 11], [65, 3], [66, 8], [84, 6],
-  [87, 14], [89, 27], [93, 3], [93, 5], [94, 5], [94, 6],
-];
-export function versetDuJourRef(day: string): [number, number] {
-  const n = Math.floor(Date.parse(day + 'T12:00:00Z') / 86_400_000);
-  return VERSETS_DU_JOUR[((n * 5) % VERSETS_DU_JOUR.length + VERSETS_DU_JOUR.length) % VERSETS_DU_JOUR.length]!;
-}
+export { VERSETS_DU_JOUR, versetDuJourRef } from '../../supabase/functions/push-reminders/versetDuJour';
 
 /** Lit une référence « Coran 3:200 » ou « 3.200 ». */
 export function refCoran(ref: string): [number, number] | null {
