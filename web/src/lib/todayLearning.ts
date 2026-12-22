@@ -2,7 +2,6 @@
 import type { Entry } from './cloud';
 import type { LangCourse, Triple } from './langCourses/types';
 import { LESSONS } from './lessons';
-import { ALLAH_NAMES } from './asmaUlHusna';
 import { QURAN_PAGES } from './ramadan';
 import { challengeDays, dayNumber, templateById } from './challenges';
 
@@ -66,4 +65,4 @@ export function challengesToday(entries: Entry[], today: string): ChallengeToday
 }
 
 /** Nom d'Allah du jour : un des 99 noms, dans l'ordre de la liste. */
-export const allahNameOfDay = (iso: string) => pickOfDay(ALLAH_NAMES, iso);
+export { allahNameOfDay } from '../../supabase/functions/push-reminders/allahName';
