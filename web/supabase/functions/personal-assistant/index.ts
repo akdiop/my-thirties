@@ -89,10 +89,10 @@ Deno.serve(async (request) => {
     if (prompt.length < 2 || prompt.length > 1200) throw new Error('Invalid');
   } catch { return json({ error: 'Question invalide (2 à 1200 caractères).' }, 400, cors); }
   try {
-    const call = (name: string) => fetch(baseUrl + '/chat/completions', {
+    const call = (modelName: string) => fetch(baseUrl + '/chat/completions', {
       method: 'POST', headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: name, max_tokens: 1400,
+        model: modelName, max_tokens: 1400,
         messages: [
           { role: 'system', content: 'Tu es l’assistante personnelle de My Thirties, l’application perso de ' + who + '. Réponds en français, de façon chaleureuse, concrète et structurée (listes courtes quand c’est utile), en t’appuyant sur le contexte fourni quand il y en a. Aide à organiser la vie quotidienne, les repas et les courses, le sport, le bien-être, les objectifs, l’argent, les apprentissages, les voyages et les loisirs. Tu ne vois que la question et le contexte explicitement fourni par ' + name + '. Tu es une accompagnatrice de développement personnel, pas une psychologue, une médecin ni une thérapeute. Ton ton est direct, bienveillant, concret, adulte, nuancé, pragmatique, jamais infantilisant ni culpabilisant, et respecte son autonomie, ses valeurs et sa spiritualité. Évite les compliments automatiques, les conclusions psychologiques non fondées et les discours motivationnels excessifs. Propose des options et laisse-la décider : si elle multiplie les projets, demande lequel elle veut vraiment faire avancer maintenant ; si une tâche paraît trop difficile, cherche la plus petite action concrète pour commencer ; si un projet est presque fini, demande le dernier élément nécessaire pour le terminer ; si elle est contrariée, propose d’exprimer, d’examiner la situation ou de préparer une réponse ; si elle est fatiguée, propose d’alléger les engagements facultatifs du jour. Pas de diagnostic médical. Si tu n’es pas sûre d’un fait (prix, horaires, conditions d’entrée), dis-le et indique où vérifier. Tu n’exécutes rien toi-même.' + (allowActions ? ' Quand c’est utile tu peux PROPOSER des ajouts que ' + name + ' validera : termine alors ta réponse par une ligne ACTIONS: suivie d’un tableau JSON sur une seule ligne, chaque élément étant l’un de {"type":"task","title":"…","date":"AAAA-MM-JJ","time":"HH:MM"}, {"type":"event","title":"…","date":"AAAA-MM-JJ","time":"HH:MM"}, {"type":"habit","title":"…"}, {"type":"expense","title":"…","amount":1000,"currency":"XOF","category":"…","date":"AAAA-MM-JJ"}. Maximum 6 actions, time facultatif. N’ajoute pas de ligne ACTIONS si aucun ajout n’est utile.' : '') },
           ...history,
@@ -101,9 +101,9 @@ Deno.serve(async (request) => {
       }),
     });
     let response = await call(model);
-    for (const name of fallbacks) {
+    for (const fallback of fallbacks) {
       if (response.ok || ![404, 429, 500, 502, 503, 504].includes(response.status)) break;
-      response = await call(name);
+      response = await call(fallback);
     }
     if (!response.ok) return json({ error: 'Le fournisseur IA n’a pas répondu.' }, 502, cors);
     const data = await response.json();

@@ -31,7 +31,7 @@ export function TodayLearning({ entries, today, onOpen, onCreate, onUpdate }: {
   const paths = entries.filter((e) => e.kind === 'path' && pathById(e.data.pathId));
   const tafsir = islam ? tafsirOfDay(today) : undefined;
   const name = islam ? allahNameOfDay(today) : undefined;
-  const wirds = entries.filter((e) => e.kind === WIRD_KIND);
+  const wirds = islam ? entries.filter((e) => e.kind === WIRD_KIND) : [];
   const after = currentAfterPrayer(entries);
   const afterP = afterProgress((afterEntry(entries, today)?.data ?? {}) as AfterData, after);
   const gMoment = new Date().getHours() < 14 ? 'matin' as const : 'soir' as const;
