@@ -14,11 +14,13 @@ import { periodOn } from './period.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
 import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
 import { newYearPush } from './newyear.ts';
+import { allahNamePush } from './allahName.ts';
+import { versetDuJourPush } from './versetDuJour.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; allahName?: { on?: boolean; time?: string }; verse?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -221,6 +223,12 @@ Deno.serve(async (request) => {
       if (isEve(writingWindow(starts, settings, now.date), now.date))
         queue.push({ key: 'carnet:' + now.date, title: 'Mon carnet', body: 'Demain, ta page du mois t’attend.', url: '/?ecran=carnet' });
     }
+    // Nom d'Allah du jour : le même que dans l'app, avec son sens.
+    if (muslim && p.allahName?.on !== false && due(now.minutes, mins(p.allahName?.time ?? '16:00')))
+      queue.push({ key: 'allahname:' + now.date, ...allahNamePush(now.date), url: '/' });
+    // Verset du jour : le même que l'écran Coran.
+    if (muslim && p.verse?.on !== false && due(now.minutes, mins(p.verse?.time ?? '08:00')))
+      queue.push({ key: 'verse:' + now.date, ...versetDuJourPush(now.date), url: '/?ecran=coran' });
     // Eau : l'après-midi, si l'objectif de 8 verres n'est pas atteint.
     if (p.water?.on !== false && due(now.minutes, mins(p.water?.time ?? '16:00'))) {
       const n = Math.max(0, Number(today?.data.water) || 0);

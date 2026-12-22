@@ -9,7 +9,7 @@ export type NotifPrefs = {
   morning: { on: boolean; time: string }; evening: { on: boolean; time: string }; habits: { on: boolean; time: string };
   agenda: { on: boolean; minutes: number }; weekly: { on: boolean; day: number; time: string }; supplements: { on: boolean };
   plan: { on: boolean; time: string }; birthdays: { on: boolean; time: string };
-  prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string };
+  prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string }; allahName: { on: boolean; time: string }; verse: { on: boolean; time: string };
   carnet: { on: boolean; time: string }; wird: { on: boolean }; gratitude: { on: boolean; time: string }; habitsWeek: { on: boolean; time: string };
   nudge: { on: boolean; time: string }; plannerWeek: { on: boolean; time: string }; newYear: { on: boolean; time: string };
 };
@@ -17,7 +17,7 @@ export const DEFAULT_PREFS: NotifPrefs = {
   morning: { on: true, time: '08:00' }, evening: { on: true, time: '21:00' }, habits: { on: true, time: '19:00' },
   agenda: { on: true, minutes: 15 }, weekly: { on: true, day: 0, time: '18:00' }, supplements: { on: true },
   plan: { on: true, time: '19:30' }, birthdays: { on: true, time: '09:00' },
-  prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' },
+  prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' }, allahName: { on: true, time: '16:00' }, verse: { on: true, time: '08:00' },
   carnet: { on: true, time: '20:00' }, wird: { on: true }, gratitude: { on: true, time: '21:30' }, habitsWeek: { on: true, time: '18:30' },
   nudge: { on: true, time: '13:00' }, plannerWeek: { on: true, time: '18:00' }, newYear: { on: true, time: '18:30' },
 };
@@ -29,7 +29,7 @@ const merge = (v: unknown): NotifPrefs => {
   return { morning: { ...DEFAULT_PREFS.morning, ...p.morning }, evening: { ...DEFAULT_PREFS.evening, ...p.evening }, habits: { ...DEFAULT_PREFS.habits, ...p.habits },
     agenda: { ...DEFAULT_PREFS.agenda, ...p.agenda }, weekly: { ...DEFAULT_PREFS.weekly, ...p.weekly }, supplements: { ...DEFAULT_PREFS.supplements, ...p.supplements },
     plan: { ...DEFAULT_PREFS.plan, ...p.plan }, birthdays: { ...DEFAULT_PREFS.birthdays, ...p.birthdays },
-    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
+    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, allahName: { ...DEFAULT_PREFS.allahName, ...p.allahName }, verse: { ...DEFAULT_PREFS.verse, ...p.verse }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
     nudge: { ...DEFAULT_PREFS.nudge, ...p.nudge }, plannerWeek: { ...DEFAULT_PREFS.plannerWeek, ...p.plannerWeek }, newYear: { ...DEFAULT_PREFS.newYear, ...p.newYear } };
 };
 
@@ -101,7 +101,11 @@ export function NotificationSettings() {
       <select value={prefs.prayers.minutes} onChange={(e) => void save({ ...prefs, prayers: { ...prefs.prayers, minutes: Number(e.target.value) } })}>
         {[0, 5, 10, 15].map((m) => <option key={m} value={m}>{m ? m + ' min avant' : 'À l’heure'}</option>)}</select>)}
     {row('Jeûnes recommandés', 'La veille au soir : lundi, jeudi, jours blancs, ‘Arafat, Achoura.', prefs.fasting.on, (on) => void save({ ...prefs, fasting: { ...prefs.fasting, on } }),
-      time(prefs.fasting.time, (v) => void save({ ...prefs, fasting: { ...prefs.fasting, time: v } })))}</>}
+      time(prefs.fasting.time, (v) => void save({ ...prefs, fasting: { ...prefs.fasting, time: v } })))}
+    {row('Nom d’Allah du jour', 'Le nom du jour, en arabe, avec son sens.', prefs.allahName.on, (on) => void save({ ...prefs, allahName: { ...prefs.allahName, on } }),
+      time(prefs.allahName.time, (v) => void save({ ...prefs, allahName: { ...prefs.allahName, time: v } })))}
+    {row('Verset du jour', 'Le même verset que dans Le Coran, en français.', prefs.verse.on, (on) => void save({ ...prefs, verse: { ...prefs.verse, on } }),
+      time(prefs.verse.time, (v) => void save({ ...prefs, verse: { ...prefs.verse, time: v } })))}</>}
     {row('Ma journée', 'Chaque matin : ta priorité, tes rendez-vous, tes tâches et tes habitudes du jour.', prefs.morning.on, (on) => void save({ ...prefs, morning: { ...prefs.morning, on } }),
       time(prefs.morning.time, (v) => void save({ ...prefs, morning: { ...prefs.morning, time: v } })))}
     {row('Un petit pas', 'À midi, une seule action concrète à faire maintenant.', prefs.nudge.on, (on) => void save({ ...prefs, nudge: { ...prefs.nudge, on } }),
