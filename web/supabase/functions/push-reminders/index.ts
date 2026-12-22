@@ -14,18 +14,21 @@ import { periodOn } from './period.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
 import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
 import { newYearPush } from './newyear.ts';
+import { cleDuJourDe, cleOuHadith } from './astroLectures.ts';
+import { hadithDuJour } from './hadith.ts';
 import { HONNEUR_KIND, honneurDeLaSemaine, honneurPush } from './honneur.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; honneur?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; honneur?: { on?: boolean; time?: string }; cles?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const WINDOW = 10; // minutes : un rappel part s'il est dû depuis moins de 10 min (le minuteur passe toutes les 5 min)
 const mins = (t: string) => { const m = /^(\d{2}):(\d{2})$/.exec(t); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
 const due = (now: number, at: number) => at >= 0 && now >= at && now < at + WINDOW;
+const APP_URL = (Deno.env.get('APP_URL') ?? '').replace(/\/$/, '');
 
 /** Date, minutes depuis minuit et jour de la semaine (0 = dimanche) dans le fuseau de l'utilisatrice. */
 function localNow(tz: string) {
@@ -122,7 +125,7 @@ Deno.serve(async (request) => {
     const p = (u.prefs ?? {}) as Prefs, now = localNow(u.tz);
     const queue: { key: string; title: string; body: string; url: string }[] = [];
     const { data: rows } = await db.from('entries').select('id,module,kind,title,entry_date,data').eq('user_id', u.user_id)
-      .in('kind', ['daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour', 'tcc', HONNEUR_KIND]);
+      .in('kind', ['daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour', 'tcc', 'theme_astral', HONNEUR_KIND]);
     const list = (rows ?? []) as Row[];
     // Contenus musulmans (prières, jeûnes, dhikr) : seulement si le profil les garde.
     const { data: prof } = await db.from('entries').select('islam:data->>islam').eq('user_id', u.user_id).eq('kind', 'profile').limit(1).maybeSingle();
@@ -228,6 +231,15 @@ Deno.serve(async (request) => {
       const n = honneurPush(now.date, list.some((e) => e.kind === 'tcc' && e.data.outil === h.outil && (e.entry_date ?? '') >= h.lundi),
         list.some((e) => e.kind === HONNEUR_KIND && e.data.lundi === h.lundi && e.data.cours === h.cours), muslim);
       if (n) queue.push({ key: 'honneur:' + now.date, ...n, url: '/' });
+    }
+    // Mes clés du jour : le hadith un jour sur deux (profil musulman), la clé de mon ciel sinon.
+    if (p.cles?.on !== false && due(now.minutes, mins(p.cles?.time ?? '09:00'))) {
+      const chart = list.find((e) => e.kind === 'theme_astral' && !e.data.proche);
+      const cle = chart && Array.isArray(chart.data.placements) ? cleDuJourDe(chart.data.placements as { id: string; sign: string; house?: number }[], now.date) : null;
+      const pick = cleOuHadith(now.date, Boolean(cle), muslim && Boolean(APP_URL));
+      const h = pick === 'hadith' ? await hadithDuJour(APP_URL, now.date) : null;
+      if (h) queue.push({ key: 'cles:' + now.date, title: 'Mes clés du jour · Hadith', body: h.slice(0, 400), url: '/' });
+      else if (cle) queue.push({ key: 'cles:' + now.date, title: 'Mes clés du jour · Mon ciel', body: cle.conseil, url: '/' });
     }
     // Eau : l'après-midi, si l'objectif de 8 verres n'est pas atteint.
     if (p.water?.on !== false && due(now.minutes, mins(p.water?.time ?? '16:00'))) {

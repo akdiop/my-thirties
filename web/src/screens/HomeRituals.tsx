@@ -4,7 +4,7 @@ import type { Entry, EntryInput } from '../lib/cloud';
 import { PandaWidget } from '../features/panda/PandaWidget';
 import { MomentBar } from '../features/MomentBar';
 import { TodayLearning, type LearningTarget } from '../features/TodayLearning';
-import { chartOf, cleDuJour } from '../lib/astro';
+import { ClesDuJour } from '../features/ClesDuJour';
 import { activeHabits, affirmationOf, DAILY_KIND, habitCtx, habitDone, habitDue, isoOf, NOTE_KIND } from '../lib/rituals';
 import type { HomeSlot } from './Home';
 import { taskBuckets } from '../features/TaskQuick';
@@ -92,8 +92,7 @@ export function HomeRituals({ entries, onGo, onLearn, onOpenDay, onCreate, onUpd
         data: { noteId: crypto.randomUUID(), type: 'gratitude', heading: 'Affirmation', body: text, folder: 'bienetre', mood: '', updated: new Date().toISOString() } })} />
     </div>
 
-    {(() => { const c = chartOf(entries), cle = c && cleDuJour(c.chart, today); return cle ? <button className="soft-card astro-key" onClick={() => onGo('astro')}>
-      <small className="ritual-label">Ma clé du jour</small><span>{cle.conseil}</span><small className="muted">{cle.titre}</small></button> : null; })()}
+    <ClesDuJour entries={entries} today={today} onAstro={() => onGo('astro')} />
     {(() => { const a = accordDeLaSemaine(today); return <button className="soft-card astro-key" onClick={() => onGo('tcc')}>
       <small className="ritual-label">Mon accord de la semaine</small><span>{a.n}. {a.titre}</span><small className="muted">{a.question}</small></button>; })()}
     <PandaWidget entries={entries} onOpen={() => onGo('panda')} />

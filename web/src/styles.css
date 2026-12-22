@@ -2804,3 +2804,12 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .password-change label{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .tabbar button.tab-myday,.tabbar button.tab-myday.on{color:#55624A}
 .tabbar button.tab-myday svg{width:38px;height:38px;padding:7px;margin-top:-7px;box-sizing:border-box;border-radius:50%;background:#55624A;color:#FAF8F2}
+.cles-jour{gap:8px}
+.cles-tabs{display:flex;gap:6px}
+.cles-tabs button{border:0;font:inherit;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:14px;background:#EFEADA;color:#55624A}
+.cles-tabs button.on{background:#55624A;color:#FAF8F2}
+.cles-body{display:flex;flex-direction:column;gap:4px;text-align:left;border:0;background:none;padding:0;font:inherit;color:inherit}
+.cles-body span{font-size:.92rem;line-height:1.45}
+.cles-dots{display:flex;gap:6px;justify-content:center}
+.cles-dots i{width:7px;height:7px;border-radius:50%;background:#C9D0BB}
+.cles-dots i.on{background:#55624A}

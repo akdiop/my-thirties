@@ -9,7 +9,7 @@ export type NotifPrefs = {
   morning: { on: boolean; time: string }; evening: { on: boolean; time: string }; habits: { on: boolean; time: string };
   agenda: { on: boolean; minutes: number }; weekly: { on: boolean; day: number; time: string }; supplements: { on: boolean };
   plan: { on: boolean; time: string }; birthdays: { on: boolean; time: string };
-  prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string }; honneur: { on: boolean; time: string };
+  prayers: { on: boolean; minutes: number }; fasting: { on: boolean; time: string }; water: { on: boolean; time: string }; honneur: { on: boolean; time: string }; cles: { on: boolean; time: string };
   carnet: { on: boolean; time: string }; wird: { on: boolean }; gratitude: { on: boolean; time: string }; habitsWeek: { on: boolean; time: string };
   nudge: { on: boolean; time: string }; plannerWeek: { on: boolean; time: string }; newYear: { on: boolean; time: string };
 };
@@ -17,7 +17,7 @@ export const DEFAULT_PREFS: NotifPrefs = {
   morning: { on: true, time: '08:00' }, evening: { on: true, time: '21:00' }, habits: { on: true, time: '19:00' },
   agenda: { on: true, minutes: 15 }, weekly: { on: true, day: 0, time: '18:00' }, supplements: { on: true },
   plan: { on: true, time: '19:30' }, birthdays: { on: true, time: '09:00' },
-  prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' }, honneur: { on: true, time: '19:00' },
+  prayers: { on: true, minutes: 5 }, fasting: { on: true, time: '20:30' }, water: { on: true, time: '16:00' }, honneur: { on: true, time: '19:00' }, cles: { on: true, time: '09:00' },
   carnet: { on: true, time: '20:00' }, wird: { on: true }, gratitude: { on: true, time: '21:30' }, habitsWeek: { on: true, time: '18:30' },
   nudge: { on: true, time: '13:00' }, plannerWeek: { on: true, time: '18:00' }, newYear: { on: true, time: '18:30' },
 };
@@ -29,7 +29,7 @@ const merge = (v: unknown): NotifPrefs => {
   return { morning: { ...DEFAULT_PREFS.morning, ...p.morning }, evening: { ...DEFAULT_PREFS.evening, ...p.evening }, habits: { ...DEFAULT_PREFS.habits, ...p.habits },
     agenda: { ...DEFAULT_PREFS.agenda, ...p.agenda }, weekly: { ...DEFAULT_PREFS.weekly, ...p.weekly }, supplements: { ...DEFAULT_PREFS.supplements, ...p.supplements },
     plan: { ...DEFAULT_PREFS.plan, ...p.plan }, birthdays: { ...DEFAULT_PREFS.birthdays, ...p.birthdays },
-    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, honneur: { ...DEFAULT_PREFS.honneur, ...p.honneur }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
+    prayers: { ...DEFAULT_PREFS.prayers, ...p.prayers }, fasting: { ...DEFAULT_PREFS.fasting, ...p.fasting }, water: { ...DEFAULT_PREFS.water, ...p.water }, honneur: { ...DEFAULT_PREFS.honneur, ...p.honneur }, cles: { ...DEFAULT_PREFS.cles, ...p.cles }, carnet: { ...DEFAULT_PREFS.carnet, ...p.carnet }, wird: { ...DEFAULT_PREFS.wird, ...p.wird }, gratitude: { ...DEFAULT_PREFS.gratitude, ...p.gratitude }, habitsWeek: { ...DEFAULT_PREFS.habitsWeek, ...p.habitsWeek },
     nudge: { ...DEFAULT_PREFS.nudge, ...p.nudge }, plannerWeek: { ...DEFAULT_PREFS.plannerWeek, ...p.plannerWeek }, newYear: { ...DEFAULT_PREFS.newYear, ...p.newYear } };
 };
 
@@ -127,6 +127,8 @@ export function NotificationSettings() {
       time(prefs.plan.time, (v) => void save({ ...prefs, plan: { ...prefs.plan, time: v } })))}
     {row('Anniversaires de mes proches', 'Une semaine avant, 3 jours avant et le jour J.', prefs.birthdays.on, (on) => void save({ ...prefs, birthdays: { ...prefs.birthdays, on } }),
       time(prefs.birthdays.time, (v) => void save({ ...prefs, birthdays: { ...prefs.birthdays, time: v } })))}
+    {row('Mes clés du jour', 'Un jour la clé de mon ciel, l’autre le hadith du jour.', prefs.cles.on, (on) => void save({ ...prefs, cles: { ...prefs.cles, on } }),
+      time(prefs.cles.time, (v) => void save({ ...prefs, cles: { ...prefs.cles, time: v } })))}
     {row('Cette semaine', 'Le lundi, puis tous les 2 jours tant que l’outil ou la fiche de la semaine n’est pas fait.', prefs.honneur.on, (on) => void save({ ...prefs, honneur: { ...prefs.honneur, on } }),
       time(prefs.honneur.time, (v) => void save({ ...prefs, honneur: { ...prefs.honneur, time: v } })))}
     {row('Boire de l’eau', 'L’après-midi, si tu n’as pas encore noté tes 8 verres.', prefs.water.on, (on) => void save({ ...prefs, water: { ...prefs.water, on } }),
