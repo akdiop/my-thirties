@@ -55,6 +55,7 @@ export function Transformation({ entries, onCreate, onUpdate, onGo }: {
         <Bar value={p.day / p.total} tone="olive" />
       </div>
     </section>
+    <RestartProgramme start={d.start} onSave={(start, reset) => void save({ start, end: endOf(start), ...(reset ? { checks: {} } : {}) })} />
     <div className="chip-scroll" role="tablist">{TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={'chip' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{label}</button>)}</div>
 
     {tab === 'programme' && <div className="stack-8">{PILLARS.map((s) => <Checklist key={s.id} s={s} d={d} onToggle={toggle} onGo={onGo}
@@ -180,4 +181,16 @@ function Sparkline({ values }: { values: number[] }) {
   const min = Math.min(...values), max = Math.max(...values), W = 300, H = 60;
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * W},${max === min ? H / 2 : H - ((v - min) / (max - min)) * (H - 8) - 4}`).join(' ');
   return <svg className="transfo-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Évolution de mes mesures"><polyline points={pts} fill="none" stroke="#667553" strokeWidth="2" strokeLinejoin="round" /></svg>;
+}
+
+/** Changer la date de départ (mes coches restent) ou recommencer à zéro. */
+function RestartProgramme({ start, onSave }: { start: string; onSave: (start: string, reset: boolean) => void }) {
+  const [at, setAt] = useState(start);
+  return <details className="soft-card transfo-restart"><summary className="ritual-label">Date de départ ou recommencer</summary>
+    <label>Je commence le<input type="date" value={at} onChange={(e) => setAt(e.target.value)} /></label>
+    <div className="button-group">
+      <button className="button soft" disabled={!at || at === start} onClick={() => onSave(at, false)}>Changer la date</button>
+      <button className="link-btn small" onClick={() => { if (window.confirm('Recommencer à zéro ? Tes coches seront effacées.')) onSave(isoOf(new Date()), true); }}>Recommencer aujourd’hui</button>
+    </div>
+  </details>;
 }

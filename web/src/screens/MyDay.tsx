@@ -1,3 +1,5 @@
+import { EnCoursSoir } from '../features/EnCoursSoir';
+import type { EnCours } from '../../supabase/functions/push-reminders/enCours';
 import { EveningRoutine } from '../features/EveningRoutine';
 import { Glyph } from '../ui/Glyph';
 import { Dictate, appendText } from '../ui/Dictate';
@@ -18,8 +20,8 @@ const three = (v: unknown) => { const a = Array.isArray(v) ? v.map(String) : [];
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** Mon jour : journal du matin (humeur, intention, priorités, to-do, gratitudes, self-care) et débriefing du soir. */
-export function MyDay({ entries, initialDate, initialPart, onCreate, onUpdate }: {
-  entries: Entry[]; initialDate?: string; initialPart?: Part;
+export function MyDay({ entries, initialDate, initialPart, onCreate, onUpdate, onOpen }: {
+  onOpen: (e: EnCours['ecran']) => void; entries: Entry[]; initialDate?: string; initialPart?: Part;
   onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save;
 }) {
   const today = isoOf(new Date());
@@ -35,11 +37,11 @@ export function MyDay({ entries, initialDate, initialPart, onCreate, onUpdate }:
       </div>
     </header>
     <Segmented label="Moment" value={part} onChange={setPart} options={[{ value: 'matin', label: 'Matin' }, { value: 'soir', label: 'Débriefing du soir' }]} />
-    <DayForm key={date} date={date} part={part} entry={entry} entries={entries} onCreate={onCreate} onUpdate={onUpdate} />
+    <DayForm key={date} date={date} part={part} entry={entry} entries={entries} onCreate={onCreate} onUpdate={onUpdate}  onOpen={onOpen} />
   </div>;
 }
 
-function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: string; part: Part; entry: Entry | undefined; entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save }) {
+function DayForm({ date, part, entry, entries, onCreate, onUpdate, onOpen }: { onOpen: (e: EnCours['ecran']) => void; date: string; part: Part; entry: Entry | undefined; entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save }) {
   const init = (k: string) => entry?.data[k];
   const [mood, setMood] = useState(String(init('mood') ?? ''));
   const [intention, setIntention] = useState(String(init('intention') ?? ''));
@@ -108,6 +110,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
       <section><SectionLabel>Ce que je dépose ce soir</SectionLabel>
         <textarea className="soft-input" rows={3} value={letgo} placeholder="Je le pose ici pour ne plus y penser…" onChange={(e) => t(setLetgo)(e.target.value)} /><Dictate onText={(x) => t(setLetgo)(appendText(letgo, x))} /></section>
       <HabitsOfDay date={date} entries={entries} onUpdate={onUpdate} />
+      <EnCoursSoir entries={entries} date={date} onOpen={onOpen} />
       <EveningCoach date={date} debrief={{ mood, win, different, question, answer, letgo }} coach={coach} onCoach={t(setCoach)} onIntention={t(setTomorrow)} onCreate={onCreate} />
       <section><SectionLabel>Mon intention pour demain</SectionLabel>
         <textarea className="soft-input" rows={2} value={tomorrow} placeholder="Demain, je veux avant tout…" onChange={(e) => t(setTomorrow)(e.target.value)} /></section>

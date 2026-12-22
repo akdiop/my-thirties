@@ -2813,3 +2813,9 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .cles-dots{display:flex;gap:6px;justify-content:center}
 .cles-dots i{width:7px;height:7px;border-radius:50%;background:#C9D0BB}
 .cles-dots i.on{background:#55624A}
+.transfo-restart{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.transfo-restart label{display:flex;flex-direction:column;gap:6px}
+.home-mood-tip{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.home-mood-tip p{margin:0;font-size:.9rem;line-height:1.45;color:#55624A}
+.tabbar button{position:relative}
+.tab-dot{position:absolute;top:2px;right:calc(50% - 22px);width:9px;height:9px;border-radius:50%;background:#B4704E;border:2px solid #FAF8F2}
