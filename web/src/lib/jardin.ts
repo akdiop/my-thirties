@@ -38,12 +38,7 @@ export function chercher(data: Recherche, q: string, max = 40) {
   return out;
 }
 
-/** Le hadith du jour : un hadith court, différent chaque jour. */
-export function hadithDuJourRef(courts: [number, number][], day: string) {
-  if (!courts.length) return null;
-  const n = Math.floor(Date.parse(day + 'T12:00:00Z') / 86_400_000);
-  return courts[((n * 7) % courts.length + courts.length) % courts.length]!;
-}
+export { hadithDuJourRef } from '../../supabase/functions/push-reminders/hadith';
 
 /** Découpe une introduction en versets repérés « 3.200 » (sourate.verset). */
 export function versets(intro: string) {
