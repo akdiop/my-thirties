@@ -20,11 +20,12 @@ import { enCours, enCoursPush } from './enCours.ts';
 import { HONNEUR_KIND, honneurDeLaSemaine, honneurPush } from './honneur.ts';
 import { allahNamePush } from './allahName.ts';
 import { versetDuJourPush } from './versetDuJour.ts';
+import { SOIN_KIND, soinPush } from './soinDuJour.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; allahName?: { on?: boolean; time?: string }; verse?: { on?: boolean; time?: string }; honneur?: { on?: boolean; time?: string }; cles?: { on?: boolean; time?: string }; enCours?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; allahName?: { on?: boolean; time?: string }; verse?: { on?: boolean; time?: string }; honneur?: { on?: boolean; time?: string }; soin?: { on?: boolean; time?: string }; cles?: { on?: boolean; time?: string }; enCours?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; updated_at?: string; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -128,7 +129,7 @@ Deno.serve(async (request) => {
     const p = (u.prefs ?? {}) as Prefs, now = localNow(u.tz);
     const queue: { key: string; title: string; body: string; url: string }[] = [];
     const { data: rows } = await db.from('entries').select('id,module,kind,title,entry_date,updated_at,data').eq('user_id', u.user_id)
-      .in('kind', ['challenge', 'booster', 'path', 'daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour', 'tcc', 'theme_astral', HONNEUR_KIND]);
+      .in('kind', ['challenge', 'booster', 'path', 'daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour', 'tcc', 'theme_astral', HONNEUR_KIND, SOIN_KIND, 'ressenti', 'note']);
     const list = (rows ?? []) as Row[];
     // Contenus musulmans (prières, jeûnes, dhikr) : seulement si le profil les garde.
     const { data: prof } = await db.from('entries').select('islam:data->>islam').eq('user_id', u.user_id).eq('kind', 'profile').limit(1).maybeSingle();
@@ -239,6 +240,11 @@ Deno.serve(async (request) => {
     if (p.enCours?.on !== false && due(now.minutes, mins(p.enCours?.time ?? '20:30'))) {
       const n = enCoursPush(enCours(list, now.date));
       if (n) queue.push({ key: 'encours:' + now.date, ...n, url: '/?ecran=myday&moment=soir' });
+    }
+    // Mon soin du jour : le soir, as-tu récité, te sens-tu mieux ?
+    if (p.soin?.on !== false && due(now.minutes, mins(p.soin?.time ?? '21:15'))) {
+      const n = soinPush(list, now.date, muslim);
+      if (n) queue.push({ key: 'soin:' + now.date, ...n, url: '/?ecran=myday&moment=soir' });
     }
     // Mes clés du jour : le hadith un jour sur deux (profil musulman), la clé de mon ciel sinon.
     if (p.cles?.on !== false && due(now.minutes, mins(p.cles?.time ?? '09:00'))) {
