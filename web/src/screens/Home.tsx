@@ -79,11 +79,11 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
       <button className="round-btn" onClick={() => onGo('assistant')} aria-label="Assistant"><Sparkles size={20} /></button>
     </header>
     {protection && <ProtectionSheet onClose={() => setProtection(false)} />}
+    {!extras.includes('top') && waterCard && <div className="moment-bar home-water">{waterCard}</div>}
     {nowCard}
     <BirthdayCountdown profileEntry={profileEntry} onOpen={() => onGo('anniversaire' as ModuleId)} />
     {moodCard}
     {soinCard}
-    {!extras.includes('top') && waterCard && <div className="moment-bar home-water">{waterCard}</div>}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}
     {honneurCard}
