@@ -2802,3 +2802,5 @@ button.bingo-link{width:100%;text-align:left;display:flex;flex-direction:column;
 .password-change summary{cursor:pointer;color:#55624A;font-weight:600;font-size:.88rem}
 .password-change[open]{gap:10px}
 .password-change label{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tabbar button.tab-myday{align-self:stretch;margin:0 2px;border-radius:20px;background:#C9D0BB;color:#55624A}
+.tabbar button.tab-myday.on{color:#55624A}

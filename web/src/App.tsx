@@ -861,7 +861,7 @@ export default function App() {
     </main>
     {(tabScreen || currentModule) && screen !== 'calme' && <nav className="tabbar" aria-label="Navigation principale">{nav.map(({ id, label, icon: Icon }) => {
       const on = screen === id || (id === 'spaces' && Boolean(currentModule));
-      return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => goTab(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
+      return <button key={id} className={(on ? 'on' : '') + (id === 'myday' ? ' tab-myday' : '')} aria-current={on ? 'page' : undefined} onClick={() => goTab(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
     })}</nav>}
     {editor && <Editor key={(editor.initial?.id ?? editor.module.id) + (editor.preset?.kind ?? '')} module={editor.module} initial={editor.initial} preset={editor.preset} entries={entries} onSave={save} onCancel={() => setEditor(null)} onDelete={async (e) => { if (await remove(e)) setEditor(null); }} busy={working} />}
   </div></Suspense></HiddenProvider></FeaturesProvider>;
