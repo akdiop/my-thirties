@@ -137,12 +137,14 @@ function DhikrCounter({ day, entries, onCreate }: { day: string; entries: Entry[
   const [phrase, setPhrase] = useState(DHIKR[0]!);
   const [saving, setSaving] = useState(false);
   const todayTotal = entries.filter((e) => e.kind === 'dhikr' && e.entry_date === day).reduce((n, e) => n + (Number(str(e, 'count')) || 0), 0);
+  const record = async (n: number) => { setSaving(true); try { await onCreate({ module: 'spiritualite', kind: 'dhikr', title: `${phrase} · ${n}`, entry_date: day, data: { date: day, phrase, count: String(n) } }); setCount(0); } finally { setSaving(false); } };
   return <div className="dhikr">
     <div className="chip-row">{DHIKR.map((d) => <button key={d} className={'chip' + (d === phrase ? ' on' : '')} onClick={() => { setPhrase(d); setCount(0); }}>{d}</button>)}</div>
     <button className="dhikr-btn" onClick={() => setCount((c) => c + 1)} aria-label={'Compter ' + phrase}><strong>{count}</strong><small>{phrase}</small><span className="dhikr-ring" style={{ background: `conic-gradient(#6C7A59 ${Math.min(1, count / 33) * 360}deg, #DFE5D7 0)` }} /></button>
     <p className="muted center">{count >= 33 ? '33 atteints · continue librement' : `${33 - count} pour atteindre 33`}{todayTotal ? ` · ${todayTotal} enregistrés aujourd’hui` : ''}</p>
     <div className="two-btn"><button className="button ghost" onClick={() => setCount(0)}>Remettre à zéro</button>
-      <button className="button primary" disabled={!count || saving} onClick={async () => { setSaving(true); try { await onCreate({ module: 'spiritualite', kind: 'dhikr', title: `${phrase} · ${count}`, entry_date: day, data: { date: day, phrase, count: String(count) } }); setCount(0); } finally { setSaving(false); } }}>Enregistrer</button></div>
+      <button className="button primary" disabled={!count || saving} onClick={() => void record(count)}>Enregistrer</button></div>
+    <button className="link-btn" disabled={saving} onClick={() => void record(33)}>J’ai fait mes 33 {phrase} sans le compteur</button>
   </div>;
 }
 
