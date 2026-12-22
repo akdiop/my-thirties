@@ -15,8 +15,8 @@ import { useFeatures } from '../lib/features';
 
 type Go = (screen: ModuleId | 'calme' | 'ressenti' | 'recherche' | 'assistant' | 'settings' | 'agenda' | 'spaces') => void;
 
-export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, nowCard, boardCard, pulseCard, achatsCard, moodCard, honneurCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
-  tasksCard?: ReactNode; capCard?: ReactNode; nowCard?: ReactNode; boardCard?: ReactNode; pulseCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; honneurCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
+export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard, capCard, nowCard, boardCard, pulseCard, achatsCard, moodCard, honneurCard, soinCard, cardOrder, onCardOrder, extras = [], onExtras, word = '' }: {
+  tasksCard?: ReactNode; capCard?: ReactNode; nowCard?: ReactNode; boardCard?: ReactNode; pulseCard?: ReactNode; moodCard?: ReactNode; achatsCard?: ReactNode; honneurCard?: ReactNode; soinCard?: ReactNode; extras?: string[]; onExtras?: (x: string[]) => void; ritual?: (slot: HomeSlot) => ReactNode; cardOrder?: string[]; onCardOrder?: (o: string[]) => void;
   word?: string; todayCard?: ReactNode; entries: Entry[]; profileEntry: Entry | undefined; onGo: Go;
 }) {
   const day = todayIso();
@@ -82,6 +82,7 @@ export function Home({ entries, profileEntry, onGo, ritual, todayCard, tasksCard
     {nowCard}
     <BirthdayCountdown profileEntry={profileEntry} onOpen={() => onGo('anniversaire' as ModuleId)} />
     {moodCard}
+    {soinCard}
     <button className="home-search" onClick={() => onGo('recherche')}><Search size={18} /> Rechercher…</button>
     {capCard}
     {honneurCard}

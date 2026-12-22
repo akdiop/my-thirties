@@ -1,4 +1,5 @@
 import { EnCoursSoir } from '../features/EnCoursSoir';
+import { SoinSoir } from '../features/SoinDuJour';
 import type { EnCours } from '../../supabase/functions/push-reminders/enCours';
 import { EveningRoutine } from '../features/EveningRoutine';
 import { Glyph } from '../ui/Glyph';
@@ -111,6 +112,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate, onOpen }: { o
         <textarea className="soft-input" rows={3} value={letgo} placeholder="Je le pose ici pour ne plus y penser…" onChange={(e) => t(setLetgo)(e.target.value)} /><Dictate onText={(x) => t(setLetgo)(appendText(letgo, x))} /></section>
       <HabitsOfDay date={date} entries={entries} onUpdate={onUpdate} />
       <EnCoursSoir entries={entries} date={date} onOpen={onOpen} />
+      <SoinSoir entries={entries} date={date} onCreate={onCreate} onUpdate={onUpdate} />
       <EveningCoach date={date} debrief={{ mood, win, different, question, answer, letgo }} coach={coach} onCoach={t(setCoach)} onIntention={t(setTomorrow)} onCreate={onCreate} />
       <section><SectionLabel>Mon intention pour demain</SectionLabel>
         <textarea className="soft-input" rows={2} value={tomorrow} placeholder="Demain, je veux avant tout…" onChange={(e) => t(setTomorrow)(e.target.value)} /></section>
