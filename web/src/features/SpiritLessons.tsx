@@ -40,8 +40,8 @@ function Quiz({ items }: { items: { q: string; a: boolean }[] }) {
 }
 
 /** Mes cours : tafsir, Ayat al-Kursî, prière pas à pas, roqya ; chaque partie se déplie. */
-export function SpiritLessons({ onBack }: { onBack: () => void }) {
-  const [id, setId] = useState<string | null>(null);
+export function SpiritLessons({ onBack, start }: { onBack: () => void; start?: string }) {
+  const [id, setId] = useState<string | null>(start ?? null);
   const [open, setOpen] = useState<number | null>(0);
   const lesson = LESSONS.find((l) => l.id === id);
   if (!lesson) return <>

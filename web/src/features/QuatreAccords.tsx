@@ -34,7 +34,7 @@ export function QuatreAccords({ entries = [] }: { entries?: Entry[] }) {
         <SectionLabel>Pour moi</SectionLabel><p className="fiche-pt">{a.question}</p></details>; })}
     <details className="astro-q"><summary><strong>Comprendre le livre</strong></summary>
       {ACCORDS_COMPRENDRE.map((x) => <div key={x.titre} className="astro-detail"><SectionLabel>{x.titre}</SectionLabel><ul className="astro-list">{x.points.map((p) => <li key={p}>{p}</li>)}</ul></div>)}</details>
-    <p className="fineprint">{ACCORDS_SOURCE}.{islam ? ' Les rapprochements avec l’islam sont proposés par l’app.' : ''}</p>
+    <p className="fineprint">D’après {ACCORDS_SOURCE}.{islam ? ' Les rapprochements avec l’islam sont proposés par l’app.' : ''}</p>
   </section>;
 }
 

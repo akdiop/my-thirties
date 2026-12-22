@@ -1,21 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../lib/cloud';
-import { DISTORSIONS, echelleOf, EMOTIONS, exercices, FICHES, OUTILS, progres, PSYCHO_POSITIVE, QUESTIONS_SOCRATIQUES, TCC_ECHELLE, TCC_KIND, type Force, type Marche, type Outil } from '../lib/tcc';
+import { DISTORSIONS, echelleOf, EMOTIONS, exercices, FICHES, OUTILS, outilOf, progres, PSYCHO_POSITIVE, QUESTIONS_SOCRATIQUES, TCC_ECHELLE, TCC_KIND, type Force, type Marche, type Outil } from '../lib/tcc';
 import { isoOf } from '../lib/rituals';
 import { Segmented, SectionLabel, TitleIcon } from '../ui/kit';
 import { QuatreAccords } from '../features/QuatreAccords';
 import { OUTILS_ACCORDS } from '../lib/quatreAccords';
 
 type Save = (e: Entry, d: Record<string, unknown>) => Promise<void>;
-type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void> };
+type Props = { entries: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: Save; onRemove: (e: Entry) => Promise<void>; start?: { id: string; k: number } };
 type Tab = 'outils' | 'comprendre' | 'echelle' | 'journal';
 const frDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
 /** Mes outils TCC : exercices à remplir, fiches pour comprendre, échelle d'exposition et journal des progrès. */
-export function Tcc({ entries, onCreate, onUpdate, onRemove }: Props) {
+export function Tcc({ entries, onCreate, onUpdate, onRemove, start }: Props) {
   const [tab, setTab] = useState<Tab>('outils');
   const [open, setOpen] = useState<{ outil: Outil; entry?: Entry } | null>(null);
+  useEffect(() => { const o = start && outilOf(start.id); if (o) setOpen({ outil: o }); }, [start]);
   const list = exercices(entries);
   if (open) return <div className="screen tcc"><Worksheet outil={open.outil} entry={open.entry} echelle={echelleOf(entries)} onClose={() => setOpen(null)}
     onSave={async (values) => { if (open.entry) await onUpdate(open.entry, { ...open.entry.data, values });

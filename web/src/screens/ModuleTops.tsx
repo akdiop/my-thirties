@@ -169,7 +169,7 @@ function SpiritCalendar() {
   </div>;
 }
 
-export function SpiritTop({ tab, onTab, entries, extra = [], onCreate, onUpdate, onRemove }: { tab: SpiritTab; onTab: (t: SpiritTab) => void; entries: Entry[]; extra?: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onRemove: (e: Entry) => Promise<void> }) {
+export function SpiritTop({ tab, onTab, entries, extra = [], onCreate, onUpdate, onRemove, lesson }: { lesson?: { id: string; k: number }; tab: SpiritTab; onTab: (t: SpiritTab) => void; entries: Entry[]; extra?: Entry[]; onCreate: (i: EntryInput) => Promise<void>; onUpdate: (e: Entry, d: Record<string, unknown>) => Promise<void>; onRemove: (e: Entry) => Promise<void> }) {
   usePrayerAutoLocation(entries, onCreate, onUpdate);
   const day = todayIso();
   const p = prayerDay(entries);
@@ -214,7 +214,7 @@ export function SpiritTop({ tab, onTab, entries, extra = [], onCreate, onUpdate,
     {tab === 'regularite' && <SpiritStats entries={[...entries, ...extra]} days={30} />}
     {tab === 'dhikr' && <DhikrCounter day={day} entries={entries} onCreate={onCreate} />}
     {tab === 'hijri' && <SpiritCalendar />}
-    {tab === 'cours' && <SpiritLessons onBack={() => onTab('home')} />}
+    {tab === 'cours' && <SpiritLessons key={lesson?.k} start={lesson?.id} onBack={() => onTab('home')} />}
     {tab === 'ramadan' && <Ramadan entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}
     {tab === 'wird' && <Wird entries={entries} onCreate={onCreate} onUpdate={onUpdate} onRemove={onRemove} />}
     {tab === 'apres' && <AfterPrayer entries={entries} onCreate={onCreate} onUpdate={onUpdate} />}

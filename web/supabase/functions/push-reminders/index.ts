@@ -14,11 +14,12 @@ import { periodOn } from './period.ts';
 import { doneWith, dueOn, remindMinute, remindOn, weekRecap, type HabitCtx } from './habits.ts';
 import { eveningBrief, morningBrief, nudgeBrief, type BriefDay } from './daybrief.ts';
 import { newYearPush } from './newyear.ts';
+import { HONNEUR_KIND, honneurDeLaSemaine, honneurPush } from './honneur.ts';
 
 type Prefs = { morning?: { on?: boolean; time?: string }; evening?: { on?: boolean; time?: string }; habits?: { on?: boolean; time?: string };
   agenda?: { on?: boolean; minutes?: number }; weekly?: { on?: boolean; day?: number; time?: string }; supplements?: { on?: boolean };
   plan?: { on?: boolean; time?: string }; birthdays?: { on?: boolean; time?: string };
-  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
+  prayers?: { on?: boolean; minutes?: number }; nudge?: { on?: boolean; time?: string }; plannerWeek?: { on?: boolean; time?: string }; newYear?: { on?: boolean; time?: string }; fasting?: { on?: boolean; time?: string }; water?: { on?: boolean; time?: string }; honneur?: { on?: boolean; time?: string }; carnet?: { on?: boolean; time?: string }; wird?: { on?: boolean }; gratitude?: { on?: boolean; time?: string }; habitsWeek?: { on?: boolean; time?: string } };
 type Row = { id: string; module: string; kind: string; title: string; entry_date: string | null; data: Record<string, unknown> };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -121,7 +122,7 @@ Deno.serve(async (request) => {
     const p = (u.prefs ?? {}) as Prefs, now = localNow(u.tz);
     const queue: { key: string; title: string; body: string; url: string }[] = [];
     const { data: rows } = await db.from('entries').select('id,module,kind,title,entry_date,data').eq('user_id', u.user_id)
-      .in('kind', ['daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour']);
+      .in('kind', ['daily', 'habit', 'task', 'event', 'appointment', 'routine', 'complement', 'proche', 'prayer_settings', 'cycle', 'carnet_reglages', 'wird', 'gratitude_jour', 'tcc', HONNEUR_KIND]);
     const list = (rows ?? []) as Row[];
     // Contenus musulmans (prières, jeûnes, dhikr) : seulement si le profil les garde.
     const { data: prof } = await db.from('entries').select('islam:data->>islam').eq('user_id', u.user_id).eq('kind', 'profile').limit(1).maybeSingle();
@@ -220,6 +221,13 @@ Deno.serve(async (request) => {
       const starts = list.filter((e) => e.kind === 'cycle' && e.entry_date).map((e) => e.entry_date!);
       if (isEve(writingWindow(starts, settings, now.date), now.date))
         queue.push({ key: 'carnet:' + now.date, title: 'Mon carnet', body: 'Demain, ta page du mois t’attend.', url: '/?ecran=carnet' });
+    }
+    // Cette semaine : l'outil et la fiche à l'honneur, le lundi puis tous les 2 jours tant que ce n'est pas fait.
+    if (p.honneur?.on !== false && due(now.minutes, mins(p.honneur?.time ?? '19:00'))) {
+      const h = honneurDeLaSemaine(now.date);
+      const n = honneurPush(now.date, list.some((e) => e.kind === 'tcc' && e.data.outil === h.outil && (e.entry_date ?? '') >= h.lundi),
+        list.some((e) => e.kind === HONNEUR_KIND && e.data.lundi === h.lundi && e.data.cours === h.cours), muslim);
+      if (n) queue.push({ key: 'honneur:' + now.date, ...n, url: '/' });
     }
     // Eau : l'après-midi, si l'objectif de 8 verres n'est pas atteint.
     if (p.water?.on !== false && due(now.minutes, mins(p.water?.time ?? '16:00'))) {

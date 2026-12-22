@@ -1,7 +1,7 @@
 import type { Outil } from './tcc';
 
 /** Les Quatre Accords toltèques (Don Miguel Ruiz), reformulés en fiches à partir du PDF transmis par Aïda : rien n'est recopié. */
-export const ACCORDS_SOURCE = 'D’après Les Quatre Accords toltèques, Don Miguel Ruiz (fiche reformulée)';
+export const ACCORDS_SOURCE = 'Les Quatre Accords toltèques, Don Miguel Ruiz (fiche reformulée)';
 
 /** islam : un verset ou un chapitre du Jardin des vertueux qui rejoint l'accord (rapprochement proposé, pas tiré du livre). */
 export type Accord = { n: number; titre: string; sens: string[]; pratique: string[]; piege: string; question: string; islam: { texte: string; jardin?: [number, string] } };
