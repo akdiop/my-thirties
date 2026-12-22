@@ -480,6 +480,11 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [owner, setOwner] = useState<boolean | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
+  // Parcours : chaque écran ouvert garde le précédent (et sa position) pour que « retour » y ramène.
+  const trail = useRef<{ s: Screen; y: number }[]>([]);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const remember = () => { trail.current = [...trail.current.slice(-30), { s: screenRef.current, y: window.scrollY }]; };
   const [allEntries, setEntries] = useState<Entry[]>([]);
   const profileEntry = allEntries.find((e) => e.kind === PROFILE_KIND);
   const entries = useMemo(() => allEntries.filter((e) => e.kind !== PROFILE_KIND && e.kind !== PHOTO_KIND && e.kind !== HIDDEN_KIND && !RITUAL_KINDS.includes(e.kind)), [allEntries]);
@@ -492,8 +497,8 @@ export default function App() {
   const [jardinStart, setJardinStart] = useState<{ c?: number; k: number }>({ k: 0 });
   const [coranStart, setCoranStart] = useState<{ at?: [number, number]; k: number }>({ k: 0 });
   useEffect(() => {
-    const open = (ev: Event) => { const at = (ev as CustomEvent<[number, number] | null>).detail ?? undefined; setCoranStart((c) => ({ at, k: c.k + 1 })); setScreen('coran'); window.scrollTo({ top: 0 }); };
-    const jardin = (ev: Event) => { const c = Number((ev as CustomEvent<number>).detail) || undefined; setJardinStart((j) => ({ c, k: j.k + 1 })); setScreen('jardin'); window.scrollTo({ top: 0 }); };
+    const open = (ev: Event) => { const at = (ev as CustomEvent<[number, number] | null>).detail ?? undefined; setCoranStart((c) => ({ at, k: c.k + 1 })); if (screenRef.current !== 'coran') remember(); setScreen('coran'); window.scrollTo({ top: 0 }); };
+    const jardin = (ev: Event) => { const c = Number((ev as CustomEvent<number>).detail) || undefined; setJardinStart((j) => ({ c, k: j.k + 1 })); if (screenRef.current !== 'jardin') remember(); setScreen('jardin'); window.scrollTo({ top: 0 }); };
     window.addEventListener(OUVRIR_CORAN, open);
     window.addEventListener(OUVRIR_JARDIN, jardin);
     return () => { window.removeEventListener(OUVRIR_CORAN, open); window.removeEventListener(OUVRIR_JARDIN, jardin); };
@@ -725,7 +730,14 @@ export default function App() {
   // En spiritualité, la liste ne garde que le journal (prières cochées, horaires et dhikr ont leurs propres écrans).
   const listedEntries = allModuleEntries.filter((e) => !(e.module === 'spiritualite' && (e.kind === 'dhikr' || e.kind === 'ramadan' || e.kind === 'dhul_hijja' || e.kind === 'wird' || e.kind === 'apres_priere' || e.kind === 'arabe_jeux' || e.kind.startsWith('prayer'))) && e.kind !== BUDGETS_KIND);
   const moduleEntries = listedEntries.filter((e) => !search || e.title.toLowerCase().includes(search.toLowerCase()));
-  const go = (next: Screen) => { if (next !== 'boussole') setCompassTab('vision'); setScreen(next); setSearch(''); window.scrollTo({ top: 0 }); };
+  const go = (next: Screen) => { if (next !== 'boussole') setCompassTab('vision'); if (next !== screen) remember(); setScreen(next); setSearch(''); window.scrollTo({ top: 0 }); };
+  const goTab = (next: Screen) => { trail.current = []; go(next); trail.current = []; };
+  const back = (fallback: Screen) => {
+    const prev = trail.current.pop();
+    if (!prev) { setScreen(fallback); setSearch(''); window.scrollTo({ top: 0 }); return; }
+    setScreen(prev.s); setSearch('');
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: prev.y })));
+  };
   const openEntry = (e: Entry) => setEditor({ module: moduleById(e.module), initial: e });
   const addIn = (module: ModuleId, kind?: string, data?: Record<string, string>, title?: string) => setEditor({ module: moduleById(module), preset: kind ? { kind, data: data ?? {}, title } : undefined });
   const removeQuiet = async (entry: Entry) => { await removeEntry(entry.id); if (isMeal(entry)) await syncGroceries([entry.entry_date]); await refresh(); };
@@ -757,50 +769,50 @@ export default function App() {
       {screen === 'myday' && <LockGate><MyDay key={dayTarget.n} entries={ritualEntries} initialDate={dayTarget.date} initialPart={dayTarget.part} onCreate={createFromTool} onUpdate={updateData} /></LockGate>}
       {screen === 'habits' && <Habits entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} focusNow={habitsNow} />}
       {screen === 'notes' && <LockGate><Notes entries={ritualEntries} onCreate={createFromTool} onEdit={editFull} onRemove={drop} onOpenDay={openDay} /></LockGate>}
-      {screen === 'bilan' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Review entries={ritualEntries} birthDate={readProfile(profileEntry).birthDate} onPlanWeek={() => { setPlannerView('semaine'); go('planner'); }} /></LockGate>}
-      {screen === 'boussole' && <><ScreenHeader title="" onBack={() => go('home')} /><Compass key={compassTab} initialTab={compassTab} entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEditProfile={() => go('settings')} onOpenCarnet={() => go('carnet')} /></>}
-      {screen === 'planner' && <><ScreenHeader title="" onBack={() => go('home')} /><Planner key={plannerView} initialView={plannerView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenCompass={() => go('boussole')} onOpenNewYear={() => { setNewYearView('rituel'); go('nouvelan'); }} onOpenBingo={() => go('bingo')} /></>}
-      {screen === 'focus' && <><ScreenHeader title="" onBack={() => go('home')} /><Focus entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
-      {screen === 'anniversaire' && <><ScreenHeader title="" onBack={() => go('home')} /><Birthday entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onEditProfile={() => go('settings')} onOpenBingo={() => go('bingo')} /></>}
-      {screen === 'bingo' && <><ScreenHeader title="" onBack={() => go('home')} /><Bingo entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} /></>}
-      {screen === 'nouvelan' && <><ScreenHeader title="" onBack={() => go('home')} /><NewYear key={newYearView} initialView={newYearView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} /></>}
-      {screen === 'idees' && <><ScreenHeader title="" onBack={() => go('quotidien')} /><Ideas entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
-      {screen === 'fonctionnement' && <LockGate><ScreenHeader title="" onBack={() => go('equilibre')} /><Fonctionnement entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></LockGate>}
-      {screen === 'recentrage' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Recentrage entries={ritualEntries} onCreate={createFromTool} onGo={(t) => go(t as Screen)} /></>}
-      {screen === 'communication' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Communication entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
-      {screen === 'sommeil' && <><ScreenHeader title="" onBack={() => go('home')} /><Sleep entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={remove} /></>}
-      {screen === 'complements' && <><ScreenHeader title="" onBack={() => go('home')} /><Supplements entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
-      {screen === 'proches' && <><ScreenHeader title="" onBack={() => go('home')} /><Relatives entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></>}
-      {screen === 'lectures' && <><ScreenHeader title="" onBack={() => go('home')} /><Reading entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></>}
-      {screen === 'panda' && <><ScreenHeader title="" onBack={() => go('home')} /><PandaScreen entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={removeQuiet} onGo={(x) => go(x as Screen)} /></>}
-      {screen === 'recherche' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><GlobalSearch entries={ritualEntries} onOpen={(t) => { if (t.screen === 'entry' && t.entry) openEntry(t.entry); else if (t.screen === 'myday') openDay(t.day); else if (t.screen === 'spiritualite') { setSpiritTab('wird'); go('spiritualite'); } else go(t.screen as Screen); }} /></LockGate>}
-      {screen === 'jardin' && <><ScreenHeader title="" onBack={() => go('home')} /><Jardin key={jardinStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={jardinStart.c} onCoran={(s, v) => { setCoranStart((c) => ({ at: [s, v], k: c.k + 1 })); go('coran'); }} /></>}
-      {screen === 'coran' && <><ScreenHeader title="" onBack={() => go('home')} /><Coran key={coranStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={coranStart.at} /></>}
-      {screen === 'astro' && <><ScreenHeader title="" onBack={() => go('home')} /><Astro entries={ritualEntries} profile={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onGo={(s) => go(s)} onJardin={(c) => { setJardinStart((j) => ({ c, k: j.k + 1 })); go('jardin'); }} /></>}
-      {screen === 'culture' && <><ScreenHeader title="" onBack={() => go('home')} /><div className="screen culture"><header className="tab-head"><h1><TitleIcon text="Ma culture" />Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
+      {screen === 'bilan' && <LockGate><ScreenHeader title="" onBack={() => back('home')} /><Review entries={ritualEntries} birthDate={readProfile(profileEntry).birthDate} onPlanWeek={() => { setPlannerView('semaine'); go('planner'); }} /></LockGate>}
+      {screen === 'boussole' && <><ScreenHeader title="" onBack={() => back('home')} /><Compass key={compassTab} initialTab={compassTab} entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEditProfile={() => go('settings')} onOpenCarnet={() => go('carnet')} /></>}
+      {screen === 'planner' && <><ScreenHeader title="" onBack={() => back('home')} /><Planner key={plannerView} initialView={plannerView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenCompass={() => go('boussole')} onOpenNewYear={() => { setNewYearView('rituel'); go('nouvelan'); }} onOpenBingo={() => go('bingo')} /></>}
+      {screen === 'focus' && <><ScreenHeader title="" onBack={() => back('home')} /><Focus entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'anniversaire' && <><ScreenHeader title="" onBack={() => back('home')} /><Birthday entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onEditProfile={() => go('settings')} onOpenBingo={() => go('bingo')} /></>}
+      {screen === 'bingo' && <><ScreenHeader title="" onBack={() => back('home')} /><Bingo entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'nouvelan' && <><ScreenHeader title="" onBack={() => back('home')} /><NewYear key={newYearView} initialView={newYearView} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} /></>}
+      {screen === 'idees' && <><ScreenHeader title="" onBack={() => back('quotidien')} /><Ideas entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'fonctionnement' && <LockGate><ScreenHeader title="" onBack={() => back('equilibre')} /><Fonctionnement entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></LockGate>}
+      {screen === 'recentrage' && <><ScreenHeader title="" onBack={() => back('equilibre')} /><Recentrage entries={ritualEntries} onCreate={createFromTool} onGo={(t) => go(t as Screen)} /></>}
+      {screen === 'communication' && <><ScreenHeader title="" onBack={() => back('equilibre')} /><Communication entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'sommeil' && <><ScreenHeader title="" onBack={() => back('home')} /><Sleep entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={remove} /></>}
+      {screen === 'complements' && <><ScreenHeader title="" onBack={() => back('home')} /><Supplements entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
+      {screen === 'proches' && <><ScreenHeader title="" onBack={() => back('home')} /><Relatives entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onEdit={editFull} onRemove={drop} /></>}
+      {screen === 'lectures' && <><ScreenHeader title="" onBack={() => back('home')} /><Reading entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></>}
+      {screen === 'panda' && <><ScreenHeader title="" onBack={() => back('home')} /><PandaScreen entries={ritualEntries} profileEntry={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={removeQuiet} onGo={(x) => go(x as Screen)} /></>}
+      {screen === 'recherche' && <LockGate><ScreenHeader title="" onBack={() => back('home')} /><GlobalSearch entries={ritualEntries} onOpen={(t) => { if (t.screen === 'entry' && t.entry) openEntry(t.entry); else if (t.screen === 'myday') openDay(t.day); else if (t.screen === 'spiritualite') { setSpiritTab('wird'); go('spiritualite'); } else go(t.screen as Screen); }} /></LockGate>}
+      {screen === 'jardin' && <><ScreenHeader title="" onBack={() => back('home')} /><Jardin key={jardinStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={jardinStart.c} onCoran={(s, v) => { setCoranStart((c) => ({ at: [s, v], k: c.k + 1 })); go('coran'); }} /></>}
+      {screen === 'coran' && <><ScreenHeader title="" onBack={() => back('home')} /><Coran key={coranStart.k} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} start={coranStart.at} /></>}
+      {screen === 'astro' && <><ScreenHeader title="" onBack={() => back('home')} /><Astro entries={ritualEntries} profile={profileEntry} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onGo={(s) => go(s)} onJardin={(c) => { setJardinStart((j) => ({ c, k: j.k + 1 })); go('jardin'); }} /></>}
+      {screen === 'culture' && <><ScreenHeader title="" onBack={() => back('home')} /><div className="screen culture"><header className="tab-head"><h1><TitleIcon text="Ma culture" />Ma culture</h1><p>Ce que je lis, ce que je regarde</p></header>
         <Segmented label="Culture" value={cultureTab} onChange={setCultureTab} options={[{ value: 'lectures', label: 'Lectures' }, { value: 'series', label: 'Séries et films' }]} />
         {cultureTab === 'lectures' ? <Reading entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} />
           : <SeriesTracker entries={entries.filter((e) => e.module === 'passions')} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} onAdd={() => addIn('passions', 'series', { status: 'À voir', seasons: '1', episodes: '10' })} />}</div></>}
-      {screen === 'ressenti' && <><ScreenHeader title="" onBack={() => go('home')} /><Ressenti entries={ritualEntries} onCreate={createFromTool} onGo={(c) => { if (c === 'invocations') { setSpiritTab('invocations'); go('spiritualite'); } else go(c); }} /></>}
-      {screen === 'hsp' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Hypersensibilite entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onBreathe={() => go('calme')} /></LockGate>}
-      {screen === 'tcc' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Tcc entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></LockGate>}
-      {screen === 'gratitude' && <><ScreenHeader title="" onBack={() => go('home')} /><Gratitude entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenProches={() => go('proches')} /></>}
-      {screen === 'carnet' && <LockGate><ScreenHeader title="" onBack={() => go('home')} /><Carnet key={carnetSign} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} signFirst={carnetSign > 0} /></LockGate>}
-      {screen === 'transformation' && <><ScreenHeader title="" onBack={() => go('home')} /><Transformation entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onGo={(t) => go(t as Screen)} /></>}
-      {screen === 'achats' && <><ScreenHeader title="" onBack={() => go('listes')} /><Restock entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></>}
-      {screen === 'soin' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><SelfCare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
-      {screen === 'skincare' && <><ScreenHeader title="" onBack={() => go('equilibre')} /><Skincare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onOpenRestock={() => go('achats')} /></>}
-      {screen === 'envies' && <><ScreenHeader title="" onBack={() => go('home')} /><Wishes entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
-      {screen === 'mediter' && <><ScreenHeader title="" onBack={() => go('home')} /><Meditate entries={ritualEntries} onCreate={createFromTool} /></>}
+      {screen === 'ressenti' && <><ScreenHeader title="" onBack={() => back('home')} /><Ressenti entries={ritualEntries} onCreate={createFromTool} onGo={(c) => { if (c === 'invocations') { setSpiritTab('invocations'); go('spiritualite'); } else go(c); }} /></>}
+      {screen === 'hsp' && <LockGate><ScreenHeader title="" onBack={() => back('home')} /><Hypersensibilite entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onBreathe={() => go('calme')} /></LockGate>}
+      {screen === 'tcc' && <LockGate><ScreenHeader title="" onBack={() => back('home')} /><Tcc entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></LockGate>}
+      {screen === 'gratitude' && <><ScreenHeader title="" onBack={() => back('home')} /><Gratitude entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onOpenProches={() => go('proches')} /></>}
+      {screen === 'carnet' && <LockGate><ScreenHeader title="" onBack={() => back('home')} /><Carnet key={carnetSign} entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} signFirst={carnetSign > 0} /></LockGate>}
+      {screen === 'transformation' && <><ScreenHeader title="" onBack={() => back('home')} /><Transformation entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onGo={(t) => go(t as Screen)} /></>}
+      {screen === 'achats' && <><ScreenHeader title="" onBack={() => back('listes')} /><Restock entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} /></>}
+      {screen === 'soin' && <><ScreenHeader title="" onBack={() => back('equilibre')} /><SelfCare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} /></>}
+      {screen === 'skincare' && <><ScreenHeader title="" onBack={() => back('equilibre')} /><Skincare entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onOpenRestock={() => go('achats')} /></>}
+      {screen === 'envies' && <><ScreenHeader title="" onBack={() => back('home')} /><Wishes entries={ritualEntries} onCreate={createFromTool} onUpdate={updateData} onRemove={drop} onEdit={editFull} /></>}
+      {screen === 'mediter' && <><ScreenHeader title="" onBack={() => back('home')} /><Meditate entries={ritualEntries} onCreate={createFromTool} /></>}
       {screen === 'agenda' && <Agenda entries={entries} onAdd={() => addIn('quotidien', 'event', { date: today() })} onOpen={openEntry} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} onImported={() => void refresh()} />}
       {screen === 'bienetre' && <Wellbeing entries={entries} onGo={(s) => go(s as Screen)} onCreate={createFromTool} onUpdate={updateData} />}
       {screen === 'spaces' && <Spaces entries={entries} onGo={(s) => go(s as Screen)} onOpen={openEntry} order={tileOrder.spaces} onOrder={(o) => saveTileOrder('spaces', o)} />}
-      {screen === 'calme' && <Calm gratitude={gratitudeToReread(allGratitudes(ritualEntries), today(), true)?.text} onQuit={() => go('home')} onWrite={() => addIn('equilibre', 'emotion', { date: today() })} />}
-      {screen === 'assistant' && <div className="screen"><ScreenHeader title="Assistant" onBack={() => go('home')} /><PersonalBrief entries={entries} onGo={go} /><PersonalAssistant key={assistantIdea} entries={ritualEntries} onCreate={createFromTool} initialIdea={assistantIdea} /></div>}
+      {screen === 'calme' && <Calm gratitude={gratitudeToReread(allGratitudes(ritualEntries), today(), true)?.text} onQuit={() => back('home')} onWrite={() => addIn('equilibre', 'emotion', { date: today() })} />}
+      {screen === 'assistant' && <div className="screen"><ScreenHeader title="Assistant" onBack={() => back('home')} /><PersonalBrief entries={entries} onGo={go} /><PersonalAssistant key={assistantIdea} entries={ritualEntries} onCreate={createFromTool} initialIdea={assistantIdea} /></div>}
       {screen === 'settings' && <div className="screen"><Profile view="profile" onSettings={() => go('parametres')} email={session.user.email ?? ''} entries={allEntries} profileEntry={profileEntry} onSaveProfile={async (input, id) => { if (id) await editEntry(id, { title: input.title, data: input.data }); else await createEntry(input); await refresh(); }} onRestored={refresh} onLogout={async () => { removeLock(); clearOffline(); await signOut(); setEntries([]); }} /></div>}
       {screen === 'parametres' && <div className="screen"><Profile view="settings" onSettings={() => go('settings')} email={session.user.email ?? ''} entries={allEntries} profileEntry={profileEntry} onSaveProfile={async (input, id) => { if (id) await editEntry(id, { title: input.title, data: input.data }); else await createEntry(input); await refresh(); }} onRestored={refresh} onLogout={async () => { removeLock(); clearOffline(); await signOut(); setEntries([]); }} /></div>}
       {currentModule && <div className="screen">
-        <ScreenHeader title={currentModule.name} onBack={() => go('spaces')}
+        <ScreenHeader title={currentModule.name} onBack={() => back('spaces')}
           right={<button className="icon-btn" aria-label="Ajouter" onClick={() => setEditor({ module: currentModule })}><Plus size={24} /></button>} />
         <SpaceLinks module={currentModule.id} onGo={(id) => go(id as Screen)} order={tileOrder[currentModule.id]} onOrder={(o) => saveTileOrder(currentModule.id, o)} />
         {currentModule.id === 'quotidien' && <Agenda entries={entries} onAdd={() => addIn('quotidien', 'task', { date: today() })} onOpen={openEntry} onUpdate={updateData} onCreate={createFromTool} onRemove={remove} embedded />}
@@ -846,7 +858,7 @@ export default function App() {
     </main>
     {(tabScreen || currentModule) && screen !== 'calme' && <nav className="tabbar" aria-label="Navigation principale">{nav.map(({ id, label, icon: Icon }) => {
       const on = screen === id || (id === 'spaces' && Boolean(currentModule));
-      return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
+      return <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => goTab(id)}><Icon size={24} strokeWidth={on ? 2.2 : 1.6} /><span>{label}</span></button>;
     })}</nav>}
     {editor && <Editor key={(editor.initial?.id ?? editor.module.id) + (editor.preset?.kind ?? '')} module={editor.module} initial={editor.initial} preset={editor.preset} entries={entries} onSave={save} onCancel={() => setEditor(null)} onDelete={async (e) => { if (await remove(e)) setEditor(null); }} busy={working} />}
   </div></Suspense></HiddenProvider></FeaturesProvider>;
