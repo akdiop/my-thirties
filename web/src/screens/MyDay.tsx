@@ -9,7 +9,7 @@ import { activeHabits, addDays, affirmationOf, DAILY_KIND, habitDone, isoOf, MOO
 import { saveLabel, useAutosave } from '../lib/autosave';
 import { eveningQuestion } from '../lib/growth';
 import { Check22, Segmented, SectionLabel, TitleIcon } from '../ui/kit';
-import { EveningCoach, RELANCES, type Coach } from '../features/EveningCoach';
+import { EveningCoach, EveningTalk, type Coach, type TalkTurn } from '../features/EveningCoach';
 import { ACCORD_REPONSES, accordDeLaSemaine } from '../lib/quatreAccords';
 
 type Part = 'matin' | 'soir';
@@ -56,12 +56,13 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
   const [accordNote, setAccordNote] = useState(String(init('accordNote') ?? ''));
   const accordSemaine = accordDeLaSemaine(date);
   const [coach, setCoach] = useState<Coach | null>(() => { const c = init('coach') as Coach | undefined; return c && Array.isArray(c.pistes) ? c : null; });
+  const [talk, setTalk] = useState<TalkTurn[]>(() => (Array.isArray(init('talk')) ? init('talk') as TalkTurn[] : []));
   const question = typeof entry?.data.question === 'string' && entry.data.question ? entry.data.question : eveningQuestion(date);
   const [touched, setTouched] = useState(false);
   const t = <A,>(f: (v: A) => void) => (v: A) => { f(v); setTouched(true); };
 
-  const draft = useMemo(() => touched ? { date, mood, intention, priorities: prios, gratitudes: grats, selfcare, win, different, letgo, tomorrow, ...(answer ? { question, answer } : {}), ...(accord ? { accord, accordNo: accordSemaine.n, accordNote } : {}), ...(Object.keys(routine).length ? { routine } : {}), ...(coach ? { coach } : {}) } : null,
-    [touched, date, mood, intention, prios, grats, selfcare, win, different, letgo, tomorrow, answer, question, accord, accordNote, accordSemaine.n, coach, routine]);
+  const draft = useMemo(() => touched ? { date, mood, intention, priorities: prios, gratitudes: grats, selfcare, win, different, letgo, tomorrow, ...(answer ? { question, answer } : {}), ...(talk.length ? { talk } : {}), ...(accord ? { accord, accordNo: accordSemaine.n, accordNote } : {}), ...(Object.keys(routine).length ? { routine } : {}), ...(coach ? { coach } : {}) } : null,
+    [touched, date, mood, intention, prios, grats, selfcare, win, different, letgo, tomorrow, answer, talk, question, accord, accordNote, accordSemaine.n, coach, routine]);
   const state = useAutosave(entry, draft,
     () => onCreate({ module: 'equilibre', kind: DAILY_KIND, title: 'Mon jour · ' + date, entry_date: date, data: draft! }), onUpdate);
 
@@ -99,8 +100,7 @@ function DayForm({ date, part, entry, entries, onCreate, onUpdate }: { date: str
       <section className="ritual-card question-card"><SectionLabel>La question du soir</SectionLabel>
         <p className="evening-q">{question}</p>
         <textarea className="soft-input" rows={3} value={answer} placeholder="Réponds librement…" onChange={(e) => t(setAnswer)(e.target.value)} /><Dictate onText={(x) => t(setAnswer)(appendText(answer, x))} />
-        {answer.trim() && <div className="relances"><small className="muted">Pour aller plus loin</small>
-          <div className="chip-row">{RELANCES.map((r) => <button key={r} className="chip" disabled={answer.includes(r)} onClick={() => t(setAnswer)(answer.trimEnd() + '\n' + r + ' ')}>{r}</button>)}</div></div>}</section>
+        {answer.trim() && <EveningTalk question={question} answer={answer} talk={talk} onTalk={t(setTalk)} />}</section>
       <section className="ritual-card"><SectionLabel>Mon accord de la semaine</SectionLabel>
         <p className="evening-q">As-tu honoré ton accord aujourd’hui : {accordSemaine.titre.charAt(0).toLowerCase() + accordSemaine.titre.slice(1)} ?</p>
         <div className="chip-row">{ACCORD_REPONSES.map((r) => <button key={r} className={'chip' + (accord === r ? ' on' : '')} aria-pressed={accord === r} onClick={() => t(setAccord)(accord === r ? '' : r)}>{r}</button>)}</div>

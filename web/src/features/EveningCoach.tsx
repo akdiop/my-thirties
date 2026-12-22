@@ -105,3 +105,34 @@ export function EveningCoach({ date, debrief, coach, onCoach, onIntention, onCre
     actions={(p) => <><AddTomorrow text={p} date={date} onCreate={onCreate} />
       <button className="link-btn small" onClick={() => onIntention(p)}><Target size={14} /> Mon intention</button></>} />;
 }
+
+export type TalkTurn = { q: string; text: string };
+
+/** Pour aller plus loin : une relance ouvre une vraie discussion avec l'assistant sur la question du soir. */
+export function EveningTalk({ question, answer, talk, onTalk }: { question: string; answer: string; talk: TalkTurn[]; onTalk: (t: TalkTurn[]) => void }) {
+  const enabled = getIntegrationPrefs().assistant;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [reply, setReply] = useState('');
+  const send = async (q: string) => {
+    setBusy(true); setError('');
+    const history: Turn[] = talk.flatMap((t) => [{ role: 'user' as const, content: t.q }, { role: 'assistant' as const, content: t.text }]);
+    const message = talk.length ? q : 'Tu es une coach bienveillante. Ce soir, on m’a posé la question : « ' + question + ' ». J’ai répondu : « ' + answer.slice(0, 500)
+      + ' ». Aide-moi à aller plus loin sur ce point : ' + q + ' Réponds en quelques phrases, au féminin, en me tutoyant, puis pose-moi une seule question pour continuer.';
+    try { const text = (await askAssistant(message, { history })).trim(); if (!text) throw new Error(); onTalk([...talk, { q, text }]); setReply(''); }
+    catch { setError('Pas de réponse de l’assistant pour l’instant. Réessaie dans un moment.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="relances"><small className="muted">Pour aller plus loin</small>
+    {!enabled ? <p className="muted small">Active l’assistant IA dans Paramètres › Intégrations pour en discuter.</p>
+      : !talk.length && <div className="chip-row">{RELANCES.map((r) => <button key={r} className="chip" disabled={busy} onClick={() => void send(r)}>{r}</button>)}</div>}
+    {talk.map((t, i) => <div key={i} className="ai-turn"><p className="ai-q">{t.q}</p><div className="ai-answer"><p>{t.text}</p></div></div>)}
+    {busy && <p className="muted small" role="status">Je réfléchis…</p>}
+    {enabled && talk.length > 0 && <>
+      <textarea className="soft-input" rows={2} value={reply} placeholder="Ta réponse…" onChange={(e) => setReply(e.target.value)} />
+      <div className="button-group">
+        <button className="button soft" disabled={busy || !reply.trim()} onClick={() => void send(reply.trim().slice(0, 800))}>Répondre</button>
+        <button className="link-btn small" disabled={busy} onClick={() => onTalk([])}>Nouvelle discussion</button></div></>}
+    {error && <p className="error" role="alert">{error}</p>}
+  </div>;
+}
